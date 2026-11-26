@@ -163,7 +163,7 @@ O app vem com cinco categorias pré-cadastradas, e o usuário pode criar mais: S
 
 **Ícones:** cada categoria tem cor e ícone. Os ícones do app todo vêm de uma única família, **Lucide**, sem misturar bibliotecas.
 
-| Categoria | Ícone (a conferir no Lucide) |
+| Categoria | Ícone (Lucide) |
 | --- | --- |
 | Saúde | `pill` |
 | Estudos | `book-open` |

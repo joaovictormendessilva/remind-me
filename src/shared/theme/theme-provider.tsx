@@ -1,8 +1,8 @@
 import { VariableContextProvider } from "nativewind";
 import { PropsWithChildren } from "react";
-import { useColorScheme } from "react-native";
 
 import { ColorScheme, colors, ThemeColors } from "./colors";
+import { useAppColorScheme } from "./use-app-color-scheme";
 
 const toCssVariables = (theme: ThemeColors) =>
   Object.fromEntries(
@@ -15,7 +15,7 @@ const cssVariables: Record<ColorScheme, Record<`--${string}`, string>> = {
 };
 
 export function ThemeProvider({ children }: PropsWithChildren) {
-  const scheme: ColorScheme = useColorScheme() === "dark" ? "dark" : "light";
+  const scheme = useAppColorScheme();
 
   return <VariableContextProvider value={cssVariables[scheme]}>{children}</VariableContextProvider>;
 }
