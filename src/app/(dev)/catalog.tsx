@@ -1,11 +1,13 @@
 import { getLocales } from "expo-localization";
 import { Redirect, router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Appearance, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
+import { Chip } from "@/shared/components/chip";
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
@@ -14,6 +16,8 @@ import { ColorToken } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 
 const noop = () => {};
+
+const periods = ["Manhã", "Tarde", "Noite"];
 
 const categoryTones: ColorToken[] = [
   "category-rose-tone",
@@ -32,6 +36,7 @@ export default function CatalogScreen() {
   const insets = useSafeAreaInsets();
   const scheme = useAppColorScheme();
   const { i18n } = useTranslation();
+  const [period, setPeriod] = useState(periods[0]);
 
   if (!__DEV__) {
     return <Redirect href={routes.today} />;
@@ -130,6 +135,30 @@ export default function CatalogScreen() {
           </View>
           <Button label="Confirmar" disabled onPress={noop} />
           <Button label="Adiar" variant="secondary" disabled onPress={noop} />
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            Chip · estados
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            <Chip label="Todo dia" onPress={noop} />
+            <Chip label="Todo dia" selected onPress={noop} />
+            <Chip label="15 min" icon="clock" onPress={noop} />
+            <Chip label="1 h" icon="clock" disabled onPress={noop} />
+            <Chip label="era 08:00" />
+          </View>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            Chip · seleção (toque para escolher)
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {periods.map((item) => (
+              <Chip key={item} label={item} selected={item === period} onPress={() => setPeriod(item)} />
+            ))}
+          </View>
         </View>
 
         <View className="gap-3">

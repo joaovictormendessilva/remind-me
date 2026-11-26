@@ -8,6 +8,7 @@ const variantClasses = {
   body: "text-body font-sans-regular",
   "body-strong": "text-body font-sans-semibold",
   small: "text-small font-sans-regular",
+  "small-strong": "text-small font-sans-semibold",
   caption: "text-caption font-sans-regular",
 } as const;
 
