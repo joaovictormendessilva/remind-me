@@ -5,4 +5,5 @@ export const routes = {
   calendar: "/calendar",
   dashboard: "/dashboard",
   settings: "/settings",
+  catalog: "/catalog",
 } as const satisfies Record<string, Href>;
