@@ -9,12 +9,12 @@ Libraries are added in the phase whose code uses them, never ahead of time.
 Branch `feat/project-setup`, then branch `feat/i18n-setup`.
 
 1. Expo Router with routes in `src/app/`, the `@/` alias, the routes constant in `shared/constants`, and the tabs (Today, Calendar, Dashboard, Settings) with empty screens. ✅
-2. ESLint (flat config) as in the acervo note.
-3. React Compiler.
-4. **Timezone spike:** `expo-notifications` and a dev-only test screen that schedules a notification in 3 minutes. Runs in Expo Go on Android and iOS.
+2. ESLint (flat config) as in the acervo note. ✅
+3. React Compiler. ✅
+4. **Timezone spike** in Expo Go: inconclusive on Android without exact alarms, result recorded in `architecture.md`. The test screen was not kept. ✅
 5. **i18n** (own branch): `expo-localization`, `i18next` and `react-i18next`. The app follows the device language (pt-BR or English, English for any other), and the tab titles are the first translated strings.
 
-**Done when:** the app runs in Expo Go on Android and iOS with translated empty tabs, and the timezone result is recorded in `architecture.md`.
+**Done when:** the app runs in Expo Go on Android and iOS with translated empty tabs.
 
 ## Phase 1 — Design system
 
@@ -58,7 +58,7 @@ The rules, without screens.
 
 ## Phase 5 — Notifications
 
-- Android development build: `expo-dev-client` and the EAS profiles (acervo note), the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike.
+- Android development build: `expo-dev-client` and the EAS profiles (acervo note), the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`).
 - `expo-background-task` for the best-effort refresh.
 - The planner and the reconciler, with tests.
 - Permission flow on the first save, the "Lembretes desativados" banner.

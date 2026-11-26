@@ -182,9 +182,19 @@ The queue is split into a pure **planner** and an impure **reconciler**:
 
 The scenarios in [scenarios.md](scenarios.md) become test cases for the schedule engine and the planner.
 
+### Timezone test (first run, Expo Go on Android, 2026-11-26)
+
+A `date` trigger was scheduled 3 minutes ahead (17:05 in São Paulo) and the device timezone was switched to Manaus (one hour west).
+
+- **Result:** it did not fire at 16:05 in Manaus (the same instant). It fired only when the timezone went back to São Paulo, at 17:07.
+- **Why it is inconclusive:** Expo Go has no exact alarm permission, so Android may delay any notification. The result fits both "follows the local clock" and "delayed, then released when the system re-evaluated alarms after the timezone change".
+- **Also learned:** local notifications work in Expo Go on Android. Creating a custom notification channel (`setNotificationChannelAsync`) fails in Expo Go with a native `NullPointerException`, so the test used the default channel.
+- **Decision:** keep `expo-notifications` (Notifee does not run in Expo Go, which is the only way to run on iOS). The queue is recalculated on every timezone change regardless of the result.
+
 ### Open technical spikes
 
-- **Timezone (about 5 minutes per platform):** schedule a notification 3 minutes ahead, switch the device timezone one hour west, and see whether it fires after 3 minutes (fixed instant) or not (local time). On iOS, also test the non-repeating `calendar` trigger without a timezone.
+- **Timezone, conclusive run (Phase 5):** repeat on an Android development build with exact alarms, with a test screen that logs the received time and states the result by itself. On iOS (Expo Go), test the non-repeating `calendar` trigger without a timezone.
+- **Notification channels:** confirm that `setNotificationChannelAsync` works on the development build.
 - **Android exact alarms:** decide between `SCHEDULE_EXACT_ALARM` (denied by default on Android 14+, user grants it) and `USE_EXACT_ALARM` (restricted by Google Play policy to alarm, timer and calendar apps).
 - **iOS Time Sensitive:** check whether it needs the capability in the Apple Developer account. Deferred until there is an iOS build.
 - **Expo Go on iOS:** confirm that local notifications (scheduling, badge) work in Expo Go, since it is the only way to test on iOS for now.
