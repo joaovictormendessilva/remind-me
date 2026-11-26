@@ -6,7 +6,7 @@ export default function DashboardScreen() {
 
   return (
     <View className="flex-1 items-center justify-center bg-background">
-      <Text className="text-title font-semibold text-text">{t("tabs.dashboard")}</Text>
+      <Text className="text-title font-sans-semibold text-text">{t("tabs.dashboard")}</Text>
     </View>
   );
 }

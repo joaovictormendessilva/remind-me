@@ -21,7 +21,7 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Translations | `i18next` + `react-i18next` + `intl-pluralrules` | pt-BR and English, plural rules per language (the polyfill adds `Intl.PluralRules`, missing in Hermes), typed keys. Language preference: Automatic (device), Português or English |
 | Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
 | Controls (pickers, sheets, menus) | Own components built on React Native primitives | Not `@expo/ui`: it renders SwiftUI and Jetpack Compose, which look different on each platform (see [Same experience on both platforms](#same-experience-on-both-platforms)) |
-| Font | A custom font loaded with `expo-font` | Same typography on iOS and Android, instead of San Francisco and Roboto. Chosen in Phase 1 |
+| Font | A custom font loaded with `expo-font` | Same typography on iOS and Android, instead of San Francisco and Roboto. Manrope, local files with `useFonts` (works in Expo Go) |
 | Compiler | React Compiler on (L7.1) | No manual `memo`/`useCallback` without a measured reason |
 | Lint | ESLint flat config (`eslint-config-expo`) | Acervo note: configurando-eslint |
 | Tests | `jest-expo` | Domain rules and the notification planner are pure functions, tested without a device |
@@ -247,6 +247,7 @@ Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`),
 
 | Group | Tokens |
 | --- | --- |
+| Font | Manrope, one family per weight: `font-sans-regular`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (files in `src/shared/assets/fonts/manrope/`, loaded with `useFonts` while the splash screen stays up). Weight classes like `font-bold` are not used, because the weight comes from the file |
 | Spacing | `--spacing: 4px` (`p-4` = 16 px) |
 | Radius | `sm` 10, `icon` 12, `md` 14 (buttons), `lg` 20 (cards), `xl` 24 (panels) |
 | Text | `caption` 12/16, `small` 13/18, `body` 15/22, `title` 18/24, `display` 30/36 (size / line height) |

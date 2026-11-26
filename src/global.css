@@ -5,6 +5,11 @@
 @import "nativewind/theme";
 
 @theme {
+  --font-sans-regular: "Manrope-Regular";
+  --font-sans-medium: "Manrope-Medium";
+  --font-sans-semibold: "Manrope-SemiBold";
+  --font-sans-bold: "Manrope-Bold";
+
   --spacing: 4px;
 
   --radius-sm: 10px;
