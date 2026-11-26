@@ -1,0 +1,260 @@
+# Remind.me — Requisitos
+
+Nov 24, 2026 · @João · atualizado em 26/11/2026
+
+As regras abaixo foram validadas contra as histórias de uso em [scenarios.md](scenarios.md).
+
+## Princípio
+
+O Remind.me é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear: quem burla só engana a si mesmo. As regras existem para manter o histórico coerente (o passado não é reescrito por uma mudança de regra), não para impedir trapaça.
+
+## Tela Hoje
+
+A tela Hoje é uma linha do tempo de cards, em ordem cronológica, e é a tela mais acessada do app.
+
+- **Cabeçalho:** data atual com navegação entre dias, resumo do dia (ex.: "1 confirmada · 1 pulada · 4 no total") e acesso ao calendário. Sem frases motivacionais.
+- **Card:** horário programado em destaque, nome, categoria com cor e ícone, estado, horário confirmado (quando houver) e ações.
+- **Concluídas** permanecem na posição cronológica original, preservando a história do dia.
+- **Atrasadas** não somem da lista quando o horário passa.
+- **Atividades de período** aparecem na linha do tempo no início do seu período.
+- **Adiantadas:** quando uma ocorrência de outro dia é feita hoje com "Já fiz", aparece uma linha discreta: "Adiantada: Limpar a casa (de sábado)".
+- **Desfazer:** depois de confirmar ou pular, aparece por alguns segundos "Confirmada · Desfazer".
+- **Visual:** delicado e moderno, com espaço em branco, tons pastel frios (nada estourado nem apagado) e cards organizados. Não deve parecer um sistema administrativo. O estado nunca depende só da cor: ícone e texto sempre acompanham.
+- **Mesma experiência no iOS e no Android:** o que a pessoa vê é igual nos dois sistemas (componentes, fonte, ícones, cores). Só o que é do sistema muda: notificações, aviso de permissão e tela de compartilhamento.
+
+## O dia do app
+
+- O dia termina à meia-noite por padrão. Em Rotina, o usuário pode mudar para mais tarde ("Meu dia termina às", até 04:00). Isso serve para quem dorme depois da meia-noite não perder as atividades da noite.
+- Uma ocorrência pertence ao dia do app, não ao dia do calendário. Com o fim do dia às 03:00, uma confirmação à 00:30 ainda conta para o dia anterior.
+- A tela de períodos explica: "Se você costuma dormir depois da meia-noite, seu dia pode terminar mais tarde."
+- Mudar o fim do dia vale daqui para frente, como qualquer mudança de fato.
+
+## Atividades por período
+
+No lugar de "sem horário", a atividade pode ser marcada para um período do dia. Assim ela continua gerando lembrete e não depende da memória do usuário.
+
+| Período | Intervalo padrão | Aviso padrão |
+| --- | --- | --- |
+| Manhã | 06:00 – 12:00 | 08:00 |
+| Tarde | 12:00 – 18:00 | 14:00 |
+| Noite | 18:00 – fim do dia | 19:00 |
+
+- O usuário configura início, fim e horário do aviso de cada período. Essas mudanças valem daqui para frente.
+- O aviso vem um pouco depois do início do período, para não acordar ninguém nem cair em horários de transição.
+- **Uma notificação por período**, listando só as atividades ainda pendentes (ex.: "Manhã: Organizar a mesa, Separar documentos").
+- O aviso não é agendado se o período não tem atividades, e é cancelado se todas já foram confirmadas antes dele.
+- A confirmação pode ser feita a qualquer hora do dia. Confirmada dentro do período conta como no horário.
+
+## Notificações
+
+O iOS permite até 64 notificações locais agendadas por app, então o app mantém uma fila das próximas ocorrências e a renova continuamente.
+
+1. **Janela deslizante:** agenda as próximas notificações até o limite, das mais próximas para as mais distantes, e recalcula a fila a cada abertura do app, a cada ação e a cada mudança de fuso.
+2. **Aviso de segurança:** o último espaço da fila fica reservado para "Abra o Remind.me para continuar recebendo seus lembretes", programado depois da última notificação.
+3. **Background refresh:** usado como reforço para reagendar a fila. Não é garantido pelo sistema, então não é a base.
+
+- **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
+- **Um aviso por ocorrência.** Não há repetição. Para a atividade atrasada não passar despercebida:
+  - **Badge no ícone do app**, com o número de ocorrências atrasadas. Ele não some ao limpar as notificações, só quando as atividades são resolvidas no app. Cada notificação agendada já leva o número que o badge deve mostrar quando ela chegar.
+  - **Android:** a notificação fica fixa (não pode ser dispensada com um toque) e o app a remove quando a ocorrência é resolvida. A partir do Android 14, o sistema deixa o usuário dispensar mesmo assim.
+  - **iOS:** as notificações usam o nível "Time Sensitive", que passa pelo modo Foco. O usuário pode desligar isso nos ajustes.
+- **Fuso horário:** os horários seguem o relógio local (08:00 é 08:00 onde a pessoa estiver). Quando o fuso muda, a tela Hoje mostra um aviso discreto: "Você está em outro fuso. Seus lembretes seguem o horário local." Os registros guardam o instante exato e o fuso, então o histórico não se corrompe.
+
+Notificações repetidas do sistema não serão usadas, porque não dá para cancelar uma ocorrência específica depois de confirmada. No Android não há o limite de 64, mas alarmes exatos exigem permissão.
+
+## Estados e ações da ocorrência
+
+Toda ocorrência pertence ao seu dia e termina em um destes estados:
+
+- **Pendente:** ainda não resolvida. Uma ocorrência adiada continua pendente, com outro horário e a etiqueta "era 08:00".
+- **Confirmada:** com o horário da confirmação.
+- **Pulada:** o usuário decidiu não fazer (doente, chuva, suspensão médica). Não é falha.
+- **Não realizada:** chegou ao fim do dia sem nenhuma ação. Vale para atividades com horário e de período.
+- **Reagendada:** movida para outro dia.
+
+| Ação | Recorrente | Avulsa | Onde fica |
+| --- | --- | --- | --- |
+| Confirmar | Sim | Sim | Botão principal do card |
+| Já fiz | Só na próxima ocorrência | Sim | Card em dia futuro |
+| Adiar | Só no mesmo dia | Só no mesmo dia | Card |
+| Editar só esta | Enquanto pendente | Enquanto pendente | Menu de três pontos |
+| Reagendar | Sim (ver regra) | Sim | Menu de três pontos |
+| Pular | Sim | Sim | Menu de três pontos |
+| Voltar para pendente | No mesmo dia | No mesmo dia | Menu de três pontos e "Desfazer" |
+| Excluir ocorrência | Não | Só antes do horário | Menu de três pontos |
+
+**Confirmar:** o horário já vem preenchido com o momento atual, e o usuário pode alterar, desde que seja no mesmo dia e não no futuro. Dá para confirmar a qualquer hora do dia, inclusive antes do horário programado. O app guarda também o momento real do toque. Se os dois forem diferentes, os detalhes mostram "registrado às 10:00".
+
+**Já fiz:** para quem fez a atividade antes do dia dela (limpou a casa na sexta em vez do sábado).
+- Confirma a ocorrência **no próprio dia dela**, guardando o momento real em que foi feita. Nada muda de dia.
+- O dia original mostra "Feita antes · sexta, 15:00", e a notificação daquele dia é cancelada.
+- Vale só para a **próxima ocorrência** de cada atividade.
+
+**Adiar:** opções que passariam do fim do dia ficam indisponíveis. Não há conversão automática para reagendamento. Atividades de período são adiadas para o período seguinte, e adiar fica indisponível na noite.
+
+**Opções de adiar:** só dentro do app, de 5 a 30 minutos. Dá para adiar várias vezes no mesmo dia, e o card mostra o horário original e quantas vezes a atividade foi adiada (ex.: "era 08:00 · adiada 3x"). O dashboard mede contra o horário original.
+
+**Editar só esta ocorrência:** muda o horário (ou o período) só daquela ocorrência, enquanto ela estiver pendente, mesmo depois do horário. Serve para quando a aula das 08:00 passa para as 20:00 e a pessoa só fica sabendo às 09:00.
+- Os detalhes mostram "horário alterado às 09:00 (era 08:00)".
+- O dashboard usa o novo horário.
+
+**Reagendar:** afeta só aquela ocorrência, nunca a série.
+- O usuário escolhe o dia e o horário, com o mesmo horário já preenchido.
+- O card de origem mostra "Reagendada para quarta" e o de destino "Reagendada de terça".
+- Se o dia escolhido já tem a mesma atividade **no mesmo horário**, o app bloqueia e sugere: "Quinta já tem Aula de inglês às 19:00. Quer pular a de hoje?"
+- Em outro horário, é permitido (ex.: reposição de aula).
+- A ocorrência reagendada mantém o horário escolhido, mesmo que a regra da atividade mude depois.
+
+**Voltar para pendente:** desfaz uma confirmação ou um pulo feitos por engano. Vale para as ocorrências do dia de hoje.
+
+**Dias passados:** uma ocorrência "não realizada" pode virar "confirmada" (com o horário informado) ou "pulada", para quem fez e não abriu o app no dia. Os detalhes mostram "registrado em 27/11". O resto do passado é só leitura: uma confirmada ou pulada não muda mais.
+
+Em todas as ações, a notificação original é cancelada e a fila é recalculada.
+
+## Cadastro de atividades
+
+O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já vem ativado sem aparecer como campo.
+
+| Campo | Regra |
+| --- | --- |
+| Nome | Obrigatório |
+| Categoria | Obrigatória. Pode ser criada ali mesmo. "Sem categoria" não é opção |
+| Quando | Horário (ex.: 08:00) ou período (manhã, tarde, noite) |
+| Repetição | Não repete, todo dia ou dias da semana específicos |
+| Data | Só para "não repete": a data da atividade |
+| Início e fim | Só para as recorrentes. Início obrigatório, fim opcional (ex.: tratamento até 30/12) |
+| Tolerância | Em "Mais opções", recolhida. De 0 a 15 min, padrão 15 min. Só para atividades com horário |
+
+- **Vários horários:** cada horário é uma atividade separada ("Remédio X – manhã" e "Remédio X – noite"). Assim dá para mudar ou encerrar um sem afetar o outro.
+- **Duplicar:** opção no menu da atividade que abre o cadastro preenchido com os dados dela, para criar outra rapidamente.
+- **Fora da primeira versão:** repetições como "a cada 3 dias" ou "todo dia 10 do mês".
+- **Tolerância máxima de 15 min:** uma tolerância maior esconderia atrasos. Atividades sem horário exato devem usar período.
+
+## Encerrar e excluir atividades
+
+- **Encerrar** (recorrente): para as ocorrências futuras e mantém todo o histórico. É a opção principal para parar uma atividade.
+- **Excluir** (recorrente): apaga a atividade e todo o histórico dela, com uma confirmação clara ("Isso apaga a atividade e os 34 registros dela").
+- **Excluir** (avulsa): só enquanto o horário dela não passou. Depois disso, ela pode ser pulada.
+
+## Edição e histórico
+
+O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuário "conserte" o histórico ajustando a regra depois.
+
+| Tipo | Campos | Efeito da mudança |
+| --- | --- | --- |
+| Fatos | Horário, período, dias da semana, tolerância, início, fim | Vale daqui para frente. Passado intacto. Registrada no log |
+| Rótulos | Nome, categoria, cor | Vale para todo o histórico, porque só muda a exibição |
+
+- **Quando a mudança vale:** a ocorrência de hoje usa o valor novo só se estiver pendente e o horário dela ainda não tiver passado. Se ela já foi resolvida, ou se o horário já passou, fica como está. Para mudar só a ocorrência de hoje, existe "Editar só esta".
+- **Início e fim:** o início não pode passar da primeira ocorrência já resolvida, e o fim não pode ser antes de hoje. Para parar uma atividade, existe "Encerrar".
+- **Log de alterações:** cada atividade tem um "Histórico de alterações" nos detalhes (ex.: "24/11 · horário 08:00 → 09:00"). É a fonte da verdade.
+- O dashboard usa o log só quando ele explica um dado, como uma marcação no gráfico no dia em que o horário mudou.
+
+## Categorias
+
+O app vem com cinco categorias pré-cadastradas, e o usuário pode criar mais: Saúde, Estudos, Trabalho, Casa e Pessoal, cada uma com uma cor suave.
+
+- As pré-cadastradas funcionam como as criadas pelo usuário: podem ser renomeadas, ter a cor trocada e ser excluídas.
+- **Cores:** vêm de uma paleta curada de 8 a 10 cores suaves, cada uma com versão clara e escura. Não há seletor livre de cor, para o visual continuar consistente.
+- **Excluir uma categoria com atividades:** o app pergunta uma única vez para qual categoria mover todas (ex.: "Saúde tem 8 atividades. Mover todas para:"). "Sem categoria" aparece como última opção.
+- **Sem categoria** é só um estado de transição: não aparece no cadastro.
+- Quando houver atividades sem categoria, o dashboard mostra "3 atividades sem categoria · Organizar", que leva a uma tela de recategorização em lote.
+- Excluir uma categoria nunca exclui as atividades dela.
+
+**Ícones:** cada categoria tem cor e ícone. Os ícones do app todo vêm de uma única família, **Lucide**, sem misturar bibliotecas.
+
+| Categoria | Ícone (a conferir no Lucide) |
+| --- | --- |
+| Saúde | `pill` |
+| Estudos | `book-open` |
+| Trabalho | `briefcase` |
+| Casa | `house` |
+| Pessoal | `user` |
+
+Para categorias novas, o usuário escolhe numa grade com um conjunto selecionado de 30 a 40 ícones (exercício, água, sono, café, alimentação, compras, dinheiro, pets, plantas, música, jogos, viagem, pessoas, telefone), e não na biblioteca inteira.
+
+## Dashboard
+
+O dashboard mostra a semana do calendário por padrão e compara o horário programado com o confirmado, sem tom de cobrança.
+
+**Período**
+
+- Semana do calendário, com navegação entre semanas. O primeiro dia segue a configuração regional do celular (domingo no Brasil) e pode ser trocado nas configurações.
+- Só entram no cálculo os dias até hoje, com a indicação "Semana em andamento · 2 de 7 dias".
+
+**Regras de cálculo**
+
+- **No horário (atividade com horário):** confirmada antes do horário programado ou até o fim da tolerância da atividade (máximo 15 min). Depois disso, mostra a diferença real ("40 min depois do planejado").
+- **No horário (atividade de período):** confirmada dentro do período. Depois dele, "1 h depois do período".
+- **Referência:** o horário original da ocorrência. Adiamentos não mudam a referência. "Editar só esta" muda a referência, e isso fica registrado nos detalhes.
+- **Antes do planejado:** descrito sem julgamento ("2 h antes do planejado", "1 dia antes do planejado" para "Já fiz").
+- **Cumprimento:** as puladas não entram na conta ("4 de 4 realizadas") e aparecem de forma discreta ("2 puladas esta semana").
+- **Mudanças de fato** aparecem como marcações no gráfico da atividade. Mudanças de rótulo não aparecem.
+
+**Estrutura proposta** (ainda não confirmada)
+
+1. Visão geral da semana: taxa de cumprimento, confirmadas, puladas e não realizadas.
+2. Por categoria (ex.: "Saúde: 95% · Estudos: 60%").
+3. Por atividade: histórico com o gráfico de programado versus confirmado, mudanças de horário e adiamentos.
+
+**Tom:** descrever a rotina em vez de julgá-la. Nada de vermelho para falhas, rankings ou "você piorou 20%". Preferível: "Você costuma estudar inglês 40 minutos depois do planejado".
+
+## Primeiro uso e permissão de notificações
+
+O app abre direto na tela Hoje e pede a permissão de notificações no primeiro cadastro, quando o pedido faz sentido para o usuário.
+
+- **Sem telas de apresentação:** a tela Hoje vazia mostra "Seu dia está livre. Cadastre sua primeira atividade.", com o botão de cadastro em destaque.
+- **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Remind.me precisa enviar notificações."). O pedido inclui o badge.
+- **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
+- **Se a pessoa recusar no sistema:** o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar", que leva aos ajustes do celular. Sem pop-ups repetidos.
+- **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
+
+## Configurações e dados
+
+Os dados ficam só no celular, sem conta nem sincronização, e as configurações da primeira versão são poucas.
+
+| Grupo | Opção |
+| --- | --- |
+| Rotina | Períodos do dia (início, fim e aviso de manhã, tarde e noite) |
+| Rotina | Meu dia termina às (padrão 00:00) |
+| Rotina | Primeiro dia da semana (segue o celular por padrão) |
+| Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
+| Notificações | Status da permissão, com atalho para os ajustes do celular |
+| Dados | Exportar dados pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
+
+- **Exportação:** dois formatos. JSON, como backup completo (base da futura importação), e CSV das ocorrências, para abrir em planilha.
+- O tema claro ou escuro segue o celular, sem opção no app.
+- Ficam fora da primeira versão: sons personalizados, idioma e widgets.
+
+## Calendário
+
+Dia que passou só muda num caso (não realizada → confirmada ou pulada). O calendário mostra o passado para leitura e permite planejar o futuro.
+
+- **Visão do mês:** grade com pontos nas cores das categorias que têm atividades em cada dia. Os dias não são pintados por cumprimento, sem verde ou vermelho.
+- **Ao tocar num dia**, abre a mesma linha do tempo da tela Hoje.
+
+| Dia | O que mostra | Ações |
+| --- | --- | --- |
+| Passado | Ocorrências com o estado final | Só "não realizada" → confirmar ou pular |
+| Hoje | A tela Hoje normal | Todas |
+| Futuro | Ocorrências planejadas | Já fiz (próxima ocorrência), editar só esta, pular, reagendar, excluir (avulsas) e editar a atividade |
+
+- Nos dias futuros não dá para adiar. Confirmar só com "Já fiz".
+- **Pular com antecedência** (ex.: viagem na semana que vem): a ocorrência já fica como "pulada" e a notificação não é agendada.
+
+## Fora da primeira versão
+
+- **Pausar** uma atividade (ou todas) de uma data até outra, com as ocorrências do intervalo já como "puladas". Na primeira versão, a pessoa pula pelo calendário.
+- Repetições como "a cada 3 dias" ou "todo dia 10 do mês".
+- Sons personalizados, idioma e widgets.
+
+## Pontos em aberto
+
+- [ ] Estrutura do dashboard: começar com poucos dados e aprofundar depois. O indicador de adiamentos fica para quando o dashboard for aprofundado.
+- [ ] Importar dados: substitui todos os dados do app no aparelho, como uma migração. Detalhar depois, incluindo uma confirmação clara antes de sobrescrever.
+- [ ] Escolher os 30 a 40 ícones do conjunto e conferir os nomes no Lucide.
+- [ ] Backup: confirmar que o banco entra no backup automático do sistema (iCloud e Android Auto Backup). Desinstalar o app apaga os dados.
+- [ ] Técnico: testar como as notificações agendadas se comportam quando o fuso muda, no iOS e no Android.
+- [ ] Técnico: no Android 14 ou mais recente, verificar a permissão de alarmes exatos para os lembretes não atrasarem.
+- [ ] Técnico: confirmar se o nível "Time Sensitive" do iOS exige configuração na conta da Apple. Fica para quando houver build de iOS.
+- [ ] iOS: sem conta Apple Developer, o iOS é testado só no Expo Go. O build de iOS fica para quando houver acesso a um Mac e a uma conta.

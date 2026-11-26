@@ -1,0 +1,218 @@
+# Remind.me — Architecture
+
+Status: draft for review. Product rules live in [requirements.md](requirements.md) (pt-BR) and are validated in [scenarios.md](scenarios.md). This document describes how the app is built.
+
+The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquitetura"). Rule codes such as `L2.1` refer to that note. Where this app needs something the acervo does not cover yet, the gap is listed in [Acervo candidates](#acervo-candidates). The acervo only changes after the code here is approved, and every change needs the owner's explicit authorization.
+
+## Stack
+
+| Concern | Choice | Notes |
+| --- | --- | --- |
+| Runtime | Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 | Blank TypeScript template |
+| Navigation | Expo Router, routes in `src/app/` | Acervo note: expo-router first route |
+| Styling | NativeWind v5 (RC) + Tailwind CSS v4 | Acervo note: nativewind-v5. Tokens in `@theme`, mirrored in TypeScript for non-`className` props |
+| Icons | `@react-native-vector-icons/lucide` | Single family app-wide. Never mix with `@expo/vector-icons` (font conflicts) |
+| Database | `expo-sqlite` + Drizzle ORM (stable 0.45.x) + drizzle-kit | Migrations bundled with `useMigrations`. Needs babel `inline-import` and Metro `sql` source extension |
+| Data access | `@tanstack/react-query` over the local DB | Invalidate after every write (see [Data layers](#data-layers)) |
+| Dates | `date-fns` | Local-day arithmetic, formatting in pt-BR |
+| Notifications | `expo-notifications` | Date triggers, badge, Android `sticky`, iOS `interruptionLevel` |
+| Background | `expo-background-task` | Best-effort queue refresh only. To verify against SDK 58 docs |
+| Locale | `expo-localization` | First day of week, timezone detection |
+| Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
+| Controls (pickers, sheets, menus) | Own components built on React Native primitives | Not `@expo/ui`: it renders SwiftUI and Jetpack Compose, which look different on each platform (see [Same experience on both platforms](#same-experience-on-both-platforms)) |
+| Font | A custom font loaded with `expo-font` | Same typography on iOS and Android, instead of San Francisco and Roboto. Chosen in Phase 1 |
+| Compiler | React Compiler on (L7.1) | No manual `memo`/`useCallback` without a measured reason |
+| Lint | ESLint flat config (`eslint-config-expo`) | Acervo note: configurando-eslint |
+| Tests | `jest-expo` | Domain rules and the notification planner are pure functions, tested without a device |
+
+Every library is installed with `npx expo install`, and its API is checked against the SDK 58 docs before use (see `AGENTS.md`).
+
+### Devices and builds
+
+- **Android:** development and preview builds through EAS (free plan).
+- **iOS (iPhone and iPad 9):** there is no Apple Developer account and no Mac, so iOS is tested only in **Expo Go**. Every library must work in Expo Go, or the iOS experience cannot be checked. Native iOS builds (and features that need them, such as Time Sensitive) wait until there is access to a Mac and an account.
+
+## Folder structure
+
+Following the acervo structure (`src/app` only has routes, L1.1):
+
+```
+src/
+├── app/
+│   ├── _layout.tsx
+│   ├── (tabs)/
+│   │   ├── _layout.tsx
+│   │   ├── index.tsx              → Today
+│   │   ├── calendar.tsx
+│   │   ├── dashboard.tsx
+│   │   └── settings.tsx
+│   ├── day/[date].tsx             → timeline of any day
+│   ├── activity/
+│   │   ├── new.tsx
+│   │   └── [id].tsx               → details, change log, edit
+│   └── (dev)/catalog.tsx          → design system catalog, dev only
+├── features/
+│   └── routine/                   → the domain (see below)
+├── shared/
+│   ├── components/                → design system components
+│   ├── constants/                 → routes, keys
+│   ├── db/                        → SQLite + Drizzle client
+│   ├── theme/                     → TypeScript mirror of the tokens
+│   └── time/                      → domain-free date helpers
+└── global.css                     → Tailwind/NativeWind + @theme tokens
+drizzle/                           → generated migrations
+```
+
+### One domain feature
+
+L1.4 forbids imports between features. In this app, almost everything depends on everything else:
+
+- The occurrence card needs the category color.
+- The notification planner needs activities, occurrences, periods and the day end.
+- The dashboard needs all of them.
+
+Splitting into `activities`, `categories`, `notifications` and `dashboard` features would force constant cross imports or push domain code into `shared` (which breaks L1.5). Following the third option of L1.4 ("an entity that only exists inside another stays in the main feature"), the domain is **one feature, `routine`**, with subfolders per subject (L1.6):
+
+```
+src/features/routine/
+├── activities/       → activity model, rules, form, repository
+├── occurrences/      → occurrence model, states, actions, timeline components
+├── categories/
+├── schedule/         → rule engine: which occurrences exist on a day
+├── notifications/    → planner (pure) and reconciler (expo-notifications)
+├── insights/         → dashboard calculations
+├── settings/         → periods, day end, week start
+├── db/               → Drizzle schema and Row types
+└── routine-types.ts  → shared domain types (AppDay, Period, ...)
+```
+
+This follows L1.4 as written. Two follow-ups are left for later, once real code exists:
+
+- **Internal dependency order between subfolders.** Inside one feature, L1.4 no longer prevents a web of imports. A one-way order (for example `db → categories/settings → activities → schedule → occurrences → notifications/insights`), enforced with ESLint `no-restricted-imports`, is a candidate.
+- **A `core` layer** between `features` and `shared`, if more apps share this shape (one large cohesive domain plus satellite features). That would change the acervo laws.
+
+Genuinely independent parts added later (journal, sync, onboarding) become their own features and talk to `routine` only through screens.
+
+## Data layers
+
+The acervo layers (L2) are written for HTTP. With a local database, the same flow becomes:
+
+```
+screen → hook → service → repository → db client
+                (adapter converts Row → model)
+```
+
+| Layer | HTTP version | Local version | Never does |
+| --- | --- | --- | --- |
+| **client** | `shared/api/` axios instance | `shared/db/` opens SQLite (WAL, foreign keys) and creates the Drizzle instance | know a table |
+| **repository** | `api` | `<subject>/<subject>-repository.ts`: Drizzle queries, returns raw rows (`...Row`) | import the adapter or the model |
+| **adapter** | same | `toActivity`, `toOccurrence`: Row → model (camelCase, ISO strings) | query the database |
+| **service** | same | domain rules: validation, versioning, which occurrences exist, transactions | be called by the repository or the screen |
+| **hook** | React Query | React Query with `queryKey: ["routine", type, params]` | call the repository |
+
+- **Row types** are inferred from the Drizzle schema (`typeof activities.$inferSelect`) and play the role of `...Response` (L3.3). They live in `features/routine/db/`.
+- **Writes** are React Query mutations that call a service, then `invalidateQueries({ queryKey: ["routine"] })` (L2.4) and request a notification reconcile.
+- **Why not `useLiveQuery`:** it needs the Drizzle query inside the hook. The hook would then skip the service and repository (L2.1) and convert rows itself (L2.3). Every write happens inside the app (notifications have no action buttons), so invalidation after mutations is enough.
+- **Client and schema:** the Drizzle instance in `shared/db` is created without the schema object, so `shared` never imports from `features` (L1.3). Repositories import their tables from `features/routine/db/schema.ts`. The relational query API (`db.query.*`) is not used.
+
+## Time model
+
+Time is the main source of bugs in this app, so the rules are explicit:
+
+| Value | Stored as | Example |
+| --- | --- | --- |
+| App day (what a day belongs to) | `YYYY-MM-DD` string | `2026-11-26` |
+| Wall-clock time of a rule | `HH:mm` string | `08:00` |
+| Instant (confirmation, tap, change) | ISO UTC string + IANA timezone | `2026-11-26T11:05:00.000Z`, `America/Sao_Paulo` |
+
+- **App day:** `toAppDay(instant, dayEnd)`. With the day ending at 03:00, 00:30 belongs to the previous day.
+- **Floating local time:** an occurrence at `08:00` means 08:00 in whatever timezone the device is in. The instant is computed when scheduling notifications, never stored as the plan.
+- Facts that depend on time (periods, day end) are versioned with an effective day, like activity facts.
+
+## Data model (draft)
+
+```
+categories
+  id, name, color_key, icon, sort_order, created_at
+
+activities                                  → labels and identity
+  id, name, category_id (nullable: "sem categoria"),
+  kind ('recurring' | 'one_off'), created_at, ended_on (nullable)
+
+activity_versions                           → facts, versioned
+  id, activity_id, effective_from (app day),
+  schedule_type ('time' | 'period'), time (HH:mm), period,
+  weekdays (recurring), date (one_off), start_on, end_on,
+  tolerance_minutes
+
+occurrences                                 → only stored when something happens
+  id, activity_id, origin_day (the day the rule generated it),
+  day (current app day), planned_time / planned_period (reference),
+  current_time (after postpones), status,
+  confirmed_at, confirmed_tz, recorded_at,
+  postpone_count, rescheduled_from_id, time_edited_at, done_early
+
+occurrence_events                           → audit trail for details and undo
+  id, occurrence_id, type, at, tz, payload (JSON)
+
+activity_changes                            → the change log shown in details
+  id, activity_id, at, field, old_value, new_value
+
+settings_versions                           → periods, day end, week start
+  id, key, value (JSON), effective_from
+```
+
+**Occurrences are virtual until they are touched.** For a given day, the `schedule` engine computes the expected occurrences from the activity version in effect on that day. A row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early). This avoids a nightly job, which mobile systems do not run reliably.
+
+- "Não realizada" is derived: a past app day with no row, or with a pending row.
+- D1 (correcting a past day) writes the row late, marked with `recorded_at`.
+- A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`. This also covers two occurrences of the same activity on one day (D3).
+
+## Notifications
+
+The queue is split into a pure **planner** and an impure **reconciler**:
+
+1. **Planner** (pure, unit tested):
+   - **Input:** `now`, timezone, activities with versions, occurrences, settings and the limit (64 on iOS).
+   - **Output:** a sorted list of desired notifications, each with a deterministic id (`occ:<activityId>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, title, body, badge number and platform options.
+   - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice.
+2. **Reconciler:** reads what is scheduled, cancels what is no longer desired, schedules what is missing, and dismisses presented notifications of resolved occurrences (Android sticky).
+3. **Triggers:** app start and foreground, every mutation, timezone change, and the background task (best effort).
+
+The scenarios in [scenarios.md](scenarios.md) become test cases for the schedule engine and the planner.
+
+### Open technical spikes
+
+- **Timezone (about 5 minutes per platform):** schedule a notification 3 minutes ahead, switch the device timezone one hour west, and see whether it fires after 3 minutes (fixed instant) or not (local time). On iOS, also test the non-repeating `calendar` trigger without a timezone.
+- **Android exact alarms:** decide between `SCHEDULE_EXACT_ALARM` (denied by default on Android 14+, user grants it) and `USE_EXACT_ALARM` (restricted by Google Play policy to alarm, timer and calendar apps).
+- **iOS Time Sensitive:** check whether it needs the capability in the Apple Developer account. Deferred until there is an iOS build.
+- **Expo Go on iOS:** confirm that local notifications (scheduling, badge) work in Expo Go, since it is the only way to test on iOS for now.
+
+## Design system
+
+**Direction:** delicate and modern. Cool pastel tones (lavender family): soft, never saturated and never washed out. One dominant base hue with a single accent. White cards on a lightly tinted background, large radius, no borders, almost no shadow, generous whitespace, thin line icons. Category colors appear only in small elements (the card's side bar, the icon tile background, calendar dots), so the interface stays nearly monochrome. No greetings, no illustrations, no gamification. References are inspiration, not something to copy.
+
+### Same experience on both platforms
+
+What a person sees on iOS and on Android must be the same:
+
+- Every control is an own component (buttons, switches, pickers, sheets, menus, snackbar), never the platform's native look.
+- Custom font, same icons (Lucide), same colors and spacing on both.
+- Navigation uses the same header and tab bar on both. Platform-specific transitions and gestures are kept only where users expect them (Android back button, iOS swipe back).
+- The only unavoidable differences are owned by the system: notifications, the permission dialog and the share sheet.
+
+### Building blocks
+
+- **Tokens** in `src/global.css` (`@theme`): semantic colors with light and dark values, a curated category palette (8 to 10 soft colors), a 4 pt spacing scale, radius, typography and shadows. A TypeScript mirror in `shared/theme/` serves props that do not accept `className` (icon colors).
+- **Base components** in `shared/components/` are the only way to build screens: no loose colors, sizes or spacings in feature code.
+- **Catalog:** `src/app/(dev)/catalog.tsx` shows every component in every state, on the real device and theme. It is reachable only in development builds.
+- The visual direction comes from reference apps supplied by the owner, not from scratch.
+
+## Acervo candidates
+
+Generic patterns that may become acervo notes after the code here is approved:
+
+- **Local data layers:** client, repository, adapter, service and hook over SQLite and Drizzle (the local version of "Camadas de acesso à API").
+- **Drizzle with expo-sqlite:** setup, migrations, Row types.
+- **Testing pure domain logic** with `jest-expo`.
+- **Design tokens** with NativeWind v5 `@theme` plus a TypeScript mirror, and a dev-only catalog route.
