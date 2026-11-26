@@ -19,6 +19,24 @@ module.exports = defineConfig([
           alphabetize: { order: 'asc', caseInsensitive: true },
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: ['Text'],
+              message: 'Use Text from @/shared/components/text.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/shared/components/text.tsx'],
+    rules: {
+      'no-restricted-imports': 'off',
     },
   },
 ]);
