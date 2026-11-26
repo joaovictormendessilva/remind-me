@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/shared/components/icon";
+import { SnackbarProvider } from "@/shared/components/snackbar";
 import { TabButton } from "@/shared/components/tab-button";
 import { routes } from "@/shared/constants/routes";
 
@@ -13,7 +14,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs style={{ flex: 1 }}>
-      <TabSlot />
+      <SnackbarProvider>
+        <TabSlot />
+      </SnackbarProvider>
 
       <TabList style={{ display: "none" }}>
         <TabTrigger name="index" href={routes.today} />

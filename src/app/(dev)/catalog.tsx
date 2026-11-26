@@ -11,6 +11,7 @@ import { Chip } from "@/shared/components/chip";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
+import { SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
@@ -35,14 +36,23 @@ const categoryTones: ColorToken[] = [
 ];
 
 export default function CatalogScreen() {
+  if (!__DEV__) {
+    return <Redirect href={routes.today} />;
+  }
+
+  return (
+    <SnackbarProvider>
+      <Catalog />
+    </SnackbarProvider>
+  );
+}
+
+function Catalog() {
   const insets = useSafeAreaInsets();
   const scheme = useAppColorScheme();
   const { i18n } = useTranslation();
   const [period, setPeriod] = useState(periods[0]);
-
-  if (!__DEV__) {
-    return <Redirect href={routes.today} />;
-  }
+  const snackbar = useSnackbar();
 
   const followDeviceLanguage = () => i18n.changeLanguage(toAppLanguage(getLocales()[0]?.languageCode ?? null));
 
@@ -209,6 +219,30 @@ export default function CatalogScreen() {
           <Card>
             <EmptyState icon="calendar" title="Nada neste dia" />
           </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            Snackbar · toque várias vezes para testar a substituição
+          </Text>
+          <View className="flex-row gap-2">
+            <Button
+              label="Com ação"
+              variant="secondary"
+              onPress={() =>
+                snackbar.show({
+                  message: `Confirmada às ${new Date().toLocaleTimeString()}`,
+                  icon: "check",
+                  action: { label: "Desfazer", onPress: () => snackbar.show({ message: "Desfeito" }) },
+                })
+              }
+            />
+            <Button
+              label="Sem ação"
+              variant="secondary"
+              onPress={() => snackbar.show({ message: "Atividade salva" })}
+            />
+          </View>
         </View>
 
         <View className="gap-3">
