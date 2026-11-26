@@ -19,15 +19,15 @@
   --radius-xl: 24px;
 
   --text-caption: 12px;
-  --text-caption--line-height: 16px;
+  --text-caption--line-height: calc(16 / 12);
   --text-small: 13px;
-  --text-small--line-height: 18px;
+  --text-small--line-height: calc(18 / 13);
   --text-body: 15px;
-  --text-body--line-height: 22px;
+  --text-body--line-height: calc(22 / 15);
   --text-title: 18px;
-  --text-title--line-height: 24px;
+  --text-title--line-height: calc(24 / 18);
   --text-display: 30px;
-  --text-display--line-height: 36px;
+  --text-display--line-height: calc(36 / 30);
 
   --shadow-card: 0 1px 2px rgba(31, 36, 56, 0.04), 0 4px 16px rgba(31, 36, 56, 0.05);
 
