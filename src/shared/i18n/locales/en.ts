@@ -6,5 +6,6 @@ export const en = {
     calendar: "Calendar",
     dashboard: "Dashboard",
     settings: "Settings",
+    add: "New activity",
   },
 } as const satisfies Translation;

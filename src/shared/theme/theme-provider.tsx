@@ -1,5 +1,6 @@
+import * as SystemUI from "expo-system-ui";
 import { VariableContextProvider } from "nativewind";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect } from "react";
 
 import { ColorScheme, colors, ThemeColors } from "./colors";
 import { useAppColorScheme } from "./use-app-color-scheme";
@@ -16,6 +17,10 @@ const cssVariables: Record<ColorScheme, Record<`--${string}`, string>> = {
 
 export function ThemeProvider({ children }: PropsWithChildren) {
   const scheme = useAppColorScheme();
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors[scheme].background);
+  }, [scheme]);
 
   return <VariableContextProvider value={cssVariables[scheme]}>{children}</VariableContextProvider>;
 }

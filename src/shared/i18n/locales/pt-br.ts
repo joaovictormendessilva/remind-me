@@ -2,8 +2,9 @@ export const ptBR = {
   tabs: {
     today: "Hoje",
     calendar: "Calendário",
-    dashboard: "Dashboard",
-    settings: "Configurações",
+    dashboard: "Resumo",
+    settings: "Ajustes",
+    add: "Nova atividade",
   },
 } as const;
 

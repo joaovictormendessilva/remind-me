@@ -9,12 +9,15 @@ import { useEffect } from "react";
 
 import { fonts } from "@/shared/constants/fonts";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
+import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
+import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useDeviceLanguageSync();
+  const scheme = useAppColorScheme();
 
   const [fontsLoaded, fontsError] = useFonts({
     [fonts.regular]: require("@/shared/assets/fonts/manrope/Manrope-Regular.ttf"),
@@ -35,7 +38,12 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors[scheme].background },
+        }}
+      />
       <StatusBar style="auto" />
     </ThemeProvider>
   );
