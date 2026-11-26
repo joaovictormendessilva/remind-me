@@ -250,7 +250,7 @@ Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`),
 | Font | Manrope, one family per weight: `font-sans-regular`, `font-sans-medium`, `font-sans-semibold`, `font-sans-bold` (files in `src/shared/assets/fonts/manrope/`, loaded with `useFonts` while the splash screen stays up). Weight classes like `font-bold` are not used, because the weight comes from the file |
 | Spacing | `--spacing: 4px` (`p-4` = 16 px) |
 | Radius | `sm` 10, `icon` 12, `md` 14 (buttons), `lg` 20 (cards), `xl` 24 (panels) |
-| Text | `caption` 12/16, `small` 13/18, `body` 15/22, `title` 18/24, `display` 30/36 (size / line height) |
+| Text | `caption` 12/16, `small` 13/18, `body` 15/22, `title` 18/24, `display` 30/36 (size / line height). Line heights are written as ratios (`calc(16 / 12)`): with `inlineVariables: false`, NativeWind reads a px line height at runtime as a multiplier of the font size |
 | Shadow | `card` (light mode only; dark cards stand out by color) |
 
 ## Acervo candidates

@@ -8,6 +8,10 @@ As regras abaixo foram validadas contra as histórias de uso em [scenarios.md](s
 
 O Remind.me é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear: quem burla só engana a si mesmo. As regras existem para manter o histórico coerente (o passado não é reescrito por uma mudança de regra), não para impedir trapaça.
 
+## Navegação
+
+Uma barra de abas fixa embaixo, igual no iOS e no Android, com ícone e nome em cada aba: **Hoje**, **Calendário**, o botão **+** no centro (nova atividade), **Resumo** (o dashboard) e **Ajustes** (as configurações). Em inglês: Today, Calendar, Dashboard e Settings. Os nomes das abas ficam numa linha só, por isso são curtos.
+
 ## Tela Hoje
 
 A tela Hoje é uma linha do tempo de cards, em ordem cronológica, e é a tela mais acessada do app.
