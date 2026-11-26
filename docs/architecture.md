@@ -18,7 +18,7 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Notifications | `expo-notifications` | Date triggers, badge, Android `sticky`, iOS `interruptionLevel` |
 | Background | `expo-background-task` | Best-effort queue refresh only. To verify against SDK 58 docs |
 | Locale | `expo-localization` | Device language, 12 or 24 hour clock, first day of week, timezone |
-| Translations | `i18next` + `react-i18next` | pt-BR and English, plural rules per language, typed keys |
+| Translations | `i18next` + `react-i18next` + `intl-pluralrules` | pt-BR and English, plural rules per language (the polyfill adds `Intl.PluralRules`, missing in Hermes), typed keys. Language preference: Automatic (device), Português or English |
 | Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
 | Controls (pickers, sheets, menus) | Own components built on React Native primitives | Not `@expo/ui`: it renders SwiftUI and Jetpack Compose, which look different on each platform (see [Same experience on both platforms](#same-experience-on-both-platforms)) |
 | Font | A custom font loaded with `expo-font` | Same typography on iOS and Android, instead of San Francisco and Roboto. Chosen in Phase 1 |

@@ -211,14 +211,16 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 
 ## Idioma e formatos
 
-O app segue o idioma do celular, sem opção de idioma dentro do app.
+O app segue o idioma do celular por padrão, e o usuário pode escolher outro.
 
 - **Idiomas:** português (Brasil) e inglês. Qualquer outro idioma do celular usa inglês.
+- **Escolha do idioma:** em Configurações, com as opções "Automático (idioma do celular)", "Português" e "English". O padrão é "Automático". Ao trocar, a fila de notificações é recalculada para os textos saírem no idioma novo.
+- **Idioma do app nos ajustes do celular:** o app também declara os seus idiomas para o sistema, então quem usa Android 13 ou mais novo, ou iOS, pode escolher o idioma nos ajustes do app no celular.
 - **Hora:** segue o formato do celular. Quem usa 12 h vê "8:00 AM", quem usa 24 h vê "08:00". Os exemplos destes requisitos estão em 24 h.
 - **Datas e dias da semana:** no idioma e no formato regional do celular.
 - **Plurais:** cada idioma com a sua regra ("adiada 1 vez", "adiada 3x"; "1 pulada", "2 puladas").
-- **Categorias padrão:** criadas no primeiro uso, no idioma do celular (Saúde ou Health). Depois disso são dados do usuário: podem ser renomeadas, e trocar o idioma do celular não muda o nome delas.
-- **Notificações:** o texto sai no idioma do momento em que a fila foi calculada. Se o idioma do celular mudar, a fila é recalculada na próxima abertura do app.
+- **Categorias padrão:** criadas no primeiro uso, no idioma do celular (Saúde ou Health). Depois disso são dados do usuário: podem ser renomeadas, e trocar o idioma (no app ou no celular) não muda o nome delas.
+- **Notificações:** o texto sai no idioma do momento em que a fila foi calculada. Se o idioma do celular mudar, a fila é recalculada na próxima abertura do app. Se mudar pela escolha no app, é recalculada na hora.
 - **Exportação CSV:** os cabeçalhos das colunas saem no idioma do app.
 - **Tom:** os textos em inglês seguem o mesmo tom descritivo, sem julgamento ("You usually study English 40 minutes later than planned").
 
@@ -231,13 +233,14 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Rotina | Períodos do dia (início, fim e aviso de manhã, tarde e noite) |
 | Rotina | Meu dia termina às (padrão 00:00) |
 | Rotina | Primeiro dia da semana (segue o celular por padrão) |
+| Geral | Idioma: Automático (idioma do celular), Português ou English |
 | Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
 | Notificações | Status da permissão, com atalho para os ajustes do celular |
 | Dados | Exportar dados pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
 
 - **Exportação:** dois formatos. JSON, como backup completo (base da futura importação), e CSV das ocorrências, para abrir em planilha.
 - O tema claro ou escuro segue o celular, sem opção no app.
-- Ficam fora da primeira versão: sons personalizados, opção de idioma dentro do app (o idioma segue o celular) e widgets.
+- Ficam fora da primeira versão: sons personalizados e widgets.
 
 ## Calendário
 
@@ -259,7 +262,7 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 
 - **Pausar** uma atividade (ou todas) de uma data até outra, com as ocorrências do intervalo já como "puladas". Na primeira versão, a pessoa pula pelo calendário.
 - Repetições como "a cada 3 dias" ou "todo dia 10 do mês".
-- Sons personalizados, opção de idioma dentro do app e widgets.
+- Sons personalizados e widgets.
 
 ## Pontos em aberto
 
