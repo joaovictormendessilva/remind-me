@@ -2,7 +2,7 @@
 
 Status: draft for review. Product rules live in [requirements.md](requirements.md) (pt-BR) and are validated in [scenarios.md](scenarios.md). This document describes how the app is built.
 
-The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquitetura"). Rule codes such as `L2.1` refer to that note. Where this app needs something the acervo does not cover yet, the gap is listed in [Acervo candidates](#acervo-candidates). The acervo only changes after the code here is approved, and every change needs the owner's explicit authorization.
+The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquitetura"). Rule codes such as `L2.1` refer to that note. Where this app needs something the acervo does not cover yet, the gap is listed in [Acervo candidates](#acervo-candidates).
 
 ## Stack
 
@@ -14,10 +14,11 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Icons | `@react-native-vector-icons/lucide` | Single family app-wide. Never mix with `@expo/vector-icons` (font conflicts) |
 | Database | `expo-sqlite` + Drizzle ORM (stable 0.45.x) + drizzle-kit | Migrations bundled with `useMigrations`. Needs babel `inline-import` and Metro `sql` source extension |
 | Data access | `@tanstack/react-query` over the local DB | Invalidate after every write (see [Data layers](#data-layers)) |
-| Dates | `date-fns` | Local-day arithmetic, formatting in pt-BR |
+| Dates | `date-fns` | Local-day arithmetic, formatting with the device locale (pt-BR or en) |
 | Notifications | `expo-notifications` | Date triggers, badge, Android `sticky`, iOS `interruptionLevel` |
 | Background | `expo-background-task` | Best-effort queue refresh only. To verify against SDK 58 docs |
-| Locale | `expo-localization` | First day of week, timezone detection |
+| Locale | `expo-localization` | Device language, 12 or 24 hour clock, first day of week, timezone |
+| Translations | `i18next` + `react-i18next` | pt-BR and English, plural rules per language, typed keys |
 | Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
 | Controls (pickers, sheets, menus) | Own components built on React Native primitives | Not `@expo/ui`: it renders SwiftUI and Jetpack Compose, which look different on each platform (see [Same experience on both platforms](#same-experience-on-both-platforms)) |
 | Font | A custom font loaded with `expo-font` | Same typography on iOS and Android, instead of San Francisco and Roboto. Chosen in Phase 1 |
@@ -25,7 +26,7 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Lint | ESLint flat config (`eslint-config-expo`) | Acervo note: configurando-eslint |
 | Tests | `jest-expo` | Domain rules and the notification planner are pure functions, tested without a device |
 
-Every library is installed with `npx expo install`, and its API is checked against the SDK 58 docs before use (see `AGENTS.md`).
+This table is the target stack, not a shopping list. Each library is installed only in the phase whose code uses it (see [plan.md](plan.md)), with `npx expo install`, and its API is checked against the SDK 58 docs before use (see `AGENTS.md`).
 
 ### Devices and builds
 
@@ -206,13 +207,17 @@ What a person sees on iOS and on Android must be the same:
 - **Tokens** in `src/global.css` (`@theme`): semantic colors with light and dark values, a curated category palette (8 to 10 soft colors), a 4 pt spacing scale, radius, typography and shadows. A TypeScript mirror in `shared/theme/` serves props that do not accept `className` (icon colors).
 - **Base components** in `shared/components/` are the only way to build screens: no loose colors, sizes or spacings in feature code.
 - **Catalog:** `src/app/(dev)/catalog.tsx` shows every component in every state, on the real device and theme. It is reachable only in development builds.
-- The visual direction comes from reference apps supplied by the owner, not from scratch.
+- The visual direction is based on reference apps kept locally in `references/` (not versioned).
 
 ## Acervo candidates
 
-Generic patterns that may become acervo notes after the code here is approved:
+Generic patterns from this app that may become acervo notes:
 
 - **Local data layers:** client, repository, adapter, service and hook over SQLite and Drizzle (the local version of "Camadas de acesso à API").
 - **Drizzle with expo-sqlite:** setup, migrations, Row types.
 - **Testing pure domain logic** with `jest-expo`.
 - **Design tokens** with NativeWind v5 `@theme` plus a TypeScript mirror, and a dev-only catalog route.
+- **Local notifications:** scheduling, the 64 limit on iOS, badge, Android channels and exact alarms.
+- **i18n** with `expo-localization` and `react-i18next`: device language, plurals, 12 or 24 hour clock, typed keys.
+- **Icons** with `@react-native-vector-icons/*` (the replacement for `@expo/vector-icons`).
+- **Fixes to existing notes:** the `react-dom` version conflict when installing Expo Router with npm, and the routes constant path (`src/constants/routes.ts` in the custom tabs note versus `src/shared/constants/routes.ts` in the folder structure note).

@@ -2,35 +2,38 @@
 
 Status: draft for review. Each phase ends with something usable on a device, plus lint and typecheck passing. Product rules: [requirements.md](requirements.md). Validation: [scenarios.md](scenarios.md). Technical design: [architecture.md](architecture.md).
 
+Libraries are added in the phase whose code uses them, never ahead of time.
+
 ## Phase 0 — Foundation
 
-Set up the project so every later phase only adds features.
+Branch `feat/project-setup`, then branch `feat/i18n-setup`.
 
-- Expo Router with routes in `src/app/`, the `@/` alias, and the tab layout (Today, Calendar, Dashboard, Settings) with empty screens.
-- ESLint (flat config), React Compiler, NativeWind v5, the Lucide icons.
-- `expo-sqlite` + Drizzle + drizzle-kit, migrations applied at startup, the DB client in `shared/db`.
-- React Query provider.
-- `jest-expo` with one passing domain test.
-- EAS development build profile for Android. iOS runs in Expo Go (no Apple account), so every library must work there.
-- **Spikes:** timezone behavior (Android build and iOS Expo Go), Android exact alarm permission, local notifications in Expo Go on iOS.
+1. Expo Router with routes in `src/app/`, the `@/` alias, the routes constant in `shared/constants`, and the tabs (Today, Calendar, Dashboard, Settings) with empty screens. ✅
+2. ESLint (flat config) as in the acervo note.
+3. React Compiler.
+4. **Timezone spike:** `expo-notifications` and a dev-only test screen that schedules a notification in 3 minutes. Runs in Expo Go on Android and iOS.
+5. **i18n** (own branch): `expo-localization`, `i18next` and `react-i18next`. The app follows the device language (pt-BR or English, English for any other), and the tab titles are the first translated strings.
 
-**Done when:** the app runs on an Android development build and in Expo Go on iOS with empty tabs, and the spike results are recorded in `architecture.md`.
+**Done when:** the app runs in Expo Go on Android and iOS with translated empty tabs, and the timezone result is recorded in `architecture.md`.
 
 ## Phase 1 — Design system
 
-Blocked on the owner's reference apps.
+Uses the reference apps in `references/` (local only).
 
+- Libraries that enter here: NativeWind v5 (with the Tailwind packages from the acervo note), the Lucide icons, the custom font.
 - Direction: delicate and modern, cool pastel tones, identical on iOS and Android (see `architecture.md`).
 - Tokens: colors (light and dark), category palette, spacing, radius, typography (custom font), shadows.
 - Base components: text, button variants, card, chip, icon, list row, sheet, empty state, snackbar ("Desfazer"), time and date pickers.
 - The dev-only catalog route.
 
-**Done when:** the owner approves the catalog.
+**Done when:** every base component is in the catalog, in every state, in light and dark mode.
 
 ## Phase 2 — Domain core
 
 The rules, without screens.
 
+- Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), React Query, `jest-expo`, `date-fns`.
+- The DB client in `shared/db`, migrations applied at startup.
 - Drizzle schema and first migration (categories, activities, versions, occurrences, events, changes, settings).
 - The schedule engine: which occurrences exist on an app day, given versions, occurrences and settings.
 - Occurrence actions as services: confirm, done early, postpone, edit this, reschedule, skip, back to pending, correct a past day.
@@ -55,6 +58,8 @@ The rules, without screens.
 
 ## Phase 5 — Notifications
 
+- Android development build: `expo-dev-client` and the EAS profiles (acervo note), the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike.
+- `expo-background-task` for the best-effort refresh.
 - The planner and the reconciler, with tests.
 - Permission flow on the first save, the "Lembretes desativados" banner.
 - Badge, Android sticky, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
@@ -78,7 +83,7 @@ The rules, without screens.
 ## Phase 9 — Settings and export
 
 - Periods, day end, first day of week, notification status.
-- Export JSON (full backup) and CSV (occurrences) through the share sheet.
+- Export JSON (full backup) and CSV (occurrences) through the share sheet, with `expo-file-system` and `expo-sharing`.
 
 ## Phase 10 — Release
 

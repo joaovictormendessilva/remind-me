@@ -209,6 +209,19 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 - **Se a pessoa recusar no sistema:** o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar", que leva aos ajustes do celular. Sem pop-ups repetidos.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
 
+## Idioma e formatos
+
+O app segue o idioma do celular, sem opção de idioma dentro do app.
+
+- **Idiomas:** português (Brasil) e inglês. Qualquer outro idioma do celular usa inglês.
+- **Hora:** segue o formato do celular. Quem usa 12 h vê "8:00 AM", quem usa 24 h vê "08:00". Os exemplos destes requisitos estão em 24 h.
+- **Datas e dias da semana:** no idioma e no formato regional do celular.
+- **Plurais:** cada idioma com a sua regra ("adiada 1 vez", "adiada 3x"; "1 pulada", "2 puladas").
+- **Categorias padrão:** criadas no primeiro uso, no idioma do celular (Saúde ou Health). Depois disso são dados do usuário: podem ser renomeadas, e trocar o idioma do celular não muda o nome delas.
+- **Notificações:** o texto sai no idioma do momento em que a fila foi calculada. Se o idioma do celular mudar, a fila é recalculada na próxima abertura do app.
+- **Exportação CSV:** os cabeçalhos das colunas saem no idioma do app.
+- **Tom:** os textos em inglês seguem o mesmo tom descritivo, sem julgamento ("You usually study English 40 minutes later than planned").
+
 ## Configurações e dados
 
 Os dados ficam só no celular, sem conta nem sincronização, e as configurações da primeira versão são poucas.
@@ -224,7 +237,7 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 
 - **Exportação:** dois formatos. JSON, como backup completo (base da futura importação), e CSV das ocorrências, para abrir em planilha.
 - O tema claro ou escuro segue o celular, sem opção no app.
-- Ficam fora da primeira versão: sons personalizados, idioma e widgets.
+- Ficam fora da primeira versão: sons personalizados, opção de idioma dentro do app (o idioma segue o celular) e widgets.
 
 ## Calendário
 
@@ -246,7 +259,7 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 
 - **Pausar** uma atividade (ou todas) de uma data até outra, com as ocorrências do intervalo já como "puladas". Na primeira versão, a pessoa pula pelo calendário.
 - Repetições como "a cada 3 dias" ou "todo dia 10 do mês".
-- Sons personalizados, idioma e widgets.
+- Sons personalizados, opção de idioma dentro do app e widgets.
 
 ## Pontos em aberto
 

@@ -7,7 +7,7 @@ Histórias de uso para testar as regras antes de virarem código. Cada história
 
 ## Regras usadas
 
-As regras dos [requisitos](requirements.md), mais as decididas na conversa de planejamento:
+As regras dos [requisitos](requirements.md), mais as decisões registradas no fim deste documento:
 
 - **Princípio:** o Remind.me é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear. As regras existem para manter o histórico coerente, não para impedir trapaça.
 - **Fim do dia:** configurável em Rotina ("Meu dia termina às"), padrão 00:00.
