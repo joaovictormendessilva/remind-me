@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { Icon } from "@/shared/components/icon";
+import { Text } from "@/shared/components/text";
 
 export default function TodayScreen() {
   const { t } = useTranslation();
@@ -9,7 +10,7 @@ export default function TodayScreen() {
   return (
     <View className="flex-1 items-center justify-center gap-3 bg-background">
       <Icon name="house" size="lg" color="accent" />
-      <Text className="text-title font-sans-semibold text-text">{t("tabs.today")}</Text>
+      <Text variant="title">{t("tabs.today")}</Text>
     </View>
   );
 }
