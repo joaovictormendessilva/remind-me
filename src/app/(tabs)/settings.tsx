@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function SettingsScreen() {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
-      <Text>Configurações</Text>
+      <Text>{t("tabs.settings")}</Text>
     </View>
   );
 }

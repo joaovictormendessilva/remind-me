@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function CalendarScreen() {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
-      <Text>Calendário</Text>
+      <Text>{t("tabs.calendar")}</Text>
     </View>
   );
 }

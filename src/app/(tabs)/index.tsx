@@ -1,9 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function TodayScreen() {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
-      <Text>Hoje</Text>
+      <Text>{t("tabs.today")}</Text>
     </View>
   );
 }
