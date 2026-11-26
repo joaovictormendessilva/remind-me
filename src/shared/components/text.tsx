@@ -12,7 +12,10 @@ const variantClasses = {
   caption: "text-caption font-sans-regular",
 } as const;
 
-type TextColor = Extract<ColorToken, "text" | "text-muted" | "accent" | "accent-ink" | "on-accent">;
+type TextColor = Extract<
+  ColorToken,
+  "text" | "text-muted" | "accent" | "accent-ink" | "on-accent" | "on-inverse" | "inverse-accent"
+>;
 
 const colorClasses: Record<TextColor, string> = {
   text: "text-text",
@@ -20,6 +23,8 @@ const colorClasses: Record<TextColor, string> = {
   accent: "text-accent",
   "accent-ink": "text-accent-ink",
   "on-accent": "text-on-accent",
+  "on-inverse": "text-on-inverse",
+  "inverse-accent": "text-inverse-accent",
 };
 
 const alignClasses = {

@@ -240,6 +240,9 @@ Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`),
 | `on-accent` | text and icons on accent | `#FFFFFF` | `#12151F` |
 | `accent-soft` | chips, secondary button | `#E4E9FB` | `#262D4F` |
 | `accent-ink` | text on `accent-soft` | `#3A4BB0` | `#C5CEFA` |
+| `inverse` | snackbar background (floats over cards) | `#1F2438` | `#E9ECF6` |
+| `on-inverse` | text on `inverse` | `#F1F4FC` | `#12151F` |
+| `inverse-accent` | action on `inverse` ("Desfazer") | `#9AA8F2` | `#3A4BB0` |
 
 **Category palette:** rose, blue, amber, sage, lilac, teal, peach, sky, lime and graphite, each with `category-<name>-tone` (icon and calendar dots) and `category-<name>-tile` (icon tile background), in light and dark. Values in `colors.ts`.
 
