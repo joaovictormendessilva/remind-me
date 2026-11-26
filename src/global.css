@@ -3,3 +3,86 @@
 @import "tailwindcss/utilities.css";
 
 @import "nativewind/theme";
+
+@theme {
+  --spacing: 4px;
+
+  --radius-sm: 10px;
+  --radius-icon: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-display: 30px;
+  --text-display--line-height: 36px;
+
+  --shadow-card: 0 1px 2px rgba(31, 36, 56, 0.04), 0 4px 16px rgba(31, 36, 56, 0.05);
+
+  --color-background: #f1f4fc;
+  --color-surface: #ffffff;
+  --color-text: #1f2438;
+  --color-text-muted: #646b84;
+  --color-accent: #5468d4;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e4e9fb;
+  --color-accent-ink: #3a4bb0;
+  --color-category-rose-tone: #d9708f;
+  --color-category-rose-tile: #fbe7ee;
+  --color-category-blue-tone: #4f8bd6;
+  --color-category-blue-tile: #e4effb;
+  --color-category-amber-tone: #c8923a;
+  --color-category-amber-tile: #fbf1de;
+  --color-category-sage-tone: #4fa477;
+  --color-category-sage-tile: #e3f3ea;
+  --color-category-lilac-tone: #8b6fd6;
+  --color-category-lilac-tile: #eee7fb;
+  --color-category-teal-tone: #3fa5a8;
+  --color-category-teal-tile: #dff4f4;
+  --color-category-peach-tone: #d9805e;
+  --color-category-peach-tile: #fce9e0;
+  --color-category-sky-tone: #4aa5d2;
+  --color-category-sky-tile: #e2f3fb;
+  --color-category-lime-tone: #8aa548;
+  --color-category-lime-tile: #eef4de;
+  --color-category-graphite-tone: #7d80a0;
+  --color-category-graphite-tile: #ecedf4;
+}
+
+:root {
+  --color-background: #f1f4fc;
+  --color-surface: #ffffff;
+  --color-text: #1f2438;
+  --color-text-muted: #646b84;
+  --color-accent: #5468d4;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e4e9fb;
+  --color-accent-ink: #3a4bb0;
+  --color-category-rose-tone: #d9708f;
+  --color-category-rose-tile: #fbe7ee;
+  --color-category-blue-tone: #4f8bd6;
+  --color-category-blue-tile: #e4effb;
+  --color-category-amber-tone: #c8923a;
+  --color-category-amber-tile: #fbf1de;
+  --color-category-sage-tone: #4fa477;
+  --color-category-sage-tile: #e3f3ea;
+  --color-category-lilac-tone: #8b6fd6;
+  --color-category-lilac-tile: #eee7fb;
+  --color-category-teal-tone: #3fa5a8;
+  --color-category-teal-tile: #dff4f4;
+  --color-category-peach-tone: #d9805e;
+  --color-category-peach-tile: #fce9e0;
+  --color-category-sky-tone: #4aa5d2;
+  --color-category-sky-tile: #e2f3fb;
+  --color-category-lime-tone: #8aa548;
+  --color-category-lime-tile: #eef4de;
+  --color-category-graphite-tone: #7d80a0;
+  --color-category-graphite-tile: #ecedf4;
+}

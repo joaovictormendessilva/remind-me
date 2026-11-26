@@ -201,7 +201,7 @@ A `date` trigger was scheduled 3 minutes ahead (17:05 in São Paulo) and the dev
 
 ## Design system
 
-**Direction:** delicate and modern. Cool pastel tones (lavender family): soft, never saturated and never washed out. One dominant base hue with a single accent. White cards on a lightly tinted background, large radius, no borders, almost no shadow, generous whitespace, thin line icons. Category colors appear only in small elements (the card's side bar, the icon tile background, calendar dots), so the interface stays nearly monochrome. No greetings, no illustrations, no gamification. References are inspiration, not something to copy.
+**Direction:** delicate and modern. Cool pastel tones, **blue-lavender** (periwinkle): soft, never saturated and never washed out. One dominant base hue with a single accent. White cards on a lightly tinted background, large radius, no borders, almost no shadow, generous whitespace, thin line icons. Typeface: **Manrope**. The category shows in the **icon tile** of the card (a tinted square with the category icon), not in a side bar; category colors also appear as calendar dots, so the interface stays nearly monochrome. No greetings, no illustrations, no gamification. References are inspiration, not something to copy.
 
 ### Same experience on both platforms
 
@@ -214,10 +214,43 @@ What a person sees on iOS and on Android must be the same:
 
 ### Building blocks
 
-- **Tokens** in `src/global.css` (`@theme`): semantic colors with light and dark values, a curated category palette (8 to 10 soft colors), a 4 pt spacing scale, radius, typography and shadows. A TypeScript mirror in `shared/theme/` serves props that do not accept `className` (icon colors).
+- **Tokens:** see [Theme and tokens](#theme-and-tokens).
 - **Base components** in `shared/components/` are the only way to build screens: no loose colors, sizes or spacings in feature code.
 - **Catalog:** `src/app/(dev)/catalog.tsx` shows every component in every state, on the real device and theme. It is reachable only in development builds.
 - The visual direction is based on reference apps kept locally in `references/` (not versioned).
+
+### Theme and tokens
+
+Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`), never raw values. The same class works in light and dark mode, because the value behind each color variable changes with the system theme.
+
+- **Source of the colors:** `src/shared/theme/colors.ts`, with the light and dark values. Props that do not accept `className` (icon colors) read this file.
+- **`src/global.css`:** `@theme` declares every token so Tailwind generates the classes, and `:root` repeats the light color values as runtime defaults (the NativeWind v5 themes guide asks for both). The light values must match `colors.ts`.
+- **Switching:** `ThemeProvider` (`src/shared/theme/theme-provider.tsx`) wraps the app in NativeWind's `VariableContextProvider` with the values for the current `useColorScheme()`.
+- **Metro:** `inlineVariables: false` in `withNativewind`, so the compiler does not freeze the color variables at build time.
+
+**Colors** (light / dark):
+
+| Token | Use | Light | Dark |
+| --- | --- | --- | --- |
+| `background` | screen background | `#F1F4FC` | `#12151F` |
+| `surface` | cards, tab bar | `#FFFFFF` | `#1B1F2D` |
+| `text` | main text | `#1F2438` | `#E9ECF6` |
+| `text-muted` | secondary text | `#646B84` | `#9EA4BA` |
+| `accent` | primary button, active tab, "+" | `#5468D4` | `#9AA8F2` |
+| `on-accent` | text and icons on accent | `#FFFFFF` | `#12151F` |
+| `accent-soft` | chips, secondary button | `#E4E9FB` | `#262D4F` |
+| `accent-ink` | text on `accent-soft` | `#3A4BB0` | `#C5CEFA` |
+
+**Category palette:** rose, blue, amber, sage, lilac, teal, peach, sky, lime and graphite, each with `category-<name>-tone` (icon and calendar dots) and `category-<name>-tile` (icon tile background), in light and dark. Values in `colors.ts`.
+
+**Scales:**
+
+| Group | Tokens |
+| --- | --- |
+| Spacing | `--spacing: 4px` (`p-4` = 16 px) |
+| Radius | `sm` 10, `icon` 12, `md` 14 (buttons), `lg` 20 (cards), `xl` 24 (panels) |
+| Text | `caption` 12/16, `small` 13/18, `body` 15/22, `title` 18/24, `display` 30/36 (size / line height) |
+| Shadow | `card` (light mode only; dark cards stand out by color) |
 
 ## Acervo candidates
 
@@ -226,8 +259,6 @@ Generic patterns from this app that may become acervo notes:
 - **Local data layers:** client, repository, adapter, service and hook over SQLite and Drizzle (the local version of "Camadas de acesso à API").
 - **Drizzle with expo-sqlite:** setup, migrations, Row types.
 - **Testing pure domain logic** with `jest-expo`.
-- **Design tokens** with NativeWind v5 `@theme` plus a TypeScript mirror, and a dev-only catalog route.
+- **Design tokens and light/dark themes** with NativeWind v5: `@theme`, `VariableContextProvider`, the colors file for non-`className` props, and a dev-only catalog route.
 - **Local notifications:** scheduling, the 64 limit on iOS, badge, Android channels and exact alarms.
-- **i18n** with `expo-localization` and `react-i18next`: device language, plurals, 12 or 24 hour clock, typed keys.
 - **Icons** with `@react-native-vector-icons/*` (the replacement for `@expo/vector-icons`).
-- **Fixes to existing notes:** the `react-dom` version conflict when installing Expo Router with npm, and the routes constant path (`src/constants/routes.ts` in the custom tabs note versus `src/shared/constants/routes.ts` in the folder structure note).

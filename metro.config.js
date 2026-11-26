@@ -3,7 +3,9 @@ const { getDefaultConfig } = require("expo/metro-config");
 const { withNativewind } = require("nativewind/metro");
 
 /** @type {import('expo/metro-config').MetroConfig} */
-const config = withNativewind(getDefaultConfig(__dirname));
+const config = withNativewind(getDefaultConfig(__dirname), {
+  inlineVariables: false,
+});
 
 const nativewindResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
