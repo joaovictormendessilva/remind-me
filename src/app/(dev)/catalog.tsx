@@ -9,6 +9,7 @@ import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
 import { Chip } from "@/shared/components/chip";
 import { Icon } from "@/shared/components/icon";
+import { ListRow } from "@/shared/components/list-row";
 import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
@@ -174,6 +175,23 @@ export default function CatalogScreen() {
               <Button label="Confirmar" expand onPress={noop} />
               <Button label="Adiar" variant="secondary" onPress={noop} />
             </View>
+          </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            ListRow · navegação, valor, descrição e só leitura
+          </Text>
+          <Card>
+            <ListRow title="Períodos" icon="sun" onPress={noop} />
+            <ListRow title="Fim do dia" icon="moon" value="04:00" onPress={noop} />
+            <ListRow
+              title="Notificações"
+              icon="bell"
+              description="Lembretes ativos para todas as atividades"
+              onPress={noop}
+            />
+            <ListRow title="Versão" icon="info" value="1.0.0" />
           </Card>
         </View>
 
