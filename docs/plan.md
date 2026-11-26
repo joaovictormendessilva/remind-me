@@ -83,7 +83,7 @@ The rules, without screens.
 
 ## Phase 9 — Settings and export
 
-- Periods, day end, first day of week, language (Automatic, Português, English, saved with the other settings), notification status.
+- Periods, day end, first day of week, language (Automatic, Português, English) and theme (Automatic, Light, Dark), both saved with the other settings, notification status.
 - Export JSON (full backup) and CSV (occurrences) through the share sheet, with `expo-file-system` and `expo-sharing`.
 
 ## Phase 10 — Release

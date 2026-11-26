@@ -238,12 +238,13 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Rotina | Meu dia termina às (padrão 00:00) |
 | Rotina | Primeiro dia da semana (segue o celular por padrão) |
 | Geral | Idioma: Automático (idioma do celular), Português ou English |
+| Geral | Tema: Automático (tema do celular), Claro ou Escuro |
 | Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
 | Notificações | Status da permissão, com atalho para os ajustes do celular |
 | Dados | Exportar dados pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
 
 - **Exportação:** dois formatos. JSON, como backup completo (base da futura importação), e CSV das ocorrências, para abrir em planilha.
-- O tema claro ou escuro segue o celular, sem opção no app.
+- **Tema:** segue o celular por padrão ("Automático"), e o usuário pode fixar "Claro" ou "Escuro" em Configurações. A escolha fica salva com as outras configurações.
 - Ficam fora da primeira versão: sons personalizados e widgets.
 
 ## Calendário
