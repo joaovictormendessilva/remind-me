@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
 import { Chip } from "@/shared/components/chip";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
 import { Text } from "@/shared/components/text";
@@ -192,6 +193,21 @@ export default function CatalogScreen() {
               onPress={noop}
             />
             <ListRow title="Versão" icon="info" value="1.0.0" />
+          </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            EmptyState · com ação e sem ação
+          </Text>
+          <EmptyState
+            icon="calendar-plus"
+            title="Nenhuma atividade ainda"
+            description="Crie sua primeira atividade para ela aparecer aqui no horário certo."
+            action={{ label: "Nova atividade", onPress: noop }}
+          />
+          <Card>
+            <EmptyState icon="calendar" title="Nada neste dia" />
           </Card>
         </View>
 
