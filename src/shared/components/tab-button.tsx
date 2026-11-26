@@ -19,7 +19,7 @@ export function TabButton({ label, icon, isFocused = false, ...props }: TabButto
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: isFocused }}
-      className="min-h-11 flex-1 items-center justify-center gap-1 py-1"
+      className="min-h-11 flex-1 items-center justify-center gap-1 rounded-md py-1 active:bg-accent-soft"
       style={undefined}
     >
       <Icon name={icon} size="lg" color={color} />

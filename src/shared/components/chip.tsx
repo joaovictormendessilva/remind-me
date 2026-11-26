@@ -42,8 +42,7 @@ export function Chip({ label, icon, selected = false, disabled = false, onPress 
       disabled={disabled}
       onPress={onPress}
       hitSlop={touchSlop}
-      className={className}
-      style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.8 : 1 })}
+      className={`${className} active:opacity-70 ${disabled ? "opacity-50" : ""}`}
     >
       {body}
     </Pressable>

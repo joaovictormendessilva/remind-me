@@ -34,8 +34,7 @@ export function Button({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-11 flex-row items-center justify-center gap-2 rounded-md px-4 ${container} ${expand ? "flex-1" : ""}`}
-      style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.8 : 1 })}
+      className={`min-h-11 flex-row items-center justify-center gap-2 rounded-md px-4 ${container} ${expand ? "flex-1" : ""} active:opacity-70 ${disabled ? "opacity-50" : ""}`}
     >
       {icon && <Icon name={icon} size="md" color={content} />}
       <Text variant="body-strong" color={content}>

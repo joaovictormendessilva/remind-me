@@ -34,7 +34,7 @@ export default function TabsLayout() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("tabs.add")}
-              className="size-14 items-center justify-center rounded-lg bg-accent"
+              className="size-14 items-center justify-center rounded-lg bg-accent active:opacity-70"
             >
               <Icon name="plus" size="lg" color="on-accent" />
             </Pressable>
