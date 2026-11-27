@@ -1,6 +1,6 @@
 import { getLocales } from "expo-localization";
 import { Redirect, router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Appearance, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +11,8 @@ import { Chip } from "@/shared/components/chip";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
-import { SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
+import { Sheet, SheetHandle } from "@/shared/components/sheet";
+import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
@@ -36,23 +37,37 @@ const categoryTones: ColorToken[] = [
 ];
 
 export default function CatalogScreen() {
+  const [snackbarPosition, setSnackbarPosition] = useState<SnackbarPosition>("bottom");
+
   if (!__DEV__) {
     return <Redirect href={routes.today} />;
   }
 
   return (
-    <SnackbarProvider>
-      <Catalog />
+    <SnackbarProvider position={snackbarPosition}>
+      <Catalog snackbarPosition={snackbarPosition} onSnackbarPositionChange={setSnackbarPosition} />
     </SnackbarProvider>
   );
 }
 
-function Catalog() {
+type CatalogProps = {
+  snackbarPosition: SnackbarPosition;
+  onSnackbarPositionChange: (position: SnackbarPosition) => void;
+};
+
+function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
   const insets = useSafeAreaInsets();
   const scheme = useAppColorScheme();
   const { i18n } = useTranslation();
   const [period, setPeriod] = useState(periods[0]);
   const snackbar = useSnackbar();
+  const postponeSheet = useRef<SheetHandle>(null);
+  const menuSheet = useRef<SheetHandle>(null);
+
+  const postpone = (label: string) => {
+    postponeSheet.current?.close();
+    snackbar.show({ message: `Adiada ${label}`, icon: "clock" });
+  };
 
   const followDeviceLanguage = () => i18n.changeLanguage(toAppLanguage(getLocales()[0]?.languageCode ?? null));
 
@@ -226,6 +241,20 @@ function Catalog() {
             Snackbar · toque várias vezes para testar a substituição
           </Text>
           <View className="flex-row gap-2">
+            <Chip
+              label="Embaixo"
+              icon="panel-bottom"
+              selected={snackbarPosition === "bottom"}
+              onPress={() => onSnackbarPositionChange("bottom")}
+            />
+            <Chip
+              label="Em cima"
+              icon="panel-top"
+              selected={snackbarPosition === "top"}
+              onPress={() => onSnackbarPositionChange("top")}
+            />
+          </View>
+          <View className="flex-row gap-2">
             <Button
               label="Com ação"
               variant="secondary"
@@ -243,6 +272,31 @@ function Catalog() {
               onPress={() => snackbar.show({ message: "Atividade salva" })}
             />
           </View>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            Sheet · arraste para baixo, toque fora ou use o voltar para fechar
+          </Text>
+          <View className="flex-row gap-2">
+            <Button label="Adiar" variant="secondary" onPress={() => postponeSheet.current?.open()} />
+            <Button label="Menu" variant="secondary" onPress={() => menuSheet.current?.open()} />
+          </View>
+          <Sheet ref={postponeSheet} title="Adiar">
+            <View className="flex-row flex-wrap gap-2">
+              <Chip label="15 min" icon="clock" onPress={() => postpone("15 min")} />
+              <Chip label="30 min" icon="clock" onPress={() => postpone("30 min")} />
+              <Chip label="1 h" icon="clock" onPress={() => postpone("1 h")} />
+              <Chip label="2 h" icon="clock" disabled onPress={noop} />
+            </View>
+          </Sheet>
+          <Sheet ref={menuSheet}>
+            <View>
+              <ListRow title="Editar só esta" icon="pencil" onPress={() => menuSheet.current?.close()} />
+              <ListRow title="Reagendar" icon="calendar-clock" onPress={() => menuSheet.current?.close()} />
+              <ListRow title="Pular" icon="skip-forward" onPress={() => menuSheet.current?.close()} />
+            </View>
+          </Sheet>
         </View>
 
         <View className="gap-3">
