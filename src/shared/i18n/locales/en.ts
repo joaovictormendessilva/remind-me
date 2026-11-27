@@ -8,4 +8,7 @@ export const en = {
     settings: "Settings",
     add: "New activity",
   },
+  sheet: {
+    close: "Close",
+  },
 } as const satisfies Translation;

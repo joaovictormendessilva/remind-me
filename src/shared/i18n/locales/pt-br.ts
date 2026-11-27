@@ -6,6 +6,9 @@ export const ptBR = {
     settings: "Ajustes",
     add: "Nova atividade",
   },
+  sheet: {
+    close: "Fechar",
+  },
 } as const;
 
 type TranslationShape<T> = {
