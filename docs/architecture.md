@@ -243,6 +243,7 @@ Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`),
 | `inverse` | snackbar background (floats over cards) | `#1F2438` | `#E9ECF6` |
 | `on-inverse` | text on `inverse` | `#F1F4FC` | `#12151F` |
 | `inverse-accent` | action on `inverse` ("Desfazer") | `#9AA8F2` | `#3A4BB0` |
+| `scrim` | backdrop behind sheets, shown at 40% opacity | `#1F2438` | `#000000` |
 
 **Category palette:** rose, blue, amber, sage, lilac, teal, peach, sky, lime and graphite, each with `category-<name>-tone` (icon and calendar dots) and `category-<name>-tile` (icon tile background), in light and dark. Values in `colors.ts`.
 
