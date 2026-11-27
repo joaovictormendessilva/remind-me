@@ -1,6 +1,7 @@
 import { createContext, PropsWithChildren, use, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, View } from "react-native";
-import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
+import Animated, { FadeInDown, FadeInUp, FadeOut } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, IconName } from "./icon";
 import { Text } from "./text";
@@ -19,9 +20,18 @@ type SnackbarContextValue = {
   show: (options: SnackbarOptions) => void;
 };
 
+export type SnackbarPosition = "top" | "bottom";
+
+const edgeGap = 12;
+
 const SnackbarContext = createContext<SnackbarContextValue | null>(null);
 
-export function SnackbarProvider({ children }: PropsWithChildren) {
+type SnackbarProviderProps = PropsWithChildren<{
+  position?: SnackbarPosition;
+}>;
+
+export function SnackbarProvider({ position = "bottom", children }: SnackbarProviderProps) {
+  const insets = useSafeAreaInsets();
   const [snackbar, setSnackbar] = useState<Snackbar | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastId = useRef(0);
@@ -53,9 +63,13 @@ export function SnackbarProvider({ children }: PropsWithChildren) {
     <SnackbarContext value={{ show }}>
       <View className="flex-1">
         {children}
-        <View pointerEvents="box-none" className="absolute inset-x-4 bottom-3">
+        <View
+          pointerEvents="box-none"
+          className="absolute inset-x-4"
+          style={position === "top" ? { top: insets.top + edgeGap } : { bottom: edgeGap }}
+        >
           {snackbar && (
-            <Animated.View key={snackbar.id} entering={FadeInDown} exiting={FadeOut}>
+            <Animated.View key={snackbar.id} entering={position === "top" ? FadeInUp : FadeInDown} exiting={FadeOut}>
               <View
                 accessibilityLiveRegion="polite"
                 className="min-h-14 flex-row items-center gap-3 rounded-md bg-inverse px-4 py-3 shadow-card dark:shadow-none"
