@@ -2,7 +2,6 @@ import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "
 
 import { scheduleRules } from "./schedule-rules";
 
-/** A moment on the device clock, written as you would read it. */
 const clock = (date: CalendarDate, time: ClockTime) => {
   const moment = toLocalDate(date);
   const { hours, minutes } = parseClockTime(time);

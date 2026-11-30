@@ -55,7 +55,6 @@ export const toLocalDate = (date: CalendarDate) => {
 
 export const weekdayOf = (date: CalendarDate) => toLocalDate(date).getDay() as WeekdayIndex;
 
-/** The local calendar day of a moment, in the device timezone. */
 export const calendarDateOf = (moment: Date): CalendarDate =>
   toCalendarDate({ year: moment.getFullYear(), month: moment.getMonth() + 1, day: moment.getDate() });
 
