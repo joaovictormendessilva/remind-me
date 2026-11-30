@@ -5,14 +5,17 @@ import { Pressable, View } from "react-native";
 
 import {
   addMonths,
+  anyDateOnWeekday,
   CalendarDate,
   daysInMonth,
+  daysPerWeek,
   isSameYearMonth,
   todayCalendarDate,
   toCalendarDate,
   toLocalDate,
   weekdayOf,
   WeekdayIndex,
+  weekdaysStartingOn,
   YearMonth,
   yearMonthOf,
 } from "@/shared/utils/date-time";
@@ -22,9 +25,6 @@ import { Icon, IconName } from "./icon";
 import { Text } from "./text";
 
 const weeksShown = 6;
-const daysPerWeek = 7;
-/** November 2026 starts on a Sunday, so day `1 + weekday` is that weekday. */
-const monthStartingOnSunday = { year: 2026, month: 11 } as const satisfies YearMonth;
 
 type DayState = "normal" | "today" | "selected" | "disabled";
 
@@ -72,6 +72,22 @@ const getDateFormats = (language: string) => {
   return formats;
 };
 
+/** Always six weeks, so the sheet keeps the same height from month to month. */
+const buildWeeks = (month: YearMonth, firstWeekday: WeekdayIndex) => {
+  const emptyDaysBefore = (weekdayOf(toCalendarDate({ ...month, day: 1 })) - firstWeekday + daysPerWeek) % daysPerWeek;
+  const totalDays = daysInMonth(month);
+
+  return Array.from({ length: weeksShown }, (_, week) =>
+    Array.from({ length: daysPerWeek }, (_, weekday) => {
+      const day = week * daysPerWeek + weekday - emptyDaysBefore + 1;
+
+      return day >= 1 && day <= totalDays ? day : null;
+    }),
+  );
+};
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
 type DatePickerProps = {
   value: CalendarDate | null;
   onChange: (date: CalendarDate) => void;
@@ -97,11 +113,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
   const { monthFormat, weekdayFormat, dayLabelFormat, shortDateFormat } = getDateFormats(i18n.language);
   const monthTitle = capitalize(monthFormat.format(toLocalDate(toCalendarDate({ ...visibleMonth, day: 1 }))));
 
-  const weekdayLabels = Array.from({ length: daysPerWeek }, (_, offset) => {
-    const weekday = (firstWeekday + offset) % daysPerWeek;
-
-    return weekdayFormat.format(toLocalDate(toCalendarDate({ ...monthStartingOnSunday, day: 1 + weekday })));
-  });
+  const weekdayLabels = weekdaysStartingOn(firstWeekday).map((weekday) => weekdayFormat.format(anyDateOnWeekday(weekday)));
 
   const weeks = buildWeeks(visibleMonth, firstWeekday);
 
@@ -216,19 +228,3 @@ function MonthButton({ icon, label, disabled, onPress }: MonthButtonProps) {
     </Pressable>
   );
 }
-
-/** Always six weeks, so the sheet keeps the same height from month to month. */
-const buildWeeks = (month: YearMonth, firstWeekday: WeekdayIndex) => {
-  const emptyDaysBefore = (weekdayOf(toCalendarDate({ ...month, day: 1 })) - firstWeekday + daysPerWeek) % daysPerWeek;
-  const totalDays = daysInMonth(month);
-
-  return Array.from({ length: weeksShown }, (_, week) =>
-    Array.from({ length: daysPerWeek }, (_, weekday) => {
-      const day = week * daysPerWeek + weekday - emptyDaysBefore + 1;
-
-      return day >= 1 && day <= totalDays ? day : null;
-    }),
-  );
-};
-
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);

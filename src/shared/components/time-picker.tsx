@@ -30,6 +30,17 @@ const fadeRows = [
   { distance: 1, opacity: 0.5 },
 ] as const;
 
+const buildMinuteOptions = (minuteStep: number, current: number) => {
+  const options = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, index) => index * minuteStep);
+
+  return options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
+};
+
+const clamp = (value: number, min: number, max: number) => {
+  "worklet";
+  return Math.min(max, Math.max(min, value));
+};
+
 type TimePickerProps = {
   value: ClockTime;
   onChange: (time: ClockTime) => void;
@@ -194,17 +205,6 @@ function Wheel({ labels, selectedIndex, onSelect, accessibilityLabel, width }: W
     </GestureDetector>
   );
 }
-
-const buildMinuteOptions = (minuteStep: number, current: number) => {
-  const options = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, index) => index * minuteStep);
-
-  return options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
-};
-
-const clamp = (value: number, min: number, max: number) => {
-  "worklet";
-  return Math.min(max, Math.max(min, value));
-};
 
 const styles = StyleSheet.create({
   wheel: { height: wheelHeight, overflow: "hidden" },

@@ -73,3 +73,13 @@ export const parseClockTime = (time: ClockTime) => {
 
   return { hours, minutes };
 };
+
+export const daysPerWeek = 7;
+
+const sundayNovember1st2026 = { year: 2026, month: 11, day: 1 } as const satisfies CalendarDateParams;
+
+export const anyDateOnWeekday = (weekday: WeekdayIndex) =>
+  toLocalDate(toCalendarDate({ ...sundayNovember1st2026, day: sundayNovember1st2026.day + weekday }));
+
+export const weekdaysStartingOn = (firstWeekday: WeekdayIndex) =>
+  Array.from({ length: daysPerWeek }, (_, offset) => ((firstWeekday + offset) % daysPerWeek) as WeekdayIndex);
