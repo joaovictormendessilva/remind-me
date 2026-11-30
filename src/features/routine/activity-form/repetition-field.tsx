@@ -66,6 +66,7 @@ export function RepetitionField({ today }: RepetitionFieldProps) {
             value={endOn.field.value}
             onChange={endOn.field.onChange}
             minDate={startOn.field.value ?? today}
+            optional
           />
         </>
       )}

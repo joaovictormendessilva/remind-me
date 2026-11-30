@@ -21,9 +21,10 @@ type DateFieldProps = {
   onChange: (date: AppDay | null) => void;
   shortcut: DateShortcut;
   minDate: AppDay;
+  optional?: boolean;
 };
 
-export function DateField({ label, value, onChange, shortcut, minDate }: DateFieldProps) {
+export function DateField({ label, value, onChange, shortcut, minDate, optional = false }: DateFieldProps) {
   const { t, i18n } = useTranslation();
   const sheet = useRef<SheetHandle>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" });
@@ -38,7 +39,7 @@ export function DateField({ label, value, onChange, shortcut, minDate }: DateFie
   return (
     <View className="min-h-11 flex-row items-center gap-2">
       <View className="flex-1">
-        <Text variant="body">{label}</Text>
+        <Text variant="body">{optional ? t("activityForm.optional", { label }) : label}</Text>
       </View>
       <Chip label={shortcut.label} selected={isShortcut} onPress={() => onChange(shortcut.value)} />
       <Chip
