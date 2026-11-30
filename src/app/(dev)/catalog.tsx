@@ -2,8 +2,7 @@ import { getLocales } from "expo-localization";
 import { Redirect, router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Appearance, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Appearance, View } from "react-native";
 
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
@@ -12,6 +11,7 @@ import { DatePicker } from "@/shared/components/date-picker";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
+import { Screen } from "@/shared/components/screen";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
@@ -59,7 +59,6 @@ type CatalogProps = {
 };
 
 function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
-  const insets = useSafeAreaInsets();
   const scheme = useAppColorScheme();
   const { i18n } = useTranslation();
   const [period, setPeriod] = useState(periods[0]);
@@ -75,10 +74,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
   const followDeviceLanguage = () => i18n.changeLanguage(toAppLanguage(getLocales()[0]?.languageCode ?? null));
 
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
-    >
+    <Screen>
       <View className="gap-8 px-5 pb-8 pt-4">
         <View className="flex-row items-center justify-between">
           <Text variant="display">Catálogo</Text>
@@ -340,7 +336,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           </View>
         </View>
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -411,7 +407,12 @@ function PickersDemo() {
         </Text>
         <Card>
           <ListRow title="Começa em" icon="calendar" value={dateLabel(dates.start)} onPress={() => openDate("start")} />
-          <ListRow title="Termina em" icon="calendar-check" value={dateLabel(dates.end)} onPress={() => openDate("end")} />
+          <ListRow
+            title="Termina em"
+            icon="calendar-check"
+            value={dateLabel(dates.end)}
+            onPress={() => openDate("end")}
+          />
         </Card>
         <Sheet ref={dateSheet} title={dateField === "start" ? "Começa em" : "Termina em"}>
           <DatePicker
