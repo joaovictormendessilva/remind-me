@@ -55,10 +55,16 @@ export const toLocalDate = (date: CalendarDate) => {
 
 export const weekdayOf = (date: CalendarDate) => toLocalDate(date).getDay() as WeekdayIndex;
 
-export const todayCalendarDate = (): CalendarDate => {
-  const now = new Date();
+/** The local calendar day of a moment, in the device timezone. */
+export const calendarDateOf = (moment: Date): CalendarDate =>
+  toCalendarDate({ year: moment.getFullYear(), month: moment.getMonth() + 1, day: moment.getDate() });
 
-  return toCalendarDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+export const todayCalendarDate = (): CalendarDate => calendarDateOf(new Date());
+
+export const addDays = (date: CalendarDate, amount: number): CalendarDate => {
+  const { year, month, day } = parseCalendarDate(date);
+
+  return calendarDateOf(new Date(year, month - 1, day + amount));
 };
 
 export const toClockTime = ({ hours, minutes }: ClockTimeParams): ClockTime => `${padTwoDigits(hours)}:${padTwoDigits(minutes)}`;
