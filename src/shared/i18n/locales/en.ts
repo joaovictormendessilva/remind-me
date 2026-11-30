@@ -11,6 +11,13 @@ export const en = {
   sheet: {
     close: "Close",
   },
+  categories: {
+    health: "Health",
+    studies: "Studies",
+    work: "Work",
+    home: "Home",
+    personal: "Personal",
+  },
   activityForm: {
     title: "New activity",
     cancel: "Cancel",

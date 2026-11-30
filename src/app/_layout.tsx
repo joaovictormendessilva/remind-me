@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { RoutineMemoryProvider } from "@/features/routine/routine-memory-provider";
 import { fonts } from "@/shared/constants/fonts";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
 import { colors } from "@/shared/theme/colors";
@@ -40,17 +41,19 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors[scheme].background },
-          }}
-        >
-          <Stack.Screen
-            name="activity/new"
-            options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-          />
-        </Stack>
+        <RoutineMemoryProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors[scheme].background },
+            }}
+          >
+            <Stack.Screen
+              name="activity/new"
+              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            />
+          </Stack>
+        </RoutineMemoryProvider>
         <StatusBar style="auto" />
       </ThemeProvider>
     </GestureHandlerRootView>

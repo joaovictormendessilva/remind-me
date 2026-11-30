@@ -9,6 +9,13 @@ export const ptBR = {
   sheet: {
     close: "Fechar",
   },
+  categories: {
+    health: "Saúde",
+    studies: "Estudos",
+    work: "Trabalho",
+    home: "Casa",
+    personal: "Pessoal",
+  },
   activityForm: {
     title: "Nova atividade",
     cancel: "Cancelar",

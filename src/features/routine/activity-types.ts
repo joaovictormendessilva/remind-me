@@ -1,0 +1,23 @@
+import type { ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
+
+import type { AppDay, Period } from "./routine-types";
+
+export type ActivityTiming =
+  | { kind: "time"; time: ClockTime; toleranceMinutes: number }
+  | { kind: "period"; period: Period };
+
+export type ActivityRepeat =
+  | { kind: "once"; date: AppDay }
+  | { kind: "daily"; startOn: AppDay; endOn: AppDay | null }
+  | { kind: "weekdays"; weekdays: WeekdayIndex[]; startOn: AppDay; endOn: AppDay | null };
+
+export type Activity = {
+  id: string;
+  name: string;
+  categoryId: string;
+  timing: ActivityTiming;
+  repeat: ActivityRepeat;
+  createdAt: string;
+};
+
+export type NewActivityParams = Omit<Activity, "id" | "createdAt">;
