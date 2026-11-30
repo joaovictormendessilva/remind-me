@@ -74,22 +74,39 @@ L1.4 forbids imports between features. In this app, almost everything depends on
 
 Splitting into `activities`, `categories`, `notifications` and `dashboard` features would force constant cross imports or push domain code into `shared` (which breaks L1.5). Following the third option of L1.4 ("an entity that only exists inside another stays in the main feature"), the domain is **one feature, `routine`**, with subfolders per subject (L1.6):
 
+How to read it: **every folder inside `routine/` is a subject, and every file name ends with its layer** (`-types`, `-schema`, `-repository`, `-adapter`, `-rules`, `-service`, see [Data layers](#data-layers)). The functions of a layer are grouped in one object at the end of the file (L4.3), so a call reads `scheduleRules.toAppDay`.
+
 ```
 src/features/routine/
-├── activities/       → activity model, rules, form, repository
-├── occurrences/      → occurrence model, states, actions, timeline components
+├── routine-types.ts               → types the whole domain uses (AppDay, Period)
+├── activities/
+│   ├── activity-types.ts          → Activity, ActivityVersion
+│   ├── activity-schema.ts         → tables and Row types
+│   ├── activity-repository.ts
+│   ├── activity-adapter.ts
+│   └── activity-service.ts        → create, edit (new version), end, delete
+├── occurrences/
+│   ├── occurrence-types.ts
+│   ├── occurrence-schema.ts
+│   ├── occurrence-repository.ts
+│   ├── occurrence-adapter.ts
+│   ├── occurrence-rules.ts        → what changes on confirm, postpone, skip...
+│   └── occurrence-service.ts
+├── schedule/                      → which occurrences exist on a day
+│   ├── schedule-rules.ts          → toAppDay, getActiveVersion, isScheduledOn, getDayOccurrences
+│   ├── schedule-rules.test.ts
+│   └── schedule-service.ts
 ├── categories/
-├── schedule/         → rule engine: which occurrences exist on a day
-├── notifications/    → planner (pure) and reconciler (expo-notifications)
-├── insights/         → dashboard calculations
-├── settings/         → periods, day end, week start
-├── db/               → Drizzle schema and Row types
-└── routine-types.ts  → shared domain types (AppDay, Period, ...)
+├── notifications/                 → planner (rules) and reconciler (expo-notifications)
+├── insights/                      → dashboard calculations
+└── settings/                      → periods, day end, week start
 ```
+
+The tree is the target. Files are created when their code is written, and a folder only exists with two or more files (L1.6).
 
 This follows L1.4 as written. Two follow-ups are left for later, once real code exists:
 
-- **Internal dependency order between subfolders.** Inside one feature, L1.4 no longer prevents a web of imports. A one-way order (for example `db → categories/settings → activities → schedule → occurrences → notifications/insights`), enforced with ESLint `no-restricted-imports`, is a candidate.
+- **Internal dependency order between subfolders.** Inside one feature, L1.4 no longer prevents a web of imports. A one-way order (for example `categories/settings → activities → schedule → occurrences → notifications/insights`), enforced with ESLint `no-restricted-imports`, is a candidate.
 - **A `core` layer** between `features` and `shared`, if more apps share this shape (one large cohesive domain plus satellite features). That would change the acervo laws.
 
 Genuinely independent parts added later (journal, sync, onboarding) become their own features and talk to `routine` only through screens.
@@ -100,21 +117,25 @@ The acervo layers (L2) are written for HTTP. With a local database, the same flo
 
 ```
 screen → hook → service → repository → db client
-                (adapter converts Row → model)
+                   ↓      (adapter converts Row → model)
+                 rules
 ```
 
 | Layer | HTTP version | Local version | Never does |
 | --- | --- | --- | --- |
 | **client** | `shared/api/` axios instance | `shared/db/` opens SQLite (WAL, foreign keys) and creates the Drizzle instance | know a table |
-| **repository** | `api` | `<subject>/<subject>-repository.ts`: Drizzle queries, returns raw rows (`...Row`) | import the adapter or the model |
+| **schema** | — | `<subject>-schema.ts`: Drizzle tables and the `...Row` types | import anything but other schemas |
+| **repository** | `api` | `<subject>-repository.ts`: Drizzle queries, returns raw rows (`...Row`) | import the adapter or the model |
 | **adapter** | same | `toActivity`, `toOccurrence`: Row → model (camelCase, ISO strings) | query the database |
-| **service** | same | domain rules: validation, versioning, which occurrences exist, transactions | be called by the repository or the screen |
+| **rules** | lives in the backend | `<subject>-rules.ts`: pure functions over models (which version applies, which occurrences exist, what an action changes) | touch the database, the clock or the device |
+| **service** | same | loads models (repository + adapter), calls the rules, writes the result in a transaction | be called by the repository or the screen |
 | **hook** | React Query | React Query with `queryKey: ["routine", type, params]` | call the repository |
 
-- **Row types** are inferred from the Drizzle schema (`typeof activities.$inferSelect`) and play the role of `...Response` (L3.3). They live in `features/routine/db/`.
+- **Why a rules layer:** in an HTTP app, the business rules run in the backend. Here the app is its own backend, so the rules need a place of their own. Keeping them pure (models in, answer out) lets every scenario be a unit test without SQLite. The pattern is known as *functional core, imperative shell*: rules are the core, services are the shell.
+- **Row types** are inferred from the Drizzle schema (`typeof activities.$inferSelect`) and play the role of `...Response` (L3.3). They live next to their table in `<subject>-schema.ts`.
 - **Writes** are React Query mutations that call a service, then `invalidateQueries({ queryKey: ["routine"] })` (L2.4) and request a notification reconcile.
 - **Why not `useLiveQuery`:** it needs the Drizzle query inside the hook. The hook would then skip the service and repository (L2.1) and convert rows itself (L2.3). Every write happens inside the app (notifications have no action buttons), so invalidation after mutations is enough.
-- **Client and schema:** the Drizzle instance in `shared/db` is created without the schema object, so `shared` never imports from `features` (L1.3). Repositories import their tables from `features/routine/db/schema.ts`. The relational query API (`db.query.*`) is not used.
+- **Client and schema:** the Drizzle instance in `shared/db` is created without the schema object, so `shared` never imports from `features` (L1.3). Each subject keeps its tables in `<subject>-schema.ts`, and `drizzle.config.ts` reads them all with a glob. Repositories import the tables of their own subject. The relational query API (`db.query.*`) is not used.
 
 ## Time model
 
@@ -263,6 +284,7 @@ Generic patterns from this app that may become acervo notes:
 
 - **Local data layers:** client, repository, adapter, service and hook over SQLite and Drizzle (the local version of "Camadas de acesso à API").
 - **Drizzle with expo-sqlite:** setup, migrations, Row types.
+- **A rules layer for apps without a backend:** pure `-rules.ts` files next to the service (functional core, imperative shell).
 - **Testing pure domain logic** with `jest-expo`.
 - **Design tokens and light/dark themes** with NativeWind v5: `@theme`, `VariableContextProvider`, the colors file for non-`className` props, and a dev-only catalog route.
 - **Local notifications:** scheduling, the 64 limit on iOS, badge, Android channels and exact alarms.
