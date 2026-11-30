@@ -1,26 +1,22 @@
-import { useCalendars } from "expo-localization";
-import { useController, useFormContext, useWatch } from "react-hook-form";
+import { useController, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Chip } from "@/shared/components/chip";
-import { toCalendarDate, toLocalDate, WeekdayIndex } from "@/shared/utils/date-time";
 
 import type { ActivityRepeat } from "../activity-types";
 import type { AppDay } from "../routine-types";
 import type { ActivityFormValues } from "./activity-form-types";
 import { DateField } from "./date-field";
+import { WeekdayField } from "./weekday-field";
 
 const repeatKinds: ActivityRepeat["kind"][] = ["once", "daily", "weekdays"];
-const daysPerWeek = 7;
-/** November 2026 starts on a Sunday, so day `1 + weekday` is that weekday. */
-const monthStartingOnSunday = { year: 2026, month: 11 };
 
-type RepeatFieldProps = {
+type RepetitionFieldProps = {
   today: AppDay;
 };
 
-export function RepeatField({ today }: RepeatFieldProps) {
+export function RepetitionField({ today }: RepetitionFieldProps) {
   const { t } = useTranslation();
   const { control } = useFormContext<ActivityFormValues>();
   const repeatKind = useController({ control, name: "repeatKind" });
@@ -43,7 +39,7 @@ export function RepeatField({ today }: RepeatFieldProps) {
         ))}
       </View>
 
-      {kind === "weekdays" && <WeekdayChips />}
+      {kind === "weekdays" && <WeekdayField />}
 
       {kind === "once" && (
         <DateField
@@ -73,45 +69,6 @@ export function RepeatField({ today }: RepeatFieldProps) {
           />
         </>
       )}
-    </View>
-  );
-}
-
-function WeekdayChips() {
-  const { i18n } = useTranslation();
-  const [calendar] = useCalendars();
-  const { control, setValue } = useFormContext<ActivityFormValues>();
-  const weekdays = useWatch({ control, name: "weekdays" });
-  const firstWeekday = (calendar.firstWeekday ?? 1) - 1;
-  const weekdayFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short" });
-
-  const orderedWeekdays = Array.from(
-    { length: daysPerWeek },
-    (_, offset) => ((firstWeekday + offset) % daysPerWeek) as WeekdayIndex,
-  );
-
-  const toggle = (weekday: WeekdayIndex) => {
-    const next = weekdays.includes(weekday)
-      ? weekdays.filter((item) => item !== weekday)
-      : [...weekdays, weekday].sort((a, b) => a - b);
-    setValue("weekdays", next, { shouldDirty: true, shouldValidate: true });
-  };
-
-  return (
-    <View className="flex-row gap-1.5">
-      {orderedWeekdays.map((weekday) => {
-        const label = weekdayFormat.format(toLocalDate(toCalendarDate({ ...monthStartingOnSunday, day: 1 + weekday })));
-
-        return (
-          <Chip
-            key={weekday}
-            label={label.replace(".", "")}
-            expand
-            selected={weekdays.includes(weekday)}
-            onPress={() => toggle(weekday)}
-          />
-        );
-      })}
     </View>
   );
 }
