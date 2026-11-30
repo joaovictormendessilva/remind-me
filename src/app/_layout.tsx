@@ -45,7 +45,12 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors[scheme].background },
           }}
-        />
+        >
+          <Stack.Screen
+            name="activity/new"
+            options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+          />
+        </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>
     </GestureHandlerRootView>

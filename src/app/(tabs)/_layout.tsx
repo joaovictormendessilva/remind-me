@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -37,6 +38,7 @@ export default function TabsLayout() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("tabs.add")}
+              onPress={() => router.push(routes.newActivity)}
               className="size-14 items-center justify-center rounded-lg bg-accent active:opacity-70"
             >
               <Icon name="plus" size="lg" color="on-accent" />

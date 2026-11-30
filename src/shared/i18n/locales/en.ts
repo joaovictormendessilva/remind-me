@@ -11,6 +11,11 @@ export const en = {
   sheet: {
     close: "Close",
   },
+  activityForm: {
+    title: "New activity",
+    cancel: "Cancel",
+    save: "Save",
+  },
   datePicker: {
     today: "Today",
     previousMonth: "Previous month",

@@ -9,6 +9,11 @@ export const ptBR = {
   sheet: {
     close: "Fechar",
   },
+  activityForm: {
+    title: "Nova atividade",
+    cancel: "Cancelar",
+    save: "Salvar",
+  },
   datePicker: {
     today: "Hoje",
     previousMonth: "Mês anterior",
