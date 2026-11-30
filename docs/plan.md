@@ -66,6 +66,7 @@ The rules found while using the screens, as pure functions with tests.
 
 - Android development build: `expo-dev-client` and the EAS profiles (acervo note), the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`).
 - `expo-background-task` for the best-effort refresh.
+- `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go).
 - Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only).
 - The planner and the reconciler, with tests.
 - Permission flow on the first save, the "Lembretes desativados" banner.
