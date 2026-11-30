@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
 import { colors } from "@/shared/theme/colors";
@@ -31,7 +31,6 @@ type SheetProps = PropsWithChildren<{
 export function Sheet({ ref, title, onClose, children }: SheetProps) {
   const { t } = useTranslation();
   const scheme = useAppColorScheme();
-  const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [visible, setVisible] = useState(false);
   const opening = useRef(false);
@@ -113,33 +112,45 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
       navigationBarTranslucent
       onRequestClose={animateClosed}
     >
-      <GestureHandlerRootView style={styles.fill}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("sheet.close")}
-          onPress={animateClosed}
-          style={StyleSheet.absoluteFill}
-        >
-          <Animated.View style={[styles.fill, { backgroundColor: colors[scheme].scrim }, scrimStyle]} />
-        </Pressable>
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={styles.fill}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("sheet.close")}
+            onPress={animateClosed}
+            style={StyleSheet.absoluteFill}
+          >
+            <Animated.View style={[styles.fill, { backgroundColor: colors[scheme].scrim }, scrimStyle]} />
+          </Pressable>
 
-        <View pointerEvents="box-none" className="flex-1 justify-end">
-          <GestureDetector gesture={pan}>
-            <Animated.View style={sheetStyle} onLayout={handleLayout}>
-              <View
-                accessibilityViewIsModal
-                className="gap-4 rounded-t-xl bg-surface px-5 pt-2"
-                style={{ paddingBottom: insets.bottom + 16 }}
-              >
-                <View className="h-1 w-10 self-center rounded-sm bg-text-muted opacity-40" />
-                {title && <Text variant="title">{title}</Text>}
-                {children}
-              </View>
-            </Animated.View>
-          </GestureDetector>
-        </View>
-      </GestureHandlerRootView>
+          <View pointerEvents="box-none" className="flex-1 justify-end">
+            <GestureDetector gesture={pan}>
+              <Animated.View style={sheetStyle} onLayout={handleLayout}>
+                <SheetPanel title={title}>{children}</SheetPanel>
+              </Animated.View>
+            </GestureDetector>
+          </View>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
     </Modal>
+  );
+}
+
+type SheetPanelProps = PropsWithChildren<{ title?: string }>;
+
+function SheetPanel({ title, children }: SheetPanelProps) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      accessibilityViewIsModal
+      className="gap-4 rounded-t-xl bg-surface px-5 pt-2"
+      style={{ paddingBottom: insets.bottom + 16 }}
+    >
+      <View className="h-1 w-10 self-center rounded-sm bg-text-muted opacity-40" />
+      {title && <Text variant="title">{title}</Text>}
+      {children}
+    </View>
   );
 }
 
