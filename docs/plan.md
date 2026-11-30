@@ -20,11 +20,11 @@ Branch `feat/project-setup`, then branch `feat/i18n-setup`.
 
 Uses the reference apps in `references/` (local only).
 
-- Libraries that enter here: NativeWind v5 (with the Tailwind packages from the acervo note), the Lucide icons, the custom font.
-- Direction: delicate and modern, cool pastel tones, identical on iOS and Android (see `architecture.md`).
-- Tokens: colors (light and dark), category palette, spacing, radius, typography (custom font), shadows.
-- Base components: text, button variants, card, chip, icon, list row, sheet, empty state, snackbar ("Desfazer"), time and date pickers.
-- The dev-only catalog route.
+- Libraries that enter here: NativeWind v5 (with the Tailwind packages from the acervo note), the Lucide icons, the custom font. ✅
+- Direction: delicate and modern, cool pastel tones, identical on iOS and Android (see `architecture.md`). ✅
+- Tokens: colors (light and dark), category palette, spacing, radius, typography (custom font), shadows. ✅
+- Base components: text, button variants, card, chip, icon, list row, sheet, empty state, snackbar ("Desfazer"), time and date pickers. ✅
+- The dev-only catalog route. ✅
 
 **Done when:** every base component is in the catalog, in every state, in light and dark mode.
 
@@ -32,7 +32,7 @@ Uses the reference apps in `references/` (local only).
 
 The rules, without screens.
 
-- Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), React Query, `jest-expo`, `date-fns`.
+- Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), `jest-expo`, `date-fns`.
 - The DB client in `shared/db`, migrations applied at startup.
 - Drizzle schema and first migration (categories, activities, versions, occurrences, events, changes, settings).
 - The schedule engine: which occurrences exist on an app day, given versions, occurrences and settings.
@@ -44,6 +44,7 @@ The rules, without screens.
 
 ## Phase 3 — Categories and activity form
 
+- Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database.
 - Seeded categories, create and edit categories (palette, icon grid).
 - Activity form: name, category, time or period, repetition, date or start and end, tolerance under "Mais opções".
 - Duplicate, end, delete with confirmation.
