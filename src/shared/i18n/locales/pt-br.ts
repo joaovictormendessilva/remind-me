@@ -9,6 +9,11 @@ export const ptBR = {
   sheet: {
     close: "Fechar",
   },
+  datePicker: {
+    today: "Hoje",
+    previousMonth: "Mês anterior",
+    nextMonth: "Próximo mês",
+  },
 } as const;
 
 type TranslationShape<T> = {

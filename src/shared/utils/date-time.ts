@@ -1,0 +1,70 @@
+/** A calendar day as `YYYY-MM-DD`, with no time and no timezone. */
+export type CalendarDate = string;
+
+/** A wall-clock time as `HH:mm`, 24 hour. */
+export type ClockTime = string;
+
+export type YearMonth = {
+  year: number;
+  /** 1 to 12. */
+  month: number;
+};
+
+/** 0 is Sunday, 6 is Saturday, like `Date.getDay()`. */
+export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type CalendarDateParams = YearMonth & { day: number };
+
+export type AddMonthsParams = { month: YearMonth; amount: number };
+
+export type ClockTimeParams = { hours: number; minutes: number };
+
+export const padTwoDigits = (value: number) => String(value).padStart(2, "0");
+
+export const toCalendarDate = ({ year, month, day }: CalendarDateParams): CalendarDate =>
+  `${year}-${padTwoDigits(month)}-${padTwoDigits(day)}`;
+
+export const parseCalendarDate = (date: CalendarDate) => {
+  const [year, month, day] = date.split("-").map(Number);
+
+  return { year, month, day };
+};
+
+export const yearMonthOf = (date: CalendarDate): YearMonth => {
+  const { year, month } = parseCalendarDate(date);
+
+  return { year, month };
+};
+
+export const isSameYearMonth = (a: YearMonth, b: YearMonth) => a.year === b.year && a.month === b.month;
+
+export const addMonths = ({ month, amount }: AddMonthsParams): YearMonth => {
+  const index = month.year * 12 + (month.month - 1) + amount;
+
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+};
+
+export const daysInMonth = ({ year, month }: YearMonth) => new Date(year, month, 0).getDate();
+
+/** Local midnight of the day, for `Intl` formatting and weekday math. */
+export const toLocalDate = (date: CalendarDate) => {
+  const { year, month, day } = parseCalendarDate(date);
+
+  return new Date(year, month - 1, day);
+};
+
+export const weekdayOf = (date: CalendarDate) => toLocalDate(date).getDay() as WeekdayIndex;
+
+export const todayCalendarDate = (): CalendarDate => {
+  const now = new Date();
+
+  return toCalendarDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
+};
+
+export const toClockTime = ({ hours, minutes }: ClockTimeParams): ClockTime => `${padTwoDigits(hours)}:${padTwoDigits(minutes)}`;
+
+export const parseClockTime = (time: ClockTime) => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  return { hours, minutes };
+};

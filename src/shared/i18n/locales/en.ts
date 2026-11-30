@@ -11,4 +11,9 @@ export const en = {
   sheet: {
     close: "Close",
   },
+  datePicker: {
+    today: "Today",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+  },
 } as const satisfies Translation;
