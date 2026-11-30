@@ -16,7 +16,7 @@ import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
 import { TextField } from "@/shared/components/text-field";
-import { TimePicker } from "@/shared/components/time-picker";
+import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
 import { ColorToken } from "@/shared/theme/colors";

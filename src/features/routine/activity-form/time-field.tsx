@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/button";
 import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
-import { TimePicker } from "@/shared/components/time-picker";
+import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { ClockTime, parseClockTime, toClockTime } from "@/shared/utils/date-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
