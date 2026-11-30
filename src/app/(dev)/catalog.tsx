@@ -147,6 +147,19 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
 
         <View className="gap-3">
           <Text variant="small" color="text-muted">
+            Text · cores sobre fundo
+          </Text>
+          <View className="rounded-md bg-accent p-3">
+            <Text color="on-accent">on-accent sobre accent</Text>
+          </View>
+          <View className="gap-1 rounded-md bg-inverse p-3">
+            <Text color="on-inverse">on-inverse sobre inverse</Text>
+            <Text color="inverse-accent">inverse-accent sobre inverse</Text>
+          </View>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
             Button · variantes
           </Text>
           <Button label="Confirmar" onPress={noop} />
@@ -165,6 +178,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           </View>
           <Button label="Confirmar" disabled onPress={noop} />
           <Button label="Adiar" variant="secondary" disabled onPress={noop} />
+          <Button label="Agora não" variant="plain" disabled onPress={noop} />
         </View>
 
         <View className="gap-3">
@@ -349,7 +363,7 @@ function PickersDemo() {
     end: todayCalendarDate(),
   }));
   const [times, setTimes] = useState<Record<TimeField, ClockTime>>({
-    form: "08:30",
+    form: "07:47",
     correction: "07:47",
     twelveHour: "20:30",
   });
@@ -412,7 +426,7 @@ function PickersDemo() {
 
       <View className="gap-3">
         <Text variant="small" color="text-muted">
-          TimePicker · passo de 5 min, de 1 min na correção e 12h forçado
+          TimePicker · passo de 5 min (07:47 fora do passo), de 1 min na correção e 12h forçado
         </Text>
         <Card>
           <ListRow title="Formulário" icon="clock" value={times.form} onPress={() => openTime("form")} />
