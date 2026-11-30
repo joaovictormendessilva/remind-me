@@ -32,7 +32,7 @@ const dayContainerClasses = {
   normal: "active:bg-accent-soft",
   today: "border-[1.5px] border-accent active:bg-accent-soft",
   selected: "bg-accent active:opacity-70",
-  disabled: "opacity-50",
+  disabled: "opacity-50 active:opacity-50",
 } as const satisfies Record<DayState, string>;
 
 type DateFormats = {
