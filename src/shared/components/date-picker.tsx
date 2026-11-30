@@ -32,13 +32,23 @@ const dayContainerClasses = {
   normal: "active:bg-accent-soft",
   today: "border-[1.5px] border-accent active:bg-accent-soft",
   selected: "bg-accent active:opacity-70",
-  disabled: "opacity-50 active:opacity-50",
+  disabled: "opacity-40 active:opacity-40",
 } as const satisfies Record<DayState, string>;
+
+const dayTextColors = {
+  normal: "text",
+  today: "accent-ink",
+  selected: "on-accent",
+  disabled: "text-muted",
+} as const;
+
+const touchSlop = { top: 4, bottom: 4, left: 4, right: 4 };
 
 type DateFormats = {
   monthFormat: Intl.DateTimeFormat;
   weekdayFormat: Intl.DateTimeFormat;
   dayLabelFormat: Intl.DateTimeFormat;
+  shortDateFormat: Intl.DateTimeFormat;
 };
 
 /** Creating an `Intl.DateTimeFormat` is slow, so each language creates them once. */
@@ -55,6 +65,7 @@ const getDateFormats = (language: string) => {
     monthFormat: new Intl.DateTimeFormat(language, { month: "long", year: "numeric" }),
     weekdayFormat: new Intl.DateTimeFormat(language, { weekday: "narrow" }),
     dayLabelFormat: new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }),
+    shortDateFormat: new Intl.DateTimeFormat(language, { day: "numeric", month: "short" }),
   };
   dateFormatsByLanguage.set(language, formats);
 
@@ -62,7 +73,7 @@ const getDateFormats = (language: string) => {
 };
 
 type DatePickerProps = {
-  value: CalendarDate;
+  value: CalendarDate | null;
   onChange: (date: CalendarDate) => void;
   minDate?: CalendarDate;
   maxDate?: CalendarDate;
@@ -73,7 +84,7 @@ type DatePickerProps = {
 export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: DatePickerProps) {
   const { t, i18n } = useTranslation();
   const [calendar] = useCalendars();
-  const [visibleMonth, setVisibleMonth] = useState(() => yearMonthOf(value));
+  const [visibleMonth, setVisibleMonth] = useState(() => yearMonthOf(value ?? minDate ?? todayCalendarDate()));
   const today = todayCalendarDate();
   const firstWeekday = weekStartsOn ?? (((calendar.firstWeekday ?? 1) - 1) as WeekdayIndex);
 
@@ -83,7 +94,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
   const canGoForward = !maxDate || toCalendarDate({ ...nextMonth, day: 1 }) <= maxDate;
   const isCurrentMonth = isSameYearMonth(visibleMonth, yearMonthOf(today));
 
-  const { monthFormat, weekdayFormat, dayLabelFormat } = getDateFormats(i18n.language);
+  const { monthFormat, weekdayFormat, dayLabelFormat, shortDateFormat } = getDateFormats(i18n.language);
   const monthTitle = capitalize(monthFormat.format(toLocalDate(toCalendarDate({ ...visibleMonth, day: 1 }))));
 
   const weekdayLabels = Array.from({ length: daysPerWeek }, (_, offset) => {
@@ -109,10 +120,15 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
   return (
     <View className="gap-4">
       <View className="flex-row items-center gap-2">
-        <View className="flex-1">
+        <View className="flex-1 gap-0.5">
           <Text variant="body-strong">{monthTitle}</Text>
+          {minDate && (
+            <Text variant="caption" color="text-muted">
+              {t("datePicker.availableFrom", { date: shortDateFormat.format(toLocalDate(minDate)) })}
+            </Text>
+          )}
         </View>
-        {!isCurrentMonth && (
+        {!isCurrentMonth && (!minDate || today >= minDate) && (
           <Chip label={t("datePicker.today")} onPress={() => setVisibleMonth(yearMonthOf(today))} />
         )}
         <MonthButton
@@ -163,7 +179,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
                   >
                     <Text
                       variant={state === "selected" || state === "today" ? "body-strong" : "body"}
-                      color={state === "selected" ? "on-accent" : state === "today" ? "accent-ink" : "text"}
+                      color={dayTextColors[state]}
                     >
                       {day}
                     </Text>
@@ -193,7 +209,8 @@ function MonthButton({ icon, label, disabled, onPress }: MonthButtonProps) {
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`size-11 items-center justify-center rounded-md bg-accent-soft active:opacity-70 ${disabled ? "opacity-50" : ""}`}
+      hitSlop={touchSlop}
+      className={`size-9 items-center justify-center rounded-sm bg-accent-soft active:opacity-70 ${disabled ? "opacity-50" : ""}`}
     >
       <Icon name={icon} size="md" color="accent-ink" />
     </Pressable>

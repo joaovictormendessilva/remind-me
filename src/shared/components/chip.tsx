@@ -15,17 +15,19 @@ type ChipProps = {
   icon?: IconName;
   selected?: boolean;
   disabled?: boolean;
+  expand?: boolean;
   onPress?: () => void;
 };
 
-export function Chip({ label, icon, selected = false, disabled = false, onPress }: ChipProps) {
+export function Chip({ label, icon, selected = false, disabled = false, expand = false, onPress }: ChipProps) {
   const { container, content } = states[selected ? "selected" : "normal"];
-  const className = `h-9 flex-row items-center gap-1.5 self-start rounded-sm px-3 ${container}`;
+  const size = expand ? "flex-1 justify-center px-1" : "self-start px-3";
+  const className = `h-9 flex-row items-center gap-1.5 rounded-sm ${size} ${container}`;
 
   const body = (
     <>
       {icon && <Icon name={icon} size="sm" color={content} />}
-      <Text variant="small-strong" color={content}>
+      <Text variant="small-strong" color={content} numberOfLines={1}>
         {label}
       </Text>
     </>

@@ -25,6 +25,7 @@ export const ptBR = {
     today: "Hoje",
     previousMonth: "Mês anterior",
     nextMonth: "Próximo mês",
+    availableFrom: "A partir de {{date}}",
   },
   timePicker: {
     hour: "Hora",

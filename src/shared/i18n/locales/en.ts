@@ -27,6 +27,7 @@ export const en = {
     today: "Today",
     previousMonth: "Previous month",
     nextMonth: "Next month",
+    availableFrom: "From {{date}}",
   },
   timePicker: {
     hour: "Hour",
