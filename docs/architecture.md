@@ -59,7 +59,7 @@ src/
 │   ├── constants/                 → routes, keys
 │   ├── db/                        → SQLite + Drizzle client
 │   ├── theme/                     → TypeScript mirror of the tokens
-│   └── time/                      → domain-free date helpers
+│   └── utils/                     → domain-free helpers (date and time)
 └── global.css                     → Tailwind/NativeWind + @theme tokens
 drizzle/                           → generated migrations
 ```
