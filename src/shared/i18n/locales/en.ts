@@ -16,4 +16,11 @@ export const en = {
     previousMonth: "Previous month",
     nextMonth: "Next month",
   },
+  timePicker: {
+    hour: "Hour",
+    minute: "Minute",
+    period: "AM or PM",
+    am: "AM",
+    pm: "PM",
+  },
 } as const satisfies Translation;

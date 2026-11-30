@@ -14,6 +14,13 @@ export const ptBR = {
     previousMonth: "Mês anterior",
     nextMonth: "Próximo mês",
   },
+  timePicker: {
+    hour: "Hora",
+    minute: "Minuto",
+    period: "AM ou PM",
+    am: "AM",
+    pm: "PM",
+  },
 } as const;
 
 type TranslationShape<T> = {
