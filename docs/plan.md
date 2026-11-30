@@ -28,34 +28,39 @@ Uses the reference apps in `references/` (local only).
 
 **Done when:** every base component is in the catalog, in every state, in light and dark mode.
 
-## Phase 2 — Domain core
+## Phase 2 — Activity form and Today screen
 
-The rules, without screens.
+Screens come first, with data kept in memory (lost when the app reloads), so the rules can be checked against real use before they are built.
 
-- Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), `jest-expo`, `date-fns`.
-- The DB client in `shared/db`, migrations applied at startup.
-- Drizzle schema and first migration (categories, activities, versions, occurrences, events, changes, settings).
-- The schedule engine: which occurrences exist on an app day, given versions, occurrences and settings.
-- Occurrence actions as services: confirm, done early, postpone, edit this, reschedule, skip, back to pending, correct a past day.
-- Activity rules: versioning of facts, start and end limits, end and delete.
-- The scenarios as unit tests.
+- `jest-expo` and the app day rule (`toAppDay`). ✅
+- Activity form: name, category (the five default ones), time or period, repetition, date or start and end, tolerance under "Mais opções".
+- Today timeline with header summary, cards, late and completed states, period activities.
+- Card actions: confirm, postpone, skip, back to pending, with the undo snackbar.
+- Empty state for the first use.
+
+**Done when:** on a phone, activities can be added and a day can be lived in the app.
+
+## Phase 3 — Domain core
+
+The rules found while using the screens, as pure functions with tests.
+
+- Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), `date-fns` if the rules need it.
+- Open question: keep versions of the facts, or save each past day as it ended and only calculate today and the future.
+- The DB client in `shared/db`, migrations applied at startup, schema per subject.
+- The schedule rules: which occurrences exist on an app day.
+- Occurrence actions: confirm, done early, postpone, edit this, reschedule, skip, back to pending, correct a past day.
+- Activity rules: start and end limits, end and delete.
 
 **Done when:** every scenario in `scenarios.md` has a passing test.
 
-## Phase 3 — Categories and activity form
+## Phase 4 — Saved data and categories
 
 - Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database.
-- Seeded categories, create and edit categories (palette, icon grid).
-- Activity form: name, category, time or period, repetition, date or start and end, tolerance under "Mais opções".
-- Duplicate, end, delete with confirmation.
+- The screens from Phase 2 read and write the database.
+- Create and edit categories (palette, icon grid).
+- Duplicate, end, delete with confirmation, early-done line, edit this, reschedule.
 
-## Phase 4 — Today screen
-
-- Timeline with header summary, cards, late and completed states, period activities, early-done line.
-- All actions from the card and the three-dot menu, with the undo snackbar.
-- Empty state for the first use.
-
-**Done when:** a full day can be lived in the app without notifications.
+**Done when:** a full day can be lived in the app without notifications, and nothing is lost on reload.
 
 ## Phase 5 — Notifications
 
