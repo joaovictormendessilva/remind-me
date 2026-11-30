@@ -8,16 +8,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
 import { Chip } from "@/shared/components/chip";
+import { DatePicker } from "@/shared/components/date-picker";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
+import { TimePicker } from "@/shared/components/time-picker";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
 import { ColorToken } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
+import { CalendarDate, ClockTime, todayCalendarDate, toLocalDate } from "@/shared/utils/date-time";
 
 const noop = () => {};
 
@@ -299,6 +302,8 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           </Sheet>
         </View>
 
+        <PickersDemo />
+
         <View className="gap-3">
           <Text variant="small" color="text-muted">
             Icon · tamanhos sm, md, lg
@@ -322,5 +327,109 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
         </View>
       </View>
     </ScrollView>
+  );
+}
+
+type DateField = "start" | "end";
+
+type TimeField = "form" | "correction" | "twelveHour";
+
+const timeFields = {
+  form: { title: "Horário", minuteStep: 5, uses24HourClock: undefined },
+  correction: { title: "Horário em que fez", minuteStep: 1, uses24HourClock: undefined },
+  twelveHour: { title: "Horário (12h)", minuteStep: 5, uses24HourClock: false },
+} as const satisfies Record<TimeField, { title: string; minuteStep: number; uses24HourClock?: boolean }>;
+
+function PickersDemo() {
+  const { i18n } = useTranslation();
+  const dateSheet = useRef<SheetHandle>(null);
+  const timeSheet = useRef<SheetHandle>(null);
+  const [dates, setDates] = useState<Record<DateField, CalendarDate>>(() => ({
+    start: todayCalendarDate(),
+    end: todayCalendarDate(),
+  }));
+  const [times, setTimes] = useState<Record<TimeField, ClockTime>>({
+    form: "08:30",
+    correction: "07:47",
+    twelveHour: "20:30",
+  });
+  const [dateField, setDateField] = useState<DateField>("start");
+  const [timeField, setTimeField] = useState<TimeField>("form");
+  const [draftDate, setDraftDate] = useState(dates.start);
+  const [draftTime, setDraftTime] = useState(times.form);
+
+  const dateLabel = (date: CalendarDate) =>
+    new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" }).format(
+      toLocalDate(date),
+    );
+
+  const openDate = (field: DateField) => {
+    setDateField(field);
+    setDraftDate(dates[field]);
+    dateSheet.current?.open();
+  };
+
+  const openTime = (field: TimeField) => {
+    setTimeField(field);
+    setDraftTime(times[field]);
+    timeSheet.current?.open();
+  };
+
+  const confirmDate = () => {
+    setDates((current) => {
+      const next = { ...current, [dateField]: draftDate };
+
+      return next.end < next.start ? { ...next, end: next.start } : next;
+    });
+    dateSheet.current?.close();
+  };
+
+  const confirmTime = () => {
+    setTimes((current) => ({ ...current, [timeField]: draftTime }));
+    timeSheet.current?.close();
+  };
+
+  return (
+    <>
+      <View className="gap-3">
+        <Text variant="small" color="text-muted">
+          DatePicker · o término não pode ser antes do início
+        </Text>
+        <Card>
+          <ListRow title="Começa em" icon="calendar" value={dateLabel(dates.start)} onPress={() => openDate("start")} />
+          <ListRow title="Termina em" icon="calendar-check" value={dateLabel(dates.end)} onPress={() => openDate("end")} />
+        </Card>
+        <Sheet ref={dateSheet} title={dateField === "start" ? "Começa em" : "Termina em"}>
+          <DatePicker
+            key={`${dateField}-${dates[dateField]}`}
+            value={draftDate}
+            onChange={setDraftDate}
+            minDate={dateField === "end" ? dates.start : undefined}
+          />
+          <Button label={`Confirmar · ${dateLabel(draftDate)}`} onPress={confirmDate} />
+        </Sheet>
+      </View>
+
+      <View className="gap-3">
+        <Text variant="small" color="text-muted">
+          TimePicker · passo de 5 min, de 1 min na correção e 12h forçado
+        </Text>
+        <Card>
+          <ListRow title="Formulário" icon="clock" value={times.form} onPress={() => openTime("form")} />
+          <ListRow title="Correção" icon="history" value={times.correction} onPress={() => openTime("correction")} />
+          <ListRow title="12h" icon="sun-moon" value={times.twelveHour} onPress={() => openTime("twelveHour")} />
+        </Card>
+        <Sheet ref={timeSheet} title={timeFields[timeField].title}>
+          <TimePicker
+            key={timeField}
+            value={draftTime}
+            onChange={setDraftTime}
+            minuteStep={timeFields[timeField].minuteStep}
+            uses24HourClock={timeFields[timeField].uses24HourClock}
+          />
+          <Button label={`Confirmar · ${draftTime}`} onPress={confirmTime} />
+        </Sheet>
+      </View>
+    </>
   );
 }
