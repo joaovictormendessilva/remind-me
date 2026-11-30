@@ -15,6 +15,7 @@ import { Screen } from "@/shared/components/screen";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
+import { TextField } from "@/shared/components/text-field";
 import { TimePicker } from "@/shared/components/time-picker";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
@@ -62,6 +63,8 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
   const scheme = useAppColorScheme();
   const { i18n } = useTranslation();
   const [period, setPeriod] = useState(periods[0]);
+  const [emptyText, setEmptyText] = useState("");
+  const [filledText, setFilledText] = useState("Aula de inglês");
   const snackbar = useSnackbar();
   const postponeSheet = useRef<SheetHandle>(null);
   const menuSheet = useRef<SheetHandle>(null);
@@ -231,6 +234,16 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
               onPress={noop}
             />
             <ListRow title="Versão" icon="info" value="1.0.0" />
+          </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            TextField · vazio e preenchido (toque para ver o foco)
+          </Text>
+          <Card>
+            <TextField value={emptyText} onChangeText={setEmptyText} placeholder="Ex.: Tomar remédio" />
+            <TextField value={filledText} onChangeText={setFilledText} placeholder="Nome" />
           </Card>
         </View>
 
