@@ -142,6 +142,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           <Text color="text-muted">text-muted</Text>
           <Text color="accent">accent</Text>
           <Text color="accent-ink">accent-ink</Text>
+          <Text color="danger">danger</Text>
         </View>
 
         <View className="gap-3">

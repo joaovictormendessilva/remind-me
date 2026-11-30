@@ -6,6 +6,7 @@ import { Chip } from "@/shared/components/chip";
 
 import type { Period } from "../routine-types";
 import type { ActivityFormValues } from "./activity-form-types";
+import { FieldError } from "./field-error";
 import { TimeField } from "./time-field";
 
 const periods: Period[] = ["morning", "afternoon", "evening"];
@@ -32,6 +33,7 @@ export function TimingField() {
           onPress={() => timingKind.field.onChange("period")}
         />
       </View>
+      <FieldError field="timingKind" />
 
       {timingKind.field.value === "time" && <TimeField />}
 
@@ -47,6 +49,7 @@ export function TimingField() {
           ))}
         </View>
       )}
+      {timingKind.field.value === "period" && <FieldError field="period" />}
     </View>
   );
 }

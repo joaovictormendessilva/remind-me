@@ -8,6 +8,7 @@ import type { ActivityRepeat } from "../activity-types";
 import type { AppDay } from "../routine-types";
 import type { ActivityFormValues } from "./activity-form-types";
 import { DateField } from "./date-field";
+import { FieldError } from "./field-error";
 import { WeekdayField } from "./weekday-field";
 
 const repeatKinds: ActivityRepeat["kind"][] = ["once", "daily", "weekdays"];
@@ -38,8 +39,14 @@ export function RepetitionField({ today }: RepetitionFieldProps) {
           />
         ))}
       </View>
+      <FieldError field="repeatKind" />
 
-      {kind === "weekdays" && <WeekdayField />}
+      {kind === "weekdays" && (
+        <>
+          <WeekdayField />
+          <FieldError field="weekdays" />
+        </>
+      )}
 
       {kind === "once" && (
         <DateField
@@ -50,6 +57,7 @@ export function RepetitionField({ today }: RepetitionFieldProps) {
           minDate={today}
         />
       )}
+      {kind === "once" && <FieldError field="date" />}
 
       {(kind === "daily" || kind === "weekdays") && (
         <>
@@ -60,6 +68,7 @@ export function RepetitionField({ today }: RepetitionFieldProps) {
             onChange={startOn.field.onChange}
             minDate={today}
           />
+          <FieldError field="startOn" />
           <DateField
             label={t("activityForm.endOn")}
             shortcut={{ label: t("activityForm.noEnd"), value: null }}
@@ -68,6 +77,7 @@ export function RepetitionField({ today }: RepetitionFieldProps) {
             minDate={startOn.field.value ?? today}
             optional
           />
+          <FieldError field="endOn" />
         </>
       )}
     </View>

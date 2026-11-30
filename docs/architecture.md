@@ -265,6 +265,7 @@ Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`),
 | `on-inverse` | text on `inverse` | `#F1F4FC` | `#12151F` |
 | `inverse-accent` | action on `inverse` ("Desfazer") | `#9AA8F2` | `#3A4BB0` |
 | `scrim` | backdrop behind sheets, shown at 40% opacity | `#1F2438` | `#000000` |
+| `danger` | text and icon of a form error (a missing required field) | `#C2415D` | `#F2A0B0` |
 
 **Category palette:** rose, blue, amber, sage, lilac, teal, peach, sky, lime and graphite, each with `category-<name>-tone` (icon and calendar dots) and `category-<name>-tile` (icon tile background), in light and dark. Values in `colors.ts`.
 

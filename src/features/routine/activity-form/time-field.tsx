@@ -10,6 +10,7 @@ import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { ClockTime, parseClockTime, toClockTime } from "@/shared/utils/date-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
+import { FieldError } from "./field-error";
 
 const minuteStep = 5;
 
@@ -55,6 +56,7 @@ export function TimeField() {
   return (
     <>
       <ListRow title={t("activityForm.time")} value={time ? formatTime(time) : t("activityForm.choose")} onPress={open} />
+      <FieldError field="time" />
       <Sheet ref={sheet} title={t("activityForm.time")}>
         <TimePicker value={draft} onChange={setDraft} minuteStep={minuteStep} />
         <Button label={t("activityForm.done")} onPress={confirm} />

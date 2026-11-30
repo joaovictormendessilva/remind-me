@@ -14,6 +14,7 @@ import type { NewActivityParams } from "../activity-types";
 import { useRoutineMemory } from "../routine-memory-provider";
 import { activityFormSchema } from "./activity-form-schema";
 import type { ActivityFormValues } from "./activity-form-types";
+import { FieldError } from "./field-error";
 import { FormSection } from "./form-section";
 import { MoreOptions } from "./more-options";
 import { RepetitionField } from "./repetition-field";
@@ -103,7 +104,7 @@ export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
             sectionsTop.current = event.nativeEvent.layout.y;
           }}
         >
-          <FormSection label={t("activityForm.name")} fields={sectionFields.name}
+          <FormSection label={t("activityForm.name")}
             onLayout={(event) => saveSectionTop("name", event)}>
             <TextField
               value={name.field.value}
@@ -113,9 +114,10 @@ export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
               accessibilityLabel={t("activityForm.name")}
               maxLength={nameMaxLength}
             />
+            <FieldError field="name" />
           </FormSection>
 
-          <FormSection label={t("activityForm.category")} fields={sectionFields.category}
+          <FormSection label={t("activityForm.category")}
             onLayout={(event) => saveSectionTop("category", event)}>
             <View className="flex-row flex-wrap gap-2">
               {categories.map((category) => (
@@ -128,14 +130,15 @@ export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
                 />
               ))}
             </View>
+            <FieldError field="categoryId" />
           </FormSection>
 
-          <FormSection label={t("activityForm.when")} fields={sectionFields.when}
+          <FormSection label={t("activityForm.when")}
             onLayout={(event) => saveSectionTop("when", event)}>
             <TimingField />
           </FormSection>
 
-          <FormSection label={t("activityForm.repetition")} fields={sectionFields.repetition}
+          <FormSection label={t("activityForm.repetition")}
             onLayout={(event) => saveSectionTop("repetition", event)}>
             <RepetitionField today={today} />
           </FormSection>
