@@ -32,6 +32,7 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
   const { t } = useTranslation();
   const scheme = useAppColorScheme();
   const { height: windowHeight } = useWindowDimensions();
+  const screenInsets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const opening = useRef(false);
   const sheetHeight = useSharedValue(windowHeight);
@@ -126,7 +127,9 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
           <View pointerEvents="box-none" className="flex-1 justify-end">
             <GestureDetector gesture={pan}>
               <Animated.View style={sheetStyle} onLayout={handleLayout}>
-                <SheetPanel title={title}>{children}</SheetPanel>
+                <SheetPanel title={title} screenBottomInset={screenInsets.bottom}>
+                  {children}
+                </SheetPanel>
               </Animated.View>
             </GestureDetector>
           </View>
@@ -136,16 +139,17 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
   );
 }
 
-type SheetPanelProps = PropsWithChildren<{ title?: string }>;
+type SheetPanelProps = PropsWithChildren<{ title?: string; screenBottomInset: number }>;
 
-function SheetPanel({ title, children }: SheetPanelProps) {
+function SheetPanel({ title, screenBottomInset, children }: SheetPanelProps) {
   const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, screenBottomInset);
 
   return (
     <View
       accessibilityViewIsModal
       className="gap-4 rounded-t-xl bg-surface px-5 pt-2"
-      style={{ paddingBottom: insets.bottom + 16 }}
+      style={{ paddingBottom: bottomInset + 16 }}
     >
       <View className="h-1 w-10 self-center rounded-sm bg-text-muted opacity-40" />
       {title && <Text variant="title">{title}</Text>}
