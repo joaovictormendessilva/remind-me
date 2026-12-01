@@ -4,6 +4,7 @@ import type { Translation } from "@/shared/i18n/locales/pt-br";
 import type { WeekdayIndex } from "@/shared/utils/date-time";
 
 import type { ActivityRepeat, ActivityTiming, NewActivityParams } from "../activity-types";
+import { periods, repeatKinds, timingKinds } from "../routine-constants";
 import type { ActivityFormValues } from "./activity-form-types";
 
 export type ActivityFormError = keyof Translation["activityForm"]["errors"];
@@ -13,11 +14,11 @@ const nullableText = z.string().nullable();
 const valuesSchema = z.object({
   name: z.string(),
   categoryId: nullableText,
-  timingKind: z.enum(["time", "period"]).nullable(),
+  timingKind: z.enum(timingKinds).nullable(),
   time: nullableText,
-  period: z.enum(["morning", "afternoon", "evening"]).nullable(),
+  period: z.enum(periods).nullable(),
   toleranceMinutes: z.number(),
-  repeatKind: z.enum(["once", "daily", "weekdays"]).nullable(),
+  repeatKind: z.enum(repeatKinds).nullable(),
   date: nullableText,
   weekdays: z.array(z.custom<WeekdayIndex>((value) => typeof value === "number")),
   startOn: nullableText,

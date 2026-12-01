@@ -1,9 +1,9 @@
-import { useCalendars } from "expo-localization";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { ClockTime, padTwoDigits, parseClockTime, toClockTime } from "@/shared/utils/date-time";
+import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 import { Text } from "../text";
 import { itemHeight, itemsAboveAndBelow, Wheel, wheelHeight } from "./wheel";
@@ -14,10 +14,15 @@ const fadeRows = [
   { distance: 1, opacity: 0.5 },
 ] as const;
 
-const buildMinuteOptions = (minuteStep: number, current: number) => {
+type MinuteOptionsParams = {
+  minuteStep: number;
+  currentMinute: number;
+};
+
+const buildMinuteOptions = ({ minuteStep, currentMinute }: MinuteOptionsParams) => {
   const options = Array.from({ length: Math.ceil(60 / minuteStep) }, (_, index) => index * minuteStep);
 
-  return options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
+  return options.includes(currentMinute) ? options : [...options, currentMinute].sort((a, b) => a - b);
 };
 
 type TimePickerProps = {
@@ -31,10 +36,10 @@ type TimePickerProps = {
 
 export function TimePicker({ value, onChange, minuteStep = 5, uses24HourClock }: TimePickerProps) {
   const { t } = useTranslation();
-  const [calendar] = useCalendars();
-  const is24Hour = uses24HourClock ?? calendar.uses24hourClock ?? true;
+  const device = useDeviceCalendar();
+  const is24Hour = uses24HourClock ?? device.uses24HourClock;
   const { hours, minutes } = parseClockTime(value);
-  const [minuteOptions] = useState(() => buildMinuteOptions(minuteStep, minutes));
+  const [minuteOptions] = useState(() => buildMinuteOptions({ minuteStep, currentMinute: minutes }));
 
   const isPm = hours >= 12;
   const hourOptions = is24Hour

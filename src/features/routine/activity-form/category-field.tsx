@@ -14,7 +14,12 @@ import { FieldError } from "./field-error";
 
 const cardPadding = 16;
 
-const countPages = (viewWidth: number, contentWidth: number) =>
+type CountPagesParams = {
+  viewWidth: number;
+  contentWidth: number;
+};
+
+const countPages = ({ viewWidth, contentWidth }: CountPagesParams) =>
   viewWidth > 0 && contentWidth > viewWidth + 1 ? Math.ceil(contentWidth / viewWidth) : 1;
 
 export function CategoryField() {
@@ -26,7 +31,7 @@ export function CategoryField() {
   const [viewWidth, setViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const [scrollX, setScrollX] = useState(0);
-  const pageCount = countPages(viewWidth, contentWidth);
+  const pageCount = countPages({ viewWidth, contentWidth });
   const maxScroll = Math.max(1, contentWidth - viewWidth);
   const currentPage = Math.round((scrollX / maxScroll) * (pageCount - 1));
 

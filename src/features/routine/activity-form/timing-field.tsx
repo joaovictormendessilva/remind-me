@@ -3,12 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import { SegmentedControl } from "@/shared/components/segmented-control";
 
-import type { Period } from "../routine-types";
+import { periods } from "../routine-constants";
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
 import { TimeField } from "./time-field";
-
-const periods: Period[] = ["morning", "afternoon", "evening"];
 
 export function TimingField() {
   const { t } = useTranslation();

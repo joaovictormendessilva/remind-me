@@ -1,4 +1,3 @@
-import { useCalendars } from "expo-localization";
 import { useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,6 +7,7 @@ import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { ClockTime, parseClockTime, toClockTime } from "@/shared/utils/date-time";
+import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
@@ -23,7 +23,7 @@ const nextRoundTime = () => {
 
 export function TimeField() {
   const { t, i18n } = useTranslation();
-  const [calendar] = useCalendars();
+  const { uses24HourClock } = useDeviceCalendar();
   const { control, setValue } = useFormContext<ActivityFormValues>();
   const time = useWatch({ control, name: "time" });
   const sheet = useRef<SheetHandle>(null);
@@ -32,7 +32,7 @@ export function TimeField() {
   const timeFormat = new Intl.DateTimeFormat(i18n.language, {
     hour: "numeric",
     minute: "2-digit",
-    hour12: !(calendar.uses24hourClock ?? true),
+    hour12: !uses24HourClock,
   });
 
   const formatTime = (value: ClockTime) => {

@@ -1,4 +1,3 @@
-import { useCalendars } from "expo-localization";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
@@ -19,6 +18,7 @@ import {
   YearMonth,
   yearMonthOf,
 } from "@/shared/utils/date-time";
+import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 import { Chip } from "./chip";
 import { Icon, IconName } from "./icon";
@@ -73,7 +73,12 @@ const getDateFormats = (language: string) => {
 };
 
 /** Always six weeks, so the sheet keeps the same height from month to month. */
-const buildWeeks = (month: YearMonth, firstWeekday: WeekdayIndex) => {
+type BuildWeeksParams = {
+  month: YearMonth;
+  firstWeekday: WeekdayIndex;
+};
+
+const buildWeeks = ({ month, firstWeekday }: BuildWeeksParams) => {
   const emptyDaysBefore = (weekdayOf(toCalendarDate({ ...month, day: 1 })) - firstWeekday + daysPerWeek) % daysPerWeek;
   const totalDays = daysInMonth(month);
 
@@ -99,10 +104,10 @@ type DatePickerProps = {
 
 export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: DatePickerProps) {
   const { t, i18n } = useTranslation();
-  const [calendar] = useCalendars();
+  const device = useDeviceCalendar();
   const [visibleMonth, setVisibleMonth] = useState(() => yearMonthOf(value ?? minDate ?? todayCalendarDate()));
   const today = todayCalendarDate();
-  const firstWeekday = weekStartsOn ?? (((calendar.firstWeekday ?? 1) - 1) as WeekdayIndex);
+  const firstWeekday = weekStartsOn ?? device.firstWeekday;
 
   const previousMonth = addMonths({ month: visibleMonth, amount: -1 });
   const nextMonth = addMonths({ month: visibleMonth, amount: 1 });
@@ -115,7 +120,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
 
   const weekdayLabels = weekdaysStartingOn(firstWeekday).map((weekday) => weekdayFormat.format(anyDateOnWeekday(weekday)));
 
-  const weeks = buildWeeks(visibleMonth, firstWeekday);
+  const weeks = buildWeeks({ month: visibleMonth, firstWeekday });
 
   const getDayState = (date: CalendarDate): DayState => {
     if ((minDate && date < minDate) || (maxDate && date > maxDate)) {
