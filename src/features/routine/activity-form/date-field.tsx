@@ -1,11 +1,10 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
 import { Chip } from "@/shared/components/chip";
 import { DatePicker } from "@/shared/components/date-picker";
+import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
-import { Text } from "@/shared/components/text";
 import { toLocalDate } from "@/shared/utils/date-time";
 
 import type { AppDay } from "../routine-types";
@@ -29,29 +28,31 @@ export function DateField({ label, value, onChange, shortcut, minDate, optional 
   const sheet = useRef<SheetHandle>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" });
   const isShortcut = value === shortcut.value;
-  const hasOtherDate = value !== null && !isShortcut;
 
-  const choose = (date: AppDay) => {
+  const shownValue = () => {
+    if (isShortcut) {
+      return shortcut.label;
+    }
+
+    return value ? dateFormat.format(toLocalDate(value)) : t("activityForm.choose");
+  };
+
+  const choose = (date: AppDay | null) => {
     onChange(date);
     sheet.current?.close();
   };
 
   return (
-    <View className="min-h-11 flex-row items-center gap-2">
-      <View className="flex-1">
-        <Text variant="body">{optional ? t("activityForm.optional", { label }) : label}</Text>
-      </View>
-      <Chip label={shortcut.label} selected={isShortcut} onPress={() => onChange(shortcut.value)} />
-      <Chip
-        label={hasOtherDate ? dateFormat.format(toLocalDate(value)) : t("activityForm.otherDate")}
-        icon="calendar"
-        selected={hasOtherDate}
+    <>
+      <ListRow
+        title={optional ? t("activityForm.optional", { label }) : label}
+        value={shownValue()}
         onPress={() => sheet.current?.open()}
       />
-
       <Sheet ref={sheet} title={label}>
+        <Chip label={shortcut.label} selected={isShortcut} onPress={() => choose(shortcut.value)} />
         <DatePicker value={value} onChange={choose} minDate={minDate} />
       </Sheet>
-    </View>
+    </>
   );
 }

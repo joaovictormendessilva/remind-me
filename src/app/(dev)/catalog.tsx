@@ -12,11 +12,13 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
 import { Screen } from "@/shared/components/screen";
+import { SegmentedControl } from "@/shared/components/segmented-control";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
 import { TextField } from "@/shared/components/text-field";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
+import { ToggleCircle } from "@/shared/components/toggle-circle";
 import { routes } from "@/shared/constants/routes";
 import { toAppLanguage } from "@/shared/i18n/i18n";
 import { ColorToken } from "@/shared/theme/colors";
@@ -26,6 +28,13 @@ import { CalendarDate, ClockTime, todayCalendarDate, toLocalDate } from "@/share
 const noop = () => {};
 
 const periods = ["Manhã", "Tarde", "Noite"];
+
+const segmentOptions = [
+  { value: "time", label: "Horário" },
+  { value: "period", label: "Período" },
+];
+
+const weekdayLetters = ["D", "S", "T", "Q", "Q", "S", "S"];
 
 const categoryTones: ColorToken[] = [
   "category-rose-tone",
@@ -65,6 +74,8 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
   const [period, setPeriod] = useState(periods[0]);
   const [emptyText, setEmptyText] = useState("");
   const [filledText, setFilledText] = useState("Aula de inglês");
+  const [segment, setSegment] = useState("time");
+  const [days, setDays] = useState([1, 3]);
   const snackbar = useSnackbar();
   const postponeSheet = useRef<SheetHandle>(null);
   const menuSheet = useRef<SheetHandle>(null);
@@ -183,6 +194,13 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
 
         <View className="gap-3">
           <Text variant="small" color="text-muted">
+            Button · grande (rodapé de formulário)
+          </Text>
+          <Button label="Salvar atividade" size="lg" onPress={noop} />
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
             Chip · estados
           </Text>
           <View className="flex-row flex-wrap gap-2">
@@ -245,6 +263,36 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           <Card>
             <TextField value={emptyText} onChangeText={setEmptyText} placeholder="Ex.: Tomar remédio" />
             <TextField value={filledText} onChangeText={setFilledText} placeholder="Nome" />
+          </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            SegmentedControl · nada escolhido e escolhido
+          </Text>
+          <Card>
+            <SegmentedControl options={segmentOptions} value={null} onChange={noop} />
+            <SegmentedControl options={segmentOptions} value={segment} onChange={setSegment} />
+          </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            ToggleCircle · dias da semana (toque para marcar)
+          </Text>
+          <Card>
+            <View className="flex-row justify-between">
+              {weekdayLetters.map((letter, index) => (
+                <ToggleCircle
+                  key={index}
+                  label={letter}
+                  selected={days.includes(index)}
+                  onPress={() =>
+                    setDays(days.includes(index) ? days.filter((day) => day !== index) : [...days, index])
+                  }
+                />
+              ))}
+            </View>
           </Card>
         </View>
 

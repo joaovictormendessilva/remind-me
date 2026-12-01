@@ -34,7 +34,7 @@ export function TextField({ value, onChangeText, onBlur, placeholder, accessibil
       maxLength={maxLength}
       cursorColor={colors[scheme].accent}
       selectionColor={colors[scheme].accent}
-      className={`min-h-12 rounded-md border-[1.5px] bg-background px-4 py-3 font-sans-regular text-body text-text ${focused ? "border-accent" : "border-transparent"}`}
+      className={`min-h-12 rounded-md border-[1.5px] bg-background py-3 pl-4 pr-4 font-sans-regular text-body text-text ${focused ? "border-accent" : "border-transparent"}`}
     />
   );
 }

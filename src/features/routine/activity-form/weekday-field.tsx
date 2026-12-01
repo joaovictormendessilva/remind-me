@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Chip } from "@/shared/components/chip";
+import { ToggleCircle } from "@/shared/components/toggle-circle";
 import { anyDateOnWeekday, WeekdayIndex, weekdaysStartingOn } from "@/shared/utils/date-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
@@ -14,7 +14,8 @@ export function WeekdayField() {
   const { control, setValue } = useFormContext<ActivityFormValues>();
   const weekdays = useWatch({ control, name: "weekdays" });
   const firstWeekday = ((calendar.firstWeekday ?? 1) - 1) as WeekdayIndex;
-  const weekdayFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short" });
+  const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
+  const nameFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long" });
 
   const toggle = (weekday: WeekdayIndex) => {
     const next = weekdays.includes(weekday)
@@ -24,12 +25,12 @@ export function WeekdayField() {
   };
 
   return (
-    <View className="flex-row gap-1.5">
+    <View className="flex-row justify-between">
       {weekdaysStartingOn(firstWeekday).map((weekday) => (
-        <Chip
+        <ToggleCircle
           key={weekday}
-          label={weekdayFormat.format(anyDateOnWeekday(weekday)).replace(".", "")}
-          expand
+          label={letterFormat.format(anyDateOnWeekday(weekday)).toLocaleUpperCase()}
+          accessibilityLabel={nameFormat.format(anyDateOnWeekday(weekday))}
           selected={weekdays.includes(weekday)}
           onPress={() => toggle(weekday)}
         />

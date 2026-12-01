@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { Card } from "@/shared/components/card";
-import { Chip } from "@/shared/components/chip";
 import { Icon } from "@/shared/components/icon";
+import { SegmentedControl } from "@/shared/components/segmented-control";
 import { Text } from "@/shared/components/text";
 
 import type { ActivityFormValues } from "./activity-form-types";
@@ -18,12 +18,12 @@ export function MoreOptions() {
   const tolerance = useController<ActivityFormValues, "toleranceMinutes">({ name: "toleranceMinutes" });
 
   return (
-    <Card>
+    <View className="gap-3">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
-        className="-mx-2 min-h-11 flex-row items-center justify-between rounded-md px-2 active:bg-accent-soft"
+        className="min-h-11 flex-row items-center gap-1.5 self-center rounded-md px-3 active:bg-accent-soft"
       >
         <Text variant="small-strong" color="text-muted">
           {t("activityForm.moreOptions")}
@@ -32,25 +32,23 @@ export function MoreOptions() {
       </Pressable>
 
       {open && (
-        <View className="gap-3">
+        <Card>
           <View className="gap-1">
             <Text variant="body">{t("activityForm.tolerance")}</Text>
             <Text variant="small" color="text-muted">
               {t("activityForm.toleranceHint")}
             </Text>
           </View>
-          <View className="flex-row flex-wrap gap-2">
-            {toleranceOptions.map((minutes) => (
-              <Chip
-                key={minutes}
-                label={t("activityForm.minutes", { count: minutes })}
-                selected={tolerance.field.value === minutes}
-                onPress={() => tolerance.field.onChange(minutes)}
-              />
-            ))}
-          </View>
-        </View>
+          <SegmentedControl
+            options={toleranceOptions.map((minutes) => ({
+              value: minutes,
+              label: t("activityForm.minutes", { count: minutes }),
+            }))}
+            value={tolerance.field.value}
+            onChange={tolerance.field.onChange}
+          />
+        </Card>
       )}
-    </Card>
+    </View>
   );
 }

@@ -1,8 +1,7 @@
 import { useController, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
-import { Chip } from "@/shared/components/chip";
+import { SegmentedControl } from "@/shared/components/segmented-control";
 
 import type { Period } from "../routine-types";
 import type { ActivityFormValues } from "./activity-form-types";
@@ -18,38 +17,29 @@ export function TimingField() {
   const period = useController({ control, name: "period" });
 
   return (
-    <View className="gap-3">
-      <View className="flex-row flex-wrap gap-2">
-        <Chip
-          label={t("activityForm.atTime")}
-          icon="clock"
-          selected={timingKind.field.value === "time"}
-          onPress={() => timingKind.field.onChange("time")}
-        />
-        <Chip
-          label={t("activityForm.inPeriod")}
-          icon="sun"
-          selected={timingKind.field.value === "period"}
-          onPress={() => timingKind.field.onChange("period")}
-        />
-      </View>
+    <>
+      <SegmentedControl
+        options={[
+          { value: "time", label: t("activityForm.atTime") },
+          { value: "period", label: t("activityForm.inPeriod") },
+        ]}
+        value={timingKind.field.value}
+        onChange={timingKind.field.onChange}
+      />
       <FieldError field="timingKind" />
 
       {timingKind.field.value === "time" && <TimeField />}
 
       {timingKind.field.value === "period" && (
-        <View className="flex-row flex-wrap gap-2">
-          {periods.map((item) => (
-            <Chip
-              key={item}
-              label={t(`periods.${item}`)}
-              selected={period.field.value === item}
-              onPress={() => period.field.onChange(item)}
-            />
-          ))}
-        </View>
+        <>
+          <SegmentedControl
+            options={periods.map((item) => ({ value: item, label: t(`periods.${item}`) }))}
+            value={period.field.value}
+            onChange={period.field.onChange}
+          />
+          <FieldError field="period" />
+        </>
       )}
-      {timingKind.field.value === "period" && <FieldError field="period" />}
-    </View>
+    </>
   );
 }
