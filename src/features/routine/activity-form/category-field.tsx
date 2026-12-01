@@ -5,9 +5,8 @@ import { Pressable, ScrollView, View } from "react-native";
 
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
-import { colors } from "@/shared/theme/colors";
-import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 
+import { CategoryTile } from "../categories/category-tile";
 import { useRoutineMemory } from "../routine-memory-provider";
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
@@ -24,7 +23,6 @@ const countPages = ({ viewWidth, contentWidth }: CountPagesParams) =>
 
 export function CategoryField() {
   const { t } = useTranslation();
-  const scheme = useAppColorScheme();
   const { categories } = useRoutineMemory();
   const { control } = useFormContext<ActivityFormValues>();
   const categoryId = useController({ control, name: "categoryId" });
@@ -49,7 +47,6 @@ export function CategoryField() {
       >
         {categories.map((category) => {
           const selected = categoryId.field.value === category.id;
-          const tone = colors[scheme][`category-${category.color}-tone`];
 
           return (
             <Pressable
@@ -60,15 +57,7 @@ export function CategoryField() {
               onPress={() => categoryId.field.onChange(category.id)}
               className="w-16 items-center gap-1.5 active:opacity-70"
             >
-              <View
-                className="size-13 items-center justify-center rounded-lg border-2"
-                style={{
-                  backgroundColor: colors[scheme][`category-${category.color}-tile`],
-                  borderColor: selected ? tone : "transparent",
-                }}
-              >
-                <Icon name={category.icon} size="lg" color={`category-${category.color}-tone`} />
-              </View>
+              <CategoryTile category={category} selected={selected} />
               <Text variant="caption" color={selected ? "text" : "text-muted"} numberOfLines={1}>
                 {category.name}
               </Text>
