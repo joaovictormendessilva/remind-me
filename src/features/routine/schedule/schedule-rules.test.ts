@@ -1,5 +1,7 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
+import type { ActivityRepeat } from "../activity-types";
+import { defaultPeriodStarts } from "../routine-constants";
 import { scheduleRules } from "./schedule-rules";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
@@ -37,5 +39,134 @@ describe("scheduleRules.toAppDay, with the day ending at 03:00", () => {
 describe("scheduleRules.toAppDay, with the day ending at 00:00", () => {
   it("00:00 on Nov 27 belongs to Nov 27, like a normal calendar", () => {
     expect(scheduleRules.toAppDay({ moment: clock("2026-11-27", "00:00"), dayEnd: "00:00" })).toBe("2026-11-27");
+  });
+});
+
+describe("scheduleRules.occursOn", () => {
+  const wednesday = "2026-12-02";
+
+  it("a one-off activity happens only on its date", () => {
+    expect(scheduleRules.occursOn({ repeat: { kind: "once", date: wednesday }, day: wednesday })).toBe(true);
+    expect(scheduleRules.occursOn({ repeat: { kind: "once", date: wednesday }, day: "2026-12-03" })).toBe(false);
+  });
+
+  it("a daily activity starting on Dec 2 does not happen on Dec 1", () => {
+    const repeat = { kind: "daily", startOn: wednesday, endOn: null } as const;
+
+    expect(scheduleRules.occursOn({ repeat, day: "2026-12-01" })).toBe(false);
+    expect(scheduleRules.occursOn({ repeat, day: wednesday })).toBe(true);
+    expect(scheduleRules.occursOn({ repeat, day: "2027-06-30" })).toBe(true);
+  });
+
+  it("a daily activity ending on Dec 5 still happens on Dec 5, but not on Dec 6", () => {
+    const repeat = { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-05" } as const;
+
+    expect(scheduleRules.occursOn({ repeat, day: "2026-12-05" })).toBe(true);
+    expect(scheduleRules.occursOn({ repeat, day: "2026-12-06" })).toBe(false);
+  });
+
+  it("a Monday and Wednesday activity happens on Wednesday Dec 2, not on Thursday Dec 3", () => {
+    const repeat: ActivityRepeat = { kind: "weekdays", weekdays: [1, 3], startOn: "2026-11-01", endOn: null };
+
+    expect(scheduleRules.occursOn({ repeat, day: wednesday })).toBe(true);
+    expect(scheduleRules.occursOn({ repeat, day: "2026-12-03" })).toBe(false);
+  });
+});
+
+describe("scheduleRules.periodOf, with the default periods", () => {
+  const periodStarts = defaultPeriodStarts;
+  const atTime = (time: string) => ({ kind: "time", time, toleranceMinutes: 15 }) as const;
+
+  it("08:00 and 11:59 are in the morning", () => {
+    expect(scheduleRules.periodOf({ timing: atTime("08:00"), dayEnd: "00:00", periodStarts })).toBe("morning");
+    expect(scheduleRules.periodOf({ timing: atTime("11:59"), dayEnd: "00:00", periodStarts })).toBe("morning");
+  });
+
+  it("12:00 is in the afternoon and 18:00 is in the evening", () => {
+    expect(scheduleRules.periodOf({ timing: atTime("12:00"), dayEnd: "00:00", periodStarts })).toBe("afternoon");
+    expect(scheduleRules.periodOf({ timing: atTime("18:00"), dayEnd: "00:00", periodStarts })).toBe("evening");
+  });
+
+  it("05:00 is in the morning when the day ends at 00:00", () => {
+    expect(scheduleRules.periodOf({ timing: atTime("05:00"), dayEnd: "00:00", periodStarts })).toBe("morning");
+  });
+
+  it("01:00 is in the evening when the day ends at 03:00", () => {
+    expect(scheduleRules.periodOf({ timing: atTime("01:00"), dayEnd: "03:00", periodStarts })).toBe("evening");
+  });
+
+  it("a period activity keeps its own period", () => {
+    const timing = { kind: "period", period: "afternoon" } as const;
+
+    expect(scheduleRules.periodOf({ timing, dayEnd: "00:00", periodStarts })).toBe("afternoon");
+  });
+});
+
+describe("scheduleRules.startMinute", () => {
+  const periodStarts = defaultPeriodStarts;
+
+  it("a morning activity starts at 06:00, before an 08:00 activity", () => {
+    const morning = scheduleRules.startMinute({ timing: { kind: "period", period: "morning" }, dayEnd: "00:00", periodStarts });
+    const eight = scheduleRules.startMinute({
+      timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+      dayEnd: "00:00",
+      periodStarts,
+    });
+
+    expect(morning).toBeLessThan(eight);
+  });
+
+  it("01:00 comes after 23:00 when the day ends at 03:00", () => {
+    const late = scheduleRules.startMinute({
+      timing: { kind: "time", time: "01:00", toleranceMinutes: 0 },
+      dayEnd: "03:00",
+      periodStarts,
+    });
+    const eleven = scheduleRules.startMinute({
+      timing: { kind: "time", time: "23:00", toleranceMinutes: 0 },
+      dayEnd: "03:00",
+      periodStarts,
+    });
+
+    expect(late).toBeGreaterThan(eleven);
+  });
+});
+
+describe("scheduleRules.statusOn, on Wednesday Dec 2", () => {
+  const day = "2026-12-02";
+  const periodStarts = defaultPeriodStarts;
+  const medicine = { kind: "time", time: "08:00", toleranceMinutes: 15 } as const;
+  const morning = { kind: "period", period: "morning" } as const;
+  const evening = { kind: "period", period: "evening" } as const;
+
+  it("medicine at 08:00 with 15 min of tolerance is pending at 08:15", () => {
+    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock(day, "08:15"), dayEnd: "00:00", periodStarts })).toBe("pending");
+  });
+
+  it("medicine at 08:00 with 15 min of tolerance is late at 08:16", () => {
+    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock(day, "08:16"), dayEnd: "00:00", periodStarts })).toBe("late");
+  });
+
+  it("a morning activity is pending at 11:59 and late at 12:00", () => {
+    expect(scheduleRules.statusOn({ timing: morning, day, now: clock(day, "11:59"), dayEnd: "00:00", periodStarts })).toBe("pending");
+    expect(scheduleRules.statusOn({ timing: morning, day, now: clock(day, "12:00"), dayEnd: "00:00", periodStarts })).toBe("late");
+  });
+
+  it("an evening activity is still pending at 23:59", () => {
+    expect(scheduleRules.statusOn({ timing: evening, day, now: clock(day, "23:59"), dayEnd: "00:00", periodStarts })).toBe("pending");
+  });
+
+  it("on Thursday Dec 3, Wednesday's medicine is missed", () => {
+    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock("2026-12-03", "09:00"), dayEnd: "00:00", periodStarts })).toBe("missed");
+  });
+
+  it("on Tuesday Dec 1, Wednesday's medicine is pending", () => {
+    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock("2026-12-01", "22:00"), dayEnd: "00:00", periodStarts })).toBe("pending");
+  });
+
+  it("with the day ending at 03:00, a 23:00 activity is late at 01:00 on Dec 3, not missed", () => {
+    const timing = { kind: "time", time: "23:00", toleranceMinutes: 15 } as const;
+
+    expect(scheduleRules.statusOn({ timing, day, now: clock("2026-12-03", "01:00"), dayEnd: "03:00", periodStarts })).toBe("late");
   });
 });

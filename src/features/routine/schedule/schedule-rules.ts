@@ -1,23 +1,110 @@
-import { addDays, calendarDateOf, parseClockTime, type ClockTime } from "@/shared/utils/date-time";
+import {
+  addDays,
+  calendarDateOf,
+  parseClockTime,
+  toClockTime,
+  weekdayOf,
+  type ClockTime,
+} from "@/shared/utils/date-time";
 
-import type { AppDay } from "../routine-types";
+import type { ActivityRepeat, ActivityTiming } from "../activity-types";
+import type { AppDay, OccurrenceStatus, Period, PeriodStarts } from "../routine-types";
 
 export type ToAppDayParams = {
   moment: Date;
   dayEnd: ClockTime;
 };
 
+export type OccursOnParams = {
+  repeat: ActivityRepeat;
+  day: AppDay;
+};
+
+export type DayClockParams = {
+  timing: ActivityTiming;
+  dayEnd: ClockTime;
+  periodStarts: PeriodStarts;
+};
+
+export type StatusOnParams = DayClockParams & {
+  day: AppDay;
+  now: Date;
+};
+
+const minutesPerDay = 24 * 60;
+
+const toMinutes = (time: ClockTime) => {
+  const { hours, minutes } = parseClockTime(time);
+
+  return hours * 60 + minutes;
+};
+
+const minutesIntoDay = (time: ClockTime, dayEnd: ClockTime) =>
+  (toMinutes(time) - toMinutes(dayEnd) + minutesPerDay) % minutesPerDay;
+
 /** Uses the device clock, so the same moment can fall on another day after a timezone change. */
 const toAppDay = ({ moment, dayEnd }: ToAppDayParams): AppDay => {
-  const { hours, minutes } = parseClockTime(dayEnd);
-  const dayEndMinutes = hours * 60 + minutes;
   const momentMinutes = moment.getHours() * 60 + moment.getMinutes();
   const clockDate = calendarDateOf(moment);
-  const isBeforeDayEnd = momentMinutes < dayEndMinutes;
+  const isBeforeDayEnd = momentMinutes < toMinutes(dayEnd);
 
   return isBeforeDayEnd ? addDays(clockDate, -1) : clockDate;
 };
 
+const occursOn = ({ repeat, day }: OccursOnParams) => {
+  if (repeat.kind === "once") return repeat.date === day;
+
+  const isInRange = repeat.startOn <= day && (repeat.endOn === null || day <= repeat.endOn);
+
+  if (repeat.kind === "daily") return isInRange;
+
+  return isInRange && repeat.weekdays.includes(weekdayOf(day));
+};
+
+const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
+  if (timing.kind === "period") return timing.period;
+
+  const minute = minutesIntoDay(timing.time, dayEnd);
+
+  if (minute >= minutesIntoDay(periodStarts.evening, dayEnd)) return "evening";
+  if (minute >= minutesIntoDay(periodStarts.afternoon, dayEnd)) return "afternoon";
+
+  return "morning";
+};
+
+const startMinute = ({ timing, dayEnd, periodStarts }: DayClockParams) =>
+  minutesIntoDay(timing.kind === "time" ? timing.time : periodStarts[timing.period], dayEnd);
+
+const periodEndMinute = (period: Period, { dayEnd, periodStarts }: Omit<DayClockParams, "timing">) => {
+  if (period === "morning") return minutesIntoDay(periodStarts.afternoon, dayEnd);
+  if (period === "afternoon") return minutesIntoDay(periodStarts.evening, dayEnd);
+
+  return minutesPerDay;
+};
+
+const lastOnTimeMinute = (params: DayClockParams) => {
+  const { timing } = params;
+
+  if (timing.kind === "time") return startMinute(params) + timing.toleranceMinutes;
+
+  return periodEndMinute(timing.period, params) - 1;
+};
+
+const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => {
+  const today = toAppDay({ moment: now, dayEnd: params.dayEnd });
+
+  if (day > today) return "pending";
+  if (day < today) return "missed";
+
+  const nowMinute = minutesIntoDay(toClockTime({ hours: now.getHours(), minutes: now.getMinutes() }), params.dayEnd);
+
+  return nowMinute > lastOnTimeMinute(params) ? "late" : "pending";
+};
+
 export const scheduleRules = {
   toAppDay,
+  occursOn,
+  periodOf,
+  startMinute,
+  statusOn,
 };
