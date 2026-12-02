@@ -34,11 +34,10 @@ Screens come first, with data kept in memory (lost when the app reloads), so the
 
 - `jest-expo` and the app day rule (`toAppDay`). ✅
 - Activity form: name, category (the five default ones), time or period, repetition, date or start and end, tolerance under "Mais opções".
-- Today timeline with header summary, cards, late and completed states, period activities.
-- Card actions: confirm, postpone, skip, back to pending, with the undo snackbar.
+- Today timeline with header summary, cards, late state, period activities.
 - Empty state for the first use.
 
-**Done when:** on a phone, activities can be added and a day can be lived in the app.
+**Done when:** on a phone, activities can be added and today's timeline shows them, so the open question in Phase 3 can be answered.
 
 ## Phase 3 — Domain core
 
@@ -57,6 +56,7 @@ The rules found while using the screens, as pure functions with tests.
 
 - Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database.
 - The screens from Phase 2 read and write the database.
+- Card actions: confirm, postpone, skip, back to pending, with the undo snackbar and the completed card state, built on the database from the start.
 - Create and edit categories (palette, icon grid).
 - Duplicate, end, delete with confirmation, early-done line, edit this, reschedule.
 
