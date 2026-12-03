@@ -3,9 +3,10 @@ import { z } from "zod";
 import type { Translation } from "@/shared/i18n/locales/pt-br";
 import type { WeekdayIndex } from "@/shared/utils/date-time";
 
-import type { ActivityRepeat, ActivityTiming, NewActivityParams } from "../activity-types";
-import { periods, repeatKinds, timingKinds } from "../routine-constants";
 import type { ActivityFormValues } from "./activity-form-types";
+import { repeatKinds, timingKinds } from "../../model/activities/activity-constants";
+import type { ActivityRepeat, ActivityTiming, NewActivityParams } from "../../model/activities/activity-types";
+import { periods } from "../../model/settings/settings-constants";
 
 export type ActivityFormError = keyof Translation["activityForm"]["errors"];
 

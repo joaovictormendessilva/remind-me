@@ -1,8 +1,8 @@
 import { useFormContext, useWatch } from "react-hook-form";
 import { View } from "react-native";
 
-import { CategoryTile } from "../categories/category-tile";
-import { useRoutineMemory } from "../routine-memory-provider";
+import { useRoutineMemory } from "../../model/routine-memory-provider";
+import { CategoryTile } from "../category-tile";
 import type { ActivityFormValues } from "./activity-form-types";
 
 export function FormHero() {

@@ -1,6 +1,6 @@
 import type { ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
 
-import type { AppDay, Period } from "./routine-types";
+import type { AppDay, Period } from "../settings/settings-types";
 
 export type ActivityTiming =
   | { kind: "time"; time: ClockTime; toleranceMinutes: number }

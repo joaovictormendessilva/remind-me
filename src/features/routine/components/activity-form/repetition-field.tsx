@@ -4,12 +4,12 @@ import { View } from "react-native";
 
 import { SegmentedControl } from "@/shared/components/segmented-control";
 
-import { repeatKinds } from "../routine-constants";
-import type { AppDay } from "../routine-types";
 import type { ActivityFormValues } from "./activity-form-types";
 import { DateField } from "./date-field";
 import { FieldError } from "./field-error";
 import { WeekdayField } from "./weekday-field";
+import { repeatKinds } from "../../model/activities/activity-constants";
+import type { AppDay } from "../../model/settings/settings-types";
 
 type RepetitionFieldProps = {
   today: AppDay;

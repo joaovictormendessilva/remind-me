@@ -1,7 +1,7 @@
 import type { ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
 
-import type { ActivityRepeat, ActivityTiming } from "../activity-types";
-import type { AppDay, Period } from "../routine-types";
+import type { ActivityRepeat, ActivityTiming } from "../../model/activities/activity-types";
+import type { AppDay, Period } from "../../model/settings/settings-types";
 
 export type ActivityFormValues = {
   name: string;

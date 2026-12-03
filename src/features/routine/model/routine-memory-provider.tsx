@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import type { ClockTime } from "@/shared/utils/date-time";
 
-import type { Activity, NewActivityParams } from "./activity-types";
+import type { Activity, NewActivityParams } from "./activities/activity-types";
+import { createDefaultCategories } from "./categories/category-constants";
 import type { Category } from "./categories/category-types";
-import { createDefaultCategories } from "./categories/default-categories";
+import { defaultDayEnd } from "./settings/settings-constants";
 
 type RoutineMemory = {
   activities: Activity[];
@@ -13,8 +14,6 @@ type RoutineMemory = {
   dayEnd: ClockTime;
   addActivity: (params: NewActivityParams) => void;
 };
-
-const dayEnd = "00:00";
 
 const RoutineMemoryContext = createContext<RoutineMemory | null>(null);
 
@@ -30,7 +29,7 @@ export function RoutineMemoryProvider({ children }: PropsWithChildren) {
     setActivities((current) => [...current, activity]);
   };
 
-  return <RoutineMemoryContext value={{ activities, categories, dayEnd, addActivity }}>{children}</RoutineMemoryContext>;
+  return <RoutineMemoryContext value={{ activities, categories, dayEnd: defaultDayEnd, addActivity }}>{children}</RoutineMemoryContext>;
 }
 
 export const useRoutineMemory = () => {

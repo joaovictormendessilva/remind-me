@@ -4,7 +4,7 @@ import { Icon } from "@/shared/components/icon";
 import { colors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 
-import type { Category } from "./category-types";
+import type { Category } from "../model/categories/category-types";
 
 const sizes = {
   md: "size-13 rounded-lg",

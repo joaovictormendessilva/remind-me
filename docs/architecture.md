@@ -72,37 +72,58 @@ L1.4 forbids imports between features. In this app, almost everything depends on
 - The notification planner needs activities, occurrences, periods and the day end.
 - The dashboard needs all of them.
 
-Splitting into `activities`, `categories`, `notifications` and `dashboard` features would force constant cross imports or push domain code into `shared` (which breaks L1.5). Following the third option of L1.4 ("an entity that only exists inside another stays in the main feature"), the domain is **one feature, `routine`**, with subfolders per subject (L1.6):
+Splitting into `activities`, `categories`, `notifications` and `dashboard` features would force constant cross imports or push domain code into `shared` (which breaks L1.5). Following the third option of L1.4 ("an entity that only exists inside another stays in the main feature"), the domain is **one feature, `routine`**, with one folder per subject:
 
-How to read it: **every folder inside `routine/` is a subject, and every file name ends with its layer** (`-types`, `-schema`, `-repository`, `-adapter`, `-rules`, `-service`, see [Data layers](#data-layers)). The functions of a layer are grouped in one object at the end of the file (L4.3), so a call reads `scheduleRules.toAppDay`.
+How to read it: **`routine/` has two folders. `components/` is the UI (what draws the screen). `model/` is the data and the rules, with one folder per subject.** It is the View and Model split of MVC: components receive the model (L5.1). Every file name ends with its layer (`-types`, `-constants`, `-schema`, `-repository`, `-api`, `-adapter`, `-rules`, `-service`, see [Data layers](#data-layers)). The functions of a layer are grouped in one object at the end of the file (L4.3), so a call reads `scheduleRules.toAppDay`.
 
 ```
 src/features/routine/
-├── routine-types.ts               → types the whole domain uses (AppDay, Period)
-├── activities/
-│   ├── activity-types.ts          → Activity, ActivityVersion
-│   ├── activity-schema.ts         → tables and Row types
-│   ├── activity-repository.ts
-│   ├── activity-adapter.ts
-│   └── activity-service.ts        → create, edit (new version), end, delete
-├── occurrences/
-│   ├── occurrence-types.ts
-│   ├── occurrence-schema.ts
-│   ├── occurrence-repository.ts
-│   ├── occurrence-adapter.ts
-│   ├── occurrence-rules.ts        → what changes on confirm, postpone, skip...
-│   └── occurrence-service.ts
-├── schedule/                      → which occurrences exist on a day
-│   ├── schedule-rules.ts          → toAppDay, getActiveVersion, isScheduledOn, getDayOccurrences
-│   ├── schedule-rules.test.ts
-│   └── schedule-service.ts
-├── categories/
-├── notifications/                 → planner (rules) and reconciler (expo-notifications)
-├── insights/                      → dashboard calculations
-└── settings/                      → periods, day end, week start
+├── components/                        → UI, one folder per screen
+│   ├── activity-form/                 → the form, its fields, its types and its zod validation
+│   ├── today/                         → rows, header, week strip of the Today screen
+│   └── category-tile.tsx              → used by more than one screen
+└── model/
+    ├── activities/
+    │   ├── activity-types.ts          → Activity, ActivityVersion
+    │   ├── activity-constants.ts      → timing and repeat kinds
+    │   ├── activity-schema.ts         → tables and Row types
+    │   ├── activity-repository.ts
+    │   ├── activity-adapter.ts
+    │   └── activity-service.ts        → create, edit (new version), end, delete
+    ├── categories/
+    │   ├── category-types.ts
+    │   └── category-constants.ts      → the categories created on first use
+    ├── occurrences/
+    │   ├── occurrence-types.ts
+    │   ├── occurrence-schema.ts
+    │   ├── occurrence-repository.ts
+    │   ├── occurrence-adapter.ts
+    │   ├── occurrence-rules.ts        → what changes on confirm, postpone, skip...
+    │   └── occurrence-service.ts
+    ├── schedule/                      → which occurrences exist on a day
+    │   ├── schedule-types.ts          → OccurrenceStatus
+    │   ├── schedule-rules.ts          → toAppDay, occursOn, statusOn, daySections
+    │   ├── schedule-rules.test.ts
+    │   └── schedule-service.ts
+    ├── settings/                      → periods, day end, week start
+    │   ├── settings-types.ts          → AppDay, Period, PeriodStarts
+    │   └── settings-constants.ts      → default period starts and day end
+    ├── notifications/                 → planner (rules) and reconciler (expo-notifications)
+    ├── insights/                      → dashboard calculations
+    └── routine-memory-provider.tsx    → keeps every subject in memory until SQLite comes in
 ```
 
-The tree is the target. Files are created when their code is written, and a folder only exists with two or more files (L1.6).
+The tree is the target. Files are created when their code is written. A subject folder exists from its first file, so a file never moves when its subject grows.
+
+Where code goes:
+
+- **`routine/` only has `components/` and `model/`.** There is no `routine/hooks/`, `routine/contexts/`, `routine/services/` or `routine/utils/`: that code goes to its subject in `model/`.
+- **A file with the `routine-` prefix keeps every subject together.** Only the memory provider does that, and it goes away with SQLite. Anything that belongs to one subject moves to that subject.
+- **A screen folder inside `components/`** groups what only that screen uses, `.ts` files included (`activity-form-types.ts`). A component used by more than one screen sits directly in `components/`.
+- **`-schema` means Drizzle tables.** Form checks with zod end in `-validation`.
+- **HTTP adds files, not folders.** A subject that talks to a server gets `<subject>-api.ts` and `<subject>-api-types.ts` next to (or in place of) the repository. The adapter, service, hook and rules do not change.
+- **A hook goes to the subject it talks about** (`activities/use-activities.ts`). A hook used by many subjects still stays in its own subject, and the others import it. A hook that combines many subjects goes to the subject whose question it answers (`schedule/use-day-sections.ts`: "what happens on this day?"). A hook that only keeps screen state stays next to its component. A hook that knows nothing about the domain goes to `shared/`.
+- **A context follows the same rule as a hook**, in a `-provider.tsx` file with its context and its read hook. Data of one subject goes to that subject (`settings/settings-provider.tsx`), and state of one screen goes next to its components (`components/today/today-provider.tsx`). Data that comes from the database lives in the React Query cache, not in a context.
 
 This follows L1.4 as written. Two follow-ups are left for later, once real code exists:
 

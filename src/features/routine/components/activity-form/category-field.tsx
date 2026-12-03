@@ -6,10 +6,10 @@ import { Pressable, ScrollView, View } from "react-native";
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 
-import { CategoryTile } from "../categories/category-tile";
-import { useRoutineMemory } from "../routine-memory-provider";
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
+import { useRoutineMemory } from "../../model/routine-memory-provider";
+import { CategoryTile } from "../category-tile";
 
 const cardPadding = 16;
 

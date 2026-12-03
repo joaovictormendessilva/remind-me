@@ -7,7 +7,7 @@ import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { toLocalDate } from "@/shared/utils/date-time";
 
-import type { AppDay } from "../routine-types";
+import type { AppDay } from "../../model/settings/settings-types";
 
 type DateShortcut = {
   label: string;

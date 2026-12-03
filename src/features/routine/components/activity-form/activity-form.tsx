@@ -9,10 +9,8 @@ import { Icon } from "@/shared/components/icon";
 import { Screen } from "@/shared/components/screen";
 import { Text } from "@/shared/components/text";
 
-import type { NewActivityParams } from "../activity-types";
-import { useRoutineMemory } from "../routine-memory-provider";
-import { activityFormSchema } from "./activity-form-schema";
 import type { ActivityFormValues } from "./activity-form-types";
+import { activityFormSchema } from "./activity-form-validation";
 import { CategoryField } from "./category-field";
 import { FormHero } from "./form-hero";
 import { FormSection } from "./form-section";
@@ -20,7 +18,9 @@ import { MoreOptions } from "./more-options";
 import { NameField } from "./name-field";
 import { RepetitionField } from "./repetition-field";
 import { TimingField } from "./timing-field";
-import { scheduleRules } from "../schedule/schedule-rules";
+import type { NewActivityParams } from "../../model/activities/activity-types";
+import { useRoutineMemory } from "../../model/routine-memory-provider";
+import { scheduleRules } from "../../model/schedule/schedule-rules";
 
 const scrollMarginTop = 12;
 

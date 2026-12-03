@@ -8,7 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { RoutineMemoryProvider } from "@/features/routine/routine-memory-provider";
+import { RoutineMemoryProvider } from "@/features/routine/model/routine-memory-provider";
 import { fonts } from "@/shared/constants/fonts";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
 import { colors } from "@/shared/theme/colors";

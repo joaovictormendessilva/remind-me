@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { useRoutineMemory } from "@/features/routine/routine-memory-provider";
+import { useRoutineMemory } from "@/features/routine/model/routine-memory-provider";
 import { Icon } from "@/shared/components/icon";
 import { Screen } from "@/shared/components/screen";
 import { Text } from "@/shared/components/text";

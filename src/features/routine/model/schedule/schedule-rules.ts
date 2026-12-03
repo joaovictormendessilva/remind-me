@@ -7,8 +7,9 @@ import {
   type ClockTime,
 } from "@/shared/utils/date-time";
 
-import type { ActivityRepeat, ActivityTiming } from "../activity-types";
-import type { AppDay, OccurrenceStatus, Period, PeriodStarts } from "../routine-types";
+import type { OccurrenceStatus } from "./schedule-types";
+import type { ActivityRepeat, ActivityTiming } from "../activities/activity-types";
+import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
 export type ToAppDayParams = {
   moment: Date;

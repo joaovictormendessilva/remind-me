@@ -1,8 +1,8 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
-import type { ActivityRepeat } from "../activity-types";
-import { defaultPeriodStarts } from "../routine-constants";
 import { scheduleRules } from "./schedule-rules";
+import type { ActivityRepeat } from "../activities/activity-types";
+import { defaultPeriodStarts } from "../settings/settings-constants";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
   const moment = toLocalDate(date);

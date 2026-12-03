@@ -5,8 +5,8 @@ import { View } from "react-native";
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 
-import type { ActivityFormError } from "./activity-form-schema";
 import type { ActivityFormValues } from "./activity-form-types";
+import type { ActivityFormError } from "./activity-form-validation";
 
 type FieldErrorProps = {
   field: keyof ActivityFormValues;
