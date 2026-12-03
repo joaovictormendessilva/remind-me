@@ -6,8 +6,8 @@ import { Button } from "@/shared/components/button";
 import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
-import { ClockTime, parseClockTime, toClockTime } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
+import { ClockTime, toClockTime } from "@/shared/utils/date-time";
+import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
@@ -22,26 +22,12 @@ const nextRoundTime = () => {
 };
 
 export function TimeField() {
-  const { t, i18n } = useTranslation();
-  const { uses24HourClock } = useDeviceCalendar();
+  const { t } = useTranslation();
+  const formatTime = useFormatTime();
   const { control, setValue } = useFormContext<ActivityFormValues>();
   const time = useWatch({ control, name: "time" });
   const sheet = useRef<SheetHandle>(null);
   const [draft, setDraft] = useState<ClockTime>(() => time ?? nextRoundTime());
-
-  const timeFormat = new Intl.DateTimeFormat(i18n.language, {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: !uses24HourClock,
-  });
-
-  const formatTime = (value: ClockTime) => {
-    const { hours, minutes } = parseClockTime(value);
-    const today = new Date();
-    today.setHours(hours, minutes, 0, 0);
-
-    return timeFormat.format(today);
-  };
 
   const open = () => {
     setDraft(time ?? nextRoundTime());

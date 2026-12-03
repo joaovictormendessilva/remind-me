@@ -8,7 +8,8 @@ import {
 } from "@/shared/utils/date-time";
 
 import type { OccurrenceStatus } from "./schedule-types";
-import type { ActivityRepeat, ActivityTiming } from "../activities/activity-types";
+import type { Activity, ActivityRepeat, ActivityTiming } from "../activities/activity-types";
+import { periods } from "../settings/settings-constants";
 import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
 export type ToAppDayParams = {
@@ -30,6 +31,20 @@ export type DayClockParams = {
 export type StatusOnParams = DayClockParams & {
   day: AppDay;
   now: Date;
+};
+
+export type DaySectionsParams = Omit<StatusOnParams, "timing"> & {
+  activities: Activity[];
+};
+
+export type DayEntry = {
+  activity: Activity;
+  status: OccurrenceStatus;
+};
+
+export type DaySection = {
+  period: Period;
+  entries: DayEntry[];
 };
 
 const minutesPerDay = 24 * 60;
@@ -102,10 +117,29 @@ const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => 
   return nowMinute > lastOnTimeMinute(params) ? "late" : "pending";
 };
 
+const daySections = ({ activities, ...params }: DaySectionsParams): DaySection[] => {
+  const { day, dayEnd, periodStarts } = params;
+  const sortKey = ({ timing }: Activity) =>
+    startMinute({ timing, dayEnd, periodStarts }) * 2 + (timing.kind === "period" ? 0 : 1);
+  const dayActivities = activities
+    .filter(({ repeat }) => occursOn({ repeat, day }))
+    .sort((a, b) => sortKey(a) - sortKey(b));
+
+  return periods
+    .map((period) => ({
+      period,
+      entries: dayActivities
+        .filter(({ timing }) => periodOf({ timing, dayEnd, periodStarts }) === period)
+        .map((activity) => ({ activity, status: statusOn({ ...params, timing: activity.timing }) })),
+    }))
+    .filter(({ entries }) => entries.length > 0);
+};
+
 export const scheduleRules = {
   toAppDay,
   occursOn,
   periodOf,
   startMinute,
   statusOn,
+  daySections,
 };

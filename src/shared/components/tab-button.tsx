@@ -11,7 +11,8 @@ type TabButtonProps = Omit<ComponentProps<typeof Pressable>, "children" | "class
 };
 
 export function TabButton({ label, icon, isFocused = false, ...props }: TabButtonProps) {
-  const color = isFocused ? "accent" : "text-muted";
+  const color = isFocused ? "accent-ink" : "text-muted";
+  const background = isFocused ? "bg-accent-soft" : "active:bg-accent-soft";
 
   return (
     <Pressable
@@ -19,7 +20,7 @@ export function TabButton({ label, icon, isFocused = false, ...props }: TabButto
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: isFocused }}
-      className="min-h-11 flex-1 items-center justify-center gap-1 rounded-md py-1 active:bg-accent-soft"
+      className={`min-h-12 flex-1 items-center justify-center gap-0.5 rounded-lg py-1 ${background}`}
       style={undefined}
     >
       <Icon name={icon} size="lg" color={color} />

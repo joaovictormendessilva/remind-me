@@ -1,26 +1,64 @@
+import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { BackgroundBubbles } from "@/features/routine/components/today/background-bubbles";
+import { DaySummary } from "@/features/routine/components/today/day-summary";
+import { PeriodSection } from "@/features/routine/components/today/period-section";
+import { TodayHeader } from "@/features/routine/components/today/today-header";
+import { WeekStrip } from "@/features/routine/components/today/week-strip";
 import { useRoutineMemory } from "@/features/routine/model/routine-memory-provider";
-import { Icon } from "@/shared/components/icon";
+import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
+import type { AppDay } from "@/features/routine/model/settings/settings-types";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
-import { Text } from "@/shared/components/text";
+import { routes } from "@/shared/constants/routes";
+import { useNow } from "@/shared/utils/use-now";
 
 export default function TodayScreen() {
   const { t } = useTranslation();
-  const { activities } = useRoutineMemory();
+  const { activities, categories, dayEnd, periodStarts } = useRoutineMemory();
+  const now = useNow();
+  const today = scheduleRules.toAppDay({ moment: now, dayEnd });
+  const [chosenDay, setChosenDay] = useState<AppDay | null>(null);
+  const day = chosenDay ?? today;
+  const sections = scheduleRules.daySections({ activities, day, now, dayEnd, periodStarts });
+  const entries = sections.flatMap((section) => section.entries);
+  const lateCount = entries.filter(({ status }) => status === "late").length;
+  const hasActivities = (weekDay: AppDay) => activities.some(({ repeat }) => scheduleRules.occursOn({ repeat, day: weekDay }));
 
   return (
-    <Screen hasTabBar className="items-center justify-center gap-3">
-      <Icon name="house" size="lg" color="accent" />
-      <Text variant="title">{t("tabs.today")}</Text>
-      <View className="gap-1">
-        {activities.map((activity) => (
-          <Text key={activity.id} variant="small" color="text-muted" align="center">
-            {activity.name}
-          </Text>
-        ))}
+    <Screen hasTabBar className="gap-3.5 px-4 pb-6 pt-4">
+      <BackgroundBubbles />
+      <View className="gap-3.5 px-1">
+        <TodayHeader day={day} isToday={day === today} />
+        <WeekStrip
+          day={day}
+          today={today}
+          hasActivities={hasActivities}
+          onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
+        />
+        {entries.length > 0 && <DaySummary lateCount={lateCount} totalCount={entries.length} />}
       </View>
+      {activities.length === 0 && (
+        <View className="flex-1 justify-center">
+          <EmptyState
+            icon="sun"
+            title={t("today.emptyTitle")}
+            description={t("today.emptyDescription")}
+            action={{ label: t("tabs.add"), onPress: () => router.push(routes.newActivity) }}
+          />
+        </View>
+      )}
+      {activities.length > 0 && sections.length === 0 && (
+        <View className="flex-1 justify-center">
+          <EmptyState icon="calendar" title={t("today.emptyDayTitle")} />
+        </View>
+      )}
+      {sections.map((section) => (
+        <PeriodSection key={section.period} section={section} categories={categories} periodStarts={periodStarts} />
+      ))}
     </Screen>
   );
 }

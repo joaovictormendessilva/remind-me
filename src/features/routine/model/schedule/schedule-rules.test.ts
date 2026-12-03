@@ -1,7 +1,7 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
 import { scheduleRules } from "./schedule-rules";
-import type { ActivityRepeat } from "../activities/activity-types";
+import type { Activity, ActivityRepeat } from "../activities/activity-types";
 import { defaultPeriodStarts } from "../settings/settings-constants";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
@@ -168,5 +168,58 @@ describe("scheduleRules.statusOn, on Wednesday Dec 2", () => {
     const timing = { kind: "time", time: "23:00", toleranceMinutes: 15 } as const;
 
     expect(scheduleRules.statusOn({ timing, day, now: clock("2026-12-03", "01:00"), dayEnd: "03:00", periodStarts })).toBe("late");
+  });
+});
+
+describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
+  const day = "2026-12-02";
+  const now = clock(day, "10:30");
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, day, now };
+  const activity = (id: string, timing: Activity["timing"], repeat: Activity["repeat"]): Activity => ({
+    id,
+    name: id,
+    categoryId: "home",
+    timing,
+    repeat,
+    createdAt: "2026-11-01T00:00:00.000Z",
+  });
+  const everyDay = { kind: "daily", startOn: "2026-11-01", endOn: null } as const;
+  const medicine = activity("medicine", { kind: "time", time: "08:00", toleranceMinutes: 15 }, everyDay);
+  const desk = activity("desk", { kind: "period", period: "morning" }, { kind: "once", date: day });
+  const meeting = activity("meeting", { kind: "time", time: "14:00", toleranceMinutes: 15 }, everyDay);
+  const english = activity("english", { kind: "time", time: "19:00", toleranceMinutes: 15 }, everyDay);
+  const cleaning = activity("cleaning", { kind: "period", period: "evening" }, everyDay);
+  const thursdayOnly = activity("thursday", { kind: "time", time: "09:00", toleranceMinutes: 15 }, { kind: "once", date: "2026-12-03" });
+  const ids = (sections: ReturnType<typeof scheduleRules.daySections>) =>
+    sections.map(({ period, entries }) => [period, entries.map(({ activity: { id }, status }) => `${id}:${status}`)]);
+
+  it("groups the day by period, in time order, with the period activity first", () => {
+    const sections = scheduleRules.daySections({
+      ...base,
+      activities: [english, meeting, medicine, cleaning, desk, thursdayOnly],
+    });
+
+    expect(ids(sections)).toEqual([
+      ["morning", ["desk:pending", "medicine:late"]],
+      ["afternoon", ["meeting:pending"]],
+      ["evening", ["cleaning:pending", "english:pending"]],
+    ]);
+  });
+
+  it("puts the morning activity before a 06:00 activity, since both start at 06:00", () => {
+    const sixAm = activity("six", { kind: "time", time: "06:00", toleranceMinutes: 15 }, everyDay);
+    const [morning] = scheduleRules.daySections({ ...base, activities: [sixAm, desk] });
+
+    expect(morning.entries.map(({ activity: { id } }) => id)).toEqual(["desk", "six"]);
+  });
+
+  it("leaves out a period with no activities", () => {
+    const sections = scheduleRules.daySections({ ...base, activities: [medicine, english] });
+
+    expect(sections.map(({ period }) => period)).toEqual(["morning", "evening"]);
+  });
+
+  it("returns no sections when nothing happens on the day", () => {
+    expect(scheduleRules.daySections({ ...base, activities: [thursdayOnly] })).toEqual([]);
   });
 });

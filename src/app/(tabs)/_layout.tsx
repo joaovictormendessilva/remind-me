@@ -2,8 +2,8 @@ import { router } from "expo-router";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { FloatingFooter } from "@/shared/components/floating-footer";
 import { Icon } from "@/shared/components/icon";
 import { SnackbarProvider } from "@/shared/components/snackbar";
 import { TabButton } from "@/shared/components/tab-button";
@@ -11,7 +11,6 @@ import { routes } from "@/shared/constants/routes";
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
 
   return (
     <Tabs style={{ flex: 1 }}>
@@ -26,8 +25,8 @@ export default function TabsLayout() {
         <TabTrigger name="settings" href={routes.settings} />
       </TabList>
 
-      <View className="bg-surface" style={{ paddingBottom: insets.bottom }}>
-        <View className="flex-row items-center px-3 py-2">
+      <FloatingFooter className="px-3">
+        <View className="flex-row items-center rounded-xl bg-surface p-2 shadow-card dark:shadow-none">
           <TabTrigger name="index" asChild>
             <TabButton label={t("tabs.today")} icon="house" />
           </TabTrigger>
@@ -39,7 +38,7 @@ export default function TabsLayout() {
               accessibilityRole="button"
               accessibilityLabel={t("tabs.add")}
               onPress={() => router.push(routes.newActivity)}
-              className="size-14 items-center justify-center rounded-lg bg-accent active:opacity-70"
+              className="size-13 items-center justify-center rounded-full bg-accent active:bg-accent-ink"
             >
               <Icon name="plus" size="lg" color="on-accent" />
             </Pressable>
@@ -51,7 +50,7 @@ export default function TabsLayout() {
             <TabButton label={t("tabs.settings")} icon="settings-2" />
           </TabTrigger>
         </View>
-      </View>
+      </FloatingFooter>
     </Tabs>
   );
 }
