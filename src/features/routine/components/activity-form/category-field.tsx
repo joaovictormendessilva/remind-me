@@ -38,6 +38,7 @@ export function CategoryField() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         className="-mx-4"
         contentContainerStyle={{ gap: 8, paddingHorizontal: cardPadding }}
         scrollEventThrottle={32}
