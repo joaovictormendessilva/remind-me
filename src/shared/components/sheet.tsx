@@ -1,6 +1,6 @@
 import { PropsWithChildren, Ref, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Keyboard, LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -61,10 +61,23 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
     translateY.set(withTiming(0, openTiming));
   };
 
+  const show = () => {
+    opening.current = true;
+    setVisible(true);
+  };
+
   useImperativeHandle(ref, () => ({
     open: () => {
-      opening.current = true;
-      setVisible(true);
+      if (!Keyboard.isVisible()) {
+        show();
+        return;
+      }
+
+      const subscription = Keyboard.addListener("keyboardDidHide", () => {
+        subscription.remove();
+        show();
+      });
+      Keyboard.dismiss();
     },
     close: animateClosed,
   }));
