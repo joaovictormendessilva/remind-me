@@ -47,7 +47,7 @@ const seed = (extreme: boolean): Activity[] =>
         { name: "Remédio Y", categoryId: "health", timing: { kind: "time", time: "21:00", toleranceMinutes: 15 } },
         { name: "Ler um livro", categoryId: "personal", timing: { kind: "time", time: "22:30", toleranceMinutes: 15 } },
       ]
-  ).map((item, index) => ({ ...item, id: `seed-${index}`, repeat: index === 0 ? { kind: "once", date: day } : everyDay, createdAt: "" }) as Activity);
+  ).map((item, index) => ({ ...item, id: `seed-${index}`, repeat: index === 0 ? { kind: "once", date: day } : everyDay, createdAt: "", endedOn: null }) as Activity);
 
 export function RoutineMemoryProvider({ children }: PropsWithChildren) {
   const { t } = useTranslation();
@@ -55,7 +55,7 @@ export function RoutineMemoryProvider({ children }: PropsWithChildren) {
   const [categories] = useState(() => createDefaultCategories(t));
 
   const addActivity = (params: NewActivityParams) => {
-    const activity = { ...params, id: createId(), createdAt: new Date().toISOString() };
+    const activity = { ...params, id: createId(), createdAt: new Date().toISOString(), endedOn: null };
     setActivities((current) => [...current, activity]);
   };
 

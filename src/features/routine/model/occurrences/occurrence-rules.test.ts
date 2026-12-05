@@ -1,0 +1,234 @@
+import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
+
+import { occurrenceRules } from "./occurrence-rules";
+import type { Occurrence } from "./occurrence-types";
+import type { Activity } from "../activities/activity-types";
+import { defaultPeriodStarts } from "../settings/settings-constants";
+
+const clock = (date: CalendarDate, time: ClockTime) => {
+  const moment = toLocalDate(date);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes);
+
+  return moment;
+};
+
+const activity = (changes: Partial<Activity> = {}): Activity => ({
+  id: "medicine",
+  name: "Medicine",
+  categoryId: "health",
+  timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+  repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+  createdAt: "2026-12-01T10:00:00.000Z",
+  endedOn: null,
+  ...changes,
+});
+
+const row = (changes: Partial<Occurrence>): Occurrence => ({
+  id: "row",
+  activityId: "medicine",
+  originDay: "2026-12-01",
+  day: "2026-12-01",
+  plannedTime: "08:00",
+  plannedPeriod: null,
+  status: "done",
+  rescheduledFromId: null,
+  ...changes,
+});
+
+const saturdayMorning = clock("2026-12-05", "09:00");
+
+describe("occurrenceRules.pastDaysToWrite, on Saturday Dec 5", () => {
+  const base = { occurrences: [], now: saturdayMorning, dayEnd: "00:00" };
+  const days = (result: ReturnType<typeof occurrenceRules.pastDaysToWrite>) => result.newOccurrences.map(({ day }) => day);
+
+  it("on the first open, writes nothing and marks up to Dec 4", () => {
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity()], frozenUntil: null });
+
+    expect(result).toEqual({ newOccurrences: [], notDoneIds: [], frozenUntil: "2026-12-04" });
+  });
+
+  it("written up to Dec 1, writes Dec 2, 3 and 4 as not done at 08:00", () => {
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity()], frozenUntil: "2026-12-01" });
+
+    expect(result.frozenUntil).toBe("2026-12-04");
+    expect(result.newOccurrences).toEqual(
+      ["2026-12-02", "2026-12-03", "2026-12-04"].map((day) => ({
+        activityId: "medicine",
+        originDay: day,
+        day,
+        plannedTime: "08:00",
+        plannedPeriod: null,
+        status: "notDone",
+        rescheduledFromId: null,
+      })),
+    );
+  });
+
+  it("written up to Dec 4, writes nothing", () => {
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity()], frozenUntil: "2026-12-04" });
+
+    expect(result).toEqual({ newOccurrences: [], notDoneIds: [], frozenUntil: "2026-12-04" });
+  });
+
+  it("written up to Dec 1, with Dec 2 already done, writes only Dec 3 and 4", () => {
+    const occurrences = [row({ originDay: "2026-12-02", day: "2026-12-02", status: "done" })];
+    const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [activity()], frozenUntil: "2026-12-01" });
+
+    expect(days(result)).toEqual(["2026-12-03", "2026-12-04"]);
+  });
+
+  it("a pending row on Dec 3 (postponed, never confirmed) becomes not done", () => {
+    const occurrences = [row({ id: "dec-3", originDay: "2026-12-03", day: "2026-12-03", status: "pending" })];
+    const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [activity()], frozenUntil: "2026-12-01" });
+
+    expect(result.notDoneIds).toEqual(["dec-3"]);
+    expect(days(result)).toEqual(["2026-12-02", "2026-12-04"]);
+  });
+
+  it("rescheduled from Dec 2 to Dec 4 and not confirmed: the Dec 4 row becomes not done, Dec 2 stays rescheduled", () => {
+    const occurrences = [
+      row({ id: "dec-2", originDay: "2026-12-02", day: "2026-12-02", status: "rescheduled" }),
+      row({ id: "moved", originDay: "2026-12-02", day: "2026-12-04", status: "pending", rescheduledFromId: "dec-2" }),
+    ];
+    const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [activity()], frozenUntil: "2026-12-01" });
+
+    expect(result.notDoneIds).toEqual(["moved"]);
+    expect(days(result)).toEqual(["2026-12-03", "2026-12-04"]);
+  });
+
+  it("a row moved to Monday Dec 7 stays pending", () => {
+    const occurrences = [row({ id: "next-week", originDay: "2026-12-02", day: "2026-12-07", status: "pending", rescheduledFromId: "dec-2" })];
+    const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [], frozenUntil: "2026-12-01" });
+
+    expect(result.notDoneIds).toEqual([]);
+  });
+
+  it("on Monday, Wednesday and Friday since Nov 30, writes Mon Nov 30, Wed Dec 2 and Fri Dec 4", () => {
+    const repeat: Activity["repeat"] = { kind: "weekdays", weekdays: [1, 3, 5], startOn: "2026-11-30", endOn: null };
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ repeat })], frozenUntil: "2026-11-29" });
+
+    expect(days(result)).toEqual(["2026-11-30", "2026-12-02", "2026-12-04"]);
+  });
+
+  it("once on Dec 3, writes only Dec 3", () => {
+    const repeat = { kind: "once", date: "2026-12-03" } as const;
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ repeat })], frozenUntil: "2026-12-01" });
+
+    expect(days(result)).toEqual(["2026-12-03"]);
+  });
+
+  it("every day until Dec 3, written up to Dec 1, writes Dec 2 and 3 but not Dec 4", () => {
+    const repeat = { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-03" } as const;
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ repeat })], frozenUntil: "2026-12-01" });
+
+    expect(days(result)).toEqual(["2026-12-02", "2026-12-03"]);
+  });
+
+  it("ended on Dec 2, written up to Nov 30, writes only Dec 1: the day it ended no longer counts", () => {
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ endedOn: "2026-12-02" })], frozenUntil: "2026-11-30" });
+
+    expect(days(result)).toEqual(["2026-12-01"]);
+  });
+
+  it("an afternoon activity is written with its period and no time", () => {
+    const timing = { kind: "period", period: "afternoon" } as const;
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ timing })], frozenUntil: "2026-12-03" });
+
+    expect(result.newOccurrences).toEqual([
+      expect.objectContaining({ day: "2026-12-04", plannedTime: null, plannedPeriod: "afternoon" }),
+    ]);
+  });
+
+  it("when the clock went back (written up to Dec 6), writes nothing and keeps Dec 6", () => {
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity()], frozenUntil: "2026-12-06" });
+
+    expect(result).toEqual({ newOccurrences: [], notDoneIds: [], frozenUntil: "2026-12-06" });
+  });
+
+  it("with the day ending at 03:00, at 01:00 on Dec 5 the app day is still Dec 4, so it writes up to Dec 3", () => {
+    const result = occurrenceRules.pastDaysToWrite({
+      ...base,
+      now: clock("2026-12-05", "01:00"),
+      dayEnd: "03:00",
+      activities: [activity()],
+      frozenUntil: "2026-12-01",
+    });
+
+    expect(days(result)).toEqual(["2026-12-02", "2026-12-03"]);
+    expect(result.frozenUntil).toBe("2026-12-03");
+  });
+
+  it("an activity created today, starting on Dec 5, writes nothing in the past", () => {
+    const repeat = { kind: "daily", startOn: "2026-12-05", endOn: null } as const;
+    const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ repeat })], frozenUntil: "2026-12-01" });
+
+    expect(result.newOccurrences).toEqual([]);
+  });
+});
+
+describe("occurrenceRules.todayToWriteBeforeChange, on Saturday Dec 5", () => {
+  const base = { occurrences: [], dayEnd: "00:00", periodStarts: defaultPeriodStarts };
+
+  it("medicine at 08:00, not marked, at 09:00: writes Dec 5 at 08:00 as pending", () => {
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity()], now: saturdayMorning });
+
+    expect(result).toEqual([
+      {
+        activityId: "medicine",
+        originDay: "2026-12-05",
+        day: "2026-12-05",
+        plannedTime: "08:00",
+        plannedPeriod: null,
+        status: "pending",
+        rescheduledFromId: null,
+      },
+    ]);
+  });
+
+  it("medicine at 08:00, at 07:00: writes nothing, so today uses the new rule", () => {
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity()], now: clock("2026-12-05", "07:00") });
+
+    expect(result).toEqual([]);
+  });
+
+  it("medicine already confirmed today: writes nothing", () => {
+    const occurrences = [row({ originDay: "2026-12-05", day: "2026-12-05", status: "done" })];
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, occurrences, activities: [activity()], now: saturdayMorning });
+
+    expect(result).toEqual([]);
+  });
+
+  it("medicine at 08:00, at 08:00 exactly: writes, because the time has come", () => {
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity()], now: clock("2026-12-05", "08:00") });
+
+    expect(result).toHaveLength(1);
+  });
+
+  it("medicine at 08:00, at 08:05, still in the tolerance: writes, because the time has come", () => {
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity()], now: clock("2026-12-05", "08:05") });
+
+    expect(result).toHaveLength(1);
+  });
+
+  it("a morning activity at 10:00: writes, because the morning has started", () => {
+    const timing = { kind: "period", period: "morning" } as const;
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity({ timing })], now: clock("2026-12-05", "10:00") });
+
+    expect(result).toEqual([expect.objectContaining({ plannedTime: null, plannedPeriod: "morning", status: "pending" })]);
+  });
+
+  it("an afternoon activity at 10:00: writes nothing, because the afternoon has not started", () => {
+    const timing = { kind: "period", period: "afternoon" } as const;
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity({ timing })], now: clock("2026-12-05", "10:00") });
+
+    expect(result).toEqual([]);
+  });
+
+  it("an activity that does not happen today: writes nothing", () => {
+    const repeat = { kind: "once", date: "2026-12-06" } as const;
+    const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity({ repeat })], now: saturdayMorning });
+
+    expect(result).toEqual([]);
+  });
+});

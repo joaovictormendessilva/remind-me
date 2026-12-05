@@ -182,6 +182,7 @@ describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
     timing,
     repeat,
     createdAt: "2026-11-01T00:00:00.000Z",
+    endedOn: null,
   });
   const everyDay = { kind: "daily", startOn: "2026-11-01", endOn: null } as const;
   const medicine = activity("medicine", { kind: "time", time: "08:00", toleranceMinutes: 15 }, everyDay);

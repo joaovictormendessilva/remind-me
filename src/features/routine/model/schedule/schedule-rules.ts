@@ -106,15 +106,16 @@ const lastOnTimeMinute = (params: DayClockParams) => {
   return periodEndMinute(timing.period, params) - 1;
 };
 
+const minuteOfDay = ({ moment, dayEnd }: ToAppDayParams) =>
+  minutesIntoDay(toClockTime({ hours: moment.getHours(), minutes: moment.getMinutes() }), dayEnd);
+
 const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => {
   const today = toAppDay({ moment: now, dayEnd: params.dayEnd });
 
   if (day > today) return "pending";
   if (day < today) return "notDone";
 
-  const nowMinute = minutesIntoDay(toClockTime({ hours: now.getHours(), minutes: now.getMinutes() }), params.dayEnd);
-
-  return nowMinute > lastOnTimeMinute(params) ? "late" : "pending";
+  return minuteOfDay({ moment: now, dayEnd: params.dayEnd }) > lastOnTimeMinute(params) ? "late" : "pending";
 };
 
 const daySections = ({ activities, ...params }: DaySectionsParams): DaySection[] => {
@@ -140,6 +141,7 @@ export const scheduleRules = {
   occursOn,
   periodOf,
   startMinute,
+  minuteOfDay,
   statusOn,
   daySections,
 };

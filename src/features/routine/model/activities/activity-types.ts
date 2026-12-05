@@ -18,6 +18,7 @@ export type Activity = {
   timing: ActivityTiming;
   repeat: ActivityRepeat;
   createdAt: string;
+  endedOn: AppDay | null;
 };
 
-export type NewActivityParams = Omit<Activity, "id" | "createdAt">;
+export type NewActivityParams = Omit<Activity, "id" | "createdAt" | "endedOn">;
