@@ -33,9 +33,9 @@ Uses the reference apps in `references/` (local only).
 Screens come first, with data kept in memory (lost when the app reloads), so the rules can be checked against real use before they are built.
 
 - `jest-expo` and the app day rule (`toAppDay`). ✅
-- Activity form: name, category (the five default ones), time or period, repetition, date or start and end, tolerance under "Mais opções".
-- Today timeline with header summary, cards, late state, period activities.
-- Empty state for the first use.
+- Activity form: name, category (the five default ones), time or period, repetition, date or start and end, tolerance under "Mais opções". ✅
+- Today timeline with header summary, cards, late state, period activities. ✅
+- Empty state for the first use. ✅
 
 **Done when:** on a phone, activities can be added and today's timeline shows them, so the open question in Phase 3 can be answered.
 
