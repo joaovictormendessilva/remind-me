@@ -74,9 +74,9 @@ export const en = {
     dayEnd: "end of day",
     activityCount_one: "{{count}} activity",
     activityCount_other: "{{count}} activities",
-    emptyTitle: "Your day is free",
+    emptyTitle: "Start your routine",
     emptyDescription: "Add your first activity.",
-    emptyDayTitle: "Nothing on this day",
+    emptyDayTitle: "Your day is free",
   },
   periods: {
     morning: "Morning",

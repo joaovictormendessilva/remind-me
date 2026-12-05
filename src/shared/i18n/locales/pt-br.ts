@@ -72,9 +72,9 @@ export const ptBR = {
     dayEnd: "fim do dia",
     activityCount_one: "{{count}} atividade",
     activityCount_other: "{{count}} atividades",
-    emptyTitle: "Seu dia está livre",
+    emptyTitle: "Comece sua rotina",
     emptyDescription: "Cadastre sua primeira atividade.",
-    emptyDayTitle: "Nada neste dia",
+    emptyDayTitle: "Seu dia está livre",
   },
   periods: {
     morning: "Manhã",
