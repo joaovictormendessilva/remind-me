@@ -51,7 +51,7 @@ The rules found while using the screens, as pure functions with tests.
 - Occurrence actions: confirm, done early, postpone, edit this, reschedule, skip, back to pending, correct a past day.
 - Activity rules: start and end limits, end and delete.
 
-**Done when:** every scenario in `scenarios.md` has a passing test.
+**Done when:** every scenario in `scenarios.md` about the schedule, occurrence actions and activity rules has a passing test. Notification scenarios get their tests in Phase 5, and dashboard scenarios ("on time", "40 min late") in Phase 8.
 
 ## Phase 4 — Saved data and categories
 
