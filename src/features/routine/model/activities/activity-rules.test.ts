@@ -120,6 +120,36 @@ describe("activityRules.checkDates, start date, on Saturday Dec 5", () => {
   });
 });
 
+describe("activityRules.checkOnceDate, on Saturday Dec 5, 'pay the power bill' once on Dec 10", () => {
+  const bill = once("2026-12-10", { kind: "time", time: "09:00", toleranceMinutes: 15 });
+  const check = (date: CalendarDate, activity = bill, occurrences: Occurrence[] = []) =>
+    reason(activityRules.checkOnceDate({ ...base, activity, date, occurrences }));
+
+  it("moving it to Dec 12 is allowed", () => {
+    expect(check("2026-12-12")).toBe("ok");
+  });
+
+  it("moving it to today, Dec 5, is allowed", () => {
+    expect(check(saturday)).toBe("ok");
+  });
+
+  it("moving it to Friday Dec 4 is blocked: it is in the past", () => {
+    expect(check("2026-12-04")).toBe("dateInPast");
+  });
+
+  it("once it is done, the date is blocked: it is a record now", () => {
+    expect(check("2026-12-12", bill, [row({ activityId: "once", originDay: "2026-12-10", day: "2026-12-10", status: "done" })])).toBe("resolved");
+  });
+
+  it("a bill from Thursday Dec 3 is blocked: its day has passed", () => {
+    expect(check("2026-12-12", once("2026-12-03"))).toBe("timePassed");
+  });
+
+  it("a recurring activity is blocked: it changes start and end instead", () => {
+    expect(check("2026-12-12", medicine)).toBe("recurring");
+  });
+});
+
 describe("activityRules.end, on Saturday Dec 5", () => {
   it("ending the medicine today saves Dec 5 as the day it ended", () => {
     expect(activityRules.end({ ...base, activity: medicine })).toEqual({ ok: true, activity: { ...medicine, endedOn: saturday } });

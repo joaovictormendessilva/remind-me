@@ -14,7 +14,8 @@ export type ActivityBlockedReason =
   | "endBeforeStart"
   | "alreadyEnded"
   | "timePassed"
-  | "resolved";
+  | "resolved"
+  | "dateInPast";
 
 export type ActivityCheck = { ok: true } | { ok: false; reason: ActivityBlockedReason };
 
@@ -27,6 +28,12 @@ export type CheckDatesParams = Clock & {
   activity: Activity;
   startOn: AppDay;
   endOn: AppDay | null;
+};
+
+export type CheckOnceDateParams = Clock & {
+  activity: Activity;
+  date: AppDay;
+  occurrences: Occurrence[];
 };
 
 export type EndParams = Clock & { activity: Activity };
@@ -58,6 +65,20 @@ const checkDates = ({ activity, startOn, endOn, ...clock }: CheckDatesParams): A
   if (startOn !== repeat.startOn && startOn < today) return blocked("startInPast");
   if (endOn !== null && endOn !== repeat.endOn && endOn < today) return blocked("endBeforeToday");
   if (endOn !== null && endOn < startOn) return blocked("endBeforeStart");
+
+  return allowed;
+};
+
+const checkOnceDate = ({ activity, date, occurrences, ...clock }: CheckOnceDateParams): ActivityCheck => {
+  const { repeat } = activity;
+
+  if (repeat.kind !== "once") return blocked("recurring");
+  if (occurrences.some((row) => row.activityId === activity.id && row.status !== "pending")) return blocked("resolved");
+
+  const today = todayOf(clock);
+
+  if (repeat.date < today) return blocked("timePassed");
+  if (date < today) return blocked("dateInPast");
 
   return allowed;
 };
@@ -102,6 +123,7 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
 
 export const activityRules = {
   checkDates,
+  checkOnceDate,
   end,
   recordCount,
   canDeleteOnce,
