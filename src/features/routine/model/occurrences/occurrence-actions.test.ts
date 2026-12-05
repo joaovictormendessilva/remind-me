@@ -88,6 +88,14 @@ describe("occurrenceActions.confirm, on Saturday Dec 5 at 09:00", () => {
     expect(reason(occurrenceActions.confirm({ ...base, occurrence: today({ status: "done" }), doneAt: now }))).toBe("notPending");
   });
 
+  it("with the day ending at 03:00, the 23:30 medicine taken at 00:20 on Sunday is confirmed on Saturday", () => {
+    const doneAt = clock("2026-12-06", "00:20");
+    const occurrence = today({ plannedTime: "23:30", time: "23:30" });
+    const result = occurrenceActions.confirm({ ...base, now: doneAt, dayEnd: "03:00", occurrence, doneAt });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ day: saturday, status: "done", confirmedAt: doneAt.toISOString() }) });
+  });
+
   it("confirming Sunday's is blocked: a future day uses 'done early'", () => {
     expect(reason(occurrenceActions.confirm({ ...base, occurrence: onDay("2026-12-06"), doneAt: now }))).toBe("notToday");
   });
