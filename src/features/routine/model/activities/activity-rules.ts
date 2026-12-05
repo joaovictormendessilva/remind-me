@@ -1,0 +1,108 @@
+import type { ClockTime } from "@/shared/utils/date-time";
+
+import type { Activity, ActivityTiming } from "./activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
+import { scheduleRules } from "../schedule/schedule-rules";
+import type { AppDay, PeriodStarts } from "../settings/settings-types";
+
+export type ActivityBlockedReason =
+  | "notRecurring"
+  | "recurring"
+  | "alreadyStarted"
+  | "startInPast"
+  | "endBeforeToday"
+  | "endBeforeStart"
+  | "alreadyEnded"
+  | "timePassed"
+  | "resolved";
+
+export type ActivityCheck = { ok: true } | { ok: false; reason: ActivityBlockedReason };
+
+type Clock = {
+  now: Date;
+  dayEnd: ClockTime;
+};
+
+export type CheckDatesParams = Clock & {
+  activity: Activity;
+  startOn: AppDay;
+  endOn: AppDay | null;
+};
+
+export type EndParams = Clock & { activity: Activity };
+
+export type EndResult = { ok: true; activity: Activity } | { ok: false; reason: ActivityBlockedReason };
+
+export type CanDeleteOnceParams = Clock & {
+  activity: Activity;
+  occurrences: Occurrence[];
+  periodStarts: PeriodStarts;
+};
+
+const recordStatuses: Occurrence["status"][] = ["done", "skipped", "notDone"];
+
+const allowed: ActivityCheck = { ok: true };
+
+const blocked = (reason: ActivityBlockedReason) => ({ ok: false as const, reason });
+
+const todayOf = ({ now, dayEnd }: Clock) => scheduleRules.toAppDay({ moment: now, dayEnd });
+
+const checkDates = ({ activity, startOn, endOn, ...clock }: CheckDatesParams): ActivityCheck => {
+  const { repeat } = activity;
+
+  if (repeat.kind === "once") return blocked("notRecurring");
+
+  const today = todayOf(clock);
+
+  if (startOn !== repeat.startOn && repeat.startOn <= today) return blocked("alreadyStarted");
+  if (startOn !== repeat.startOn && startOn < today) return blocked("startInPast");
+  if (endOn !== null && endOn !== repeat.endOn && endOn < today) return blocked("endBeforeToday");
+  if (endOn !== null && endOn < startOn) return blocked("endBeforeStart");
+
+  return allowed;
+};
+
+const end = ({ activity, ...clock }: EndParams): EndResult => {
+  if (activity.repeat.kind === "once") return blocked("notRecurring");
+  if (activity.endedOn !== null) return blocked("alreadyEnded");
+
+  return { ok: true, activity: { ...activity, endedOn: todayOf(clock) } };
+};
+
+const recordCount = (activity: Activity, occurrences: Occurrence[]) =>
+  occurrences.filter((row) => row.activityId === activity.id && recordStatuses.includes(row.status)).length;
+
+const currentTiming = (activity: Activity, row: Occurrence | undefined): ActivityTiming => {
+  if (row?.time) return { kind: "time", time: row.time, toleranceMinutes: 0 };
+  if (row?.period) return { kind: "period", period: row.period };
+
+  return activity.timing;
+};
+
+const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDeleteOnceParams): ActivityCheck => {
+  const { repeat } = activity;
+
+  if (repeat.kind !== "once") return blocked("recurring");
+
+  const rows = occurrences.filter((row) => row.activityId === activity.id);
+
+  if (rows.some((row) => row.status !== "pending")) return blocked("resolved");
+
+  const today = todayOf(clock);
+
+  if (repeat.date > today) return allowed;
+  if (repeat.date < today) return blocked("timePassed");
+
+  const timing = currentTiming(activity, rows[0]);
+  const startMinute = scheduleRules.startMinute({ timing, dayEnd: clock.dayEnd, periodStarts });
+  const nowMinute = scheduleRules.minuteOfDay({ moment: clock.now, dayEnd: clock.dayEnd });
+
+  return startMinute <= nowMinute ? blocked("timePassed") : allowed;
+};
+
+export const activityRules = {
+  checkDates,
+  end,
+  recordCount,
+  canDeleteOnce,
+};

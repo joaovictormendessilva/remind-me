@@ -217,7 +217,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 - No mesmo horário, o app bloqueia e sugere pular a de origem.
 
 **D7. Mudar início e fim sem reescrever o passado (história 13)** ✅
-- O início não pode passar da primeira ocorrência já resolvida.
+- O início só muda enquanto a atividade não começou. Depois disso, ele fica fixo.
 - O fim não pode ser antes de hoje. Para parar uma atividade, existe "Encerrar".
 
 **D8. O que o reagendamento escolhe (história 20)** ✅

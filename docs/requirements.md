@@ -138,7 +138,7 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 ## Encerrar e excluir atividades
 
 - **Encerrar** (recorrente): para as ocorrências futuras e mantém todo o histórico. É a opção principal para parar uma atividade.
-- **Excluir** (recorrente): apaga a atividade e todo o histórico dela, com uma confirmação clara ("Isso apaga a atividade e os 34 registros dela").
+- **Excluir** (recorrente): apaga a atividade e todo o histórico dela, com uma confirmação clara ("Isso apaga a atividade e os 34 registros dela"). Registros são os dias que já aconteceram: feitos, pulados e não realizados.
 - **Excluir** (avulsa): só enquanto o horário dela não passou. Depois disso, ela pode ser pulada.
 
 ## Edição e histórico
@@ -151,7 +151,7 @@ O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuári
 | Rótulos | Nome, categoria, cor | Vale para todo o histórico, porque só muda a exibição |
 
 - **Quando a mudança vale:** a ocorrência de hoje usa o valor novo só se estiver pendente e o horário dela ainda não tiver passado. Se ela já foi resolvida, ou se o horário já passou, fica como está. Para mudar só a ocorrência de hoje, existe "Editar só esta".
-- **Início e fim:** o início não pode passar da primeira ocorrência já resolvida, e o fim não pode ser antes de hoje. Para parar uma atividade, existe "Encerrar".
+- **Início e fim:** o início só muda enquanto a atividade não começou, e sempre para hoje ou depois. Depois que ela começou, os dias passados já estão gravados, então o início fica fixo. O fim não pode ser antes de hoje. Para parar uma atividade, existe "Encerrar".
 - **Log de alterações:** cada atividade tem um "Histórico de alterações" nos detalhes (ex.: "24/11 · horário 08:00 → 09:00"). É a fonte da verdade.
 - O dashboard usa o log só quando ele explica um dado, como uma marcação no gráfico no dia em que o horário mudou.
 

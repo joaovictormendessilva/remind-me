@@ -1,0 +1,209 @@
+import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
+
+import { activityRules } from "./activity-rules";
+import type { Activity } from "./activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
+import { defaultPeriodStarts } from "../settings/settings-constants";
+
+const clock = (date: CalendarDate, time: ClockTime) => {
+  const moment = toLocalDate(date);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes);
+
+  return moment;
+};
+
+const saturday = "2026-12-05";
+const base = { now: clock(saturday, "09:00"), dayEnd: "00:00" };
+
+const medicine: Activity = {
+  id: "medicine",
+  name: "Medicine",
+  categoryId: "health",
+  timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+  repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-10" },
+  createdAt: "2026-12-01T10:00:00.000Z",
+  endedOn: null,
+};
+
+const notStarted: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-12-08", endOn: null } };
+
+const once = (date: CalendarDate, timing: Activity["timing"] = { kind: "time", time: "15:00", toleranceMinutes: 15 }): Activity => ({
+  ...medicine,
+  id: "once",
+  timing,
+  repeat: { kind: "once", date },
+});
+
+const row = (changes: Partial<Occurrence>): Occurrence => ({
+  id: "row",
+  activityId: "medicine",
+  originDay: saturday,
+  day: saturday,
+  plannedTime: "08:00",
+  plannedPeriod: null,
+  time: "08:00",
+  period: null,
+  status: "pending",
+  confirmedAt: null,
+  confirmedTz: null,
+  recordedAt: null,
+  postponeCount: 0,
+  rescheduledFromId: null,
+  timeEditedAt: null,
+  doneEarly: false,
+  ...changes,
+});
+
+const reason = (result: { ok: boolean; reason?: string }) => (result.ok ? "ok" : result.reason);
+
+describe("activityRules.checkDates, end date, on Saturday Dec 5, medicine from Dec 1 to Dec 10", () => {
+  const dates = (endOn: CalendarDate | null) =>
+    reason(activityRules.checkDates({ ...base, activity: medicine, startOn: "2026-12-01", endOn }));
+
+  it("moving the end to Dec 15 is allowed", () => {
+    expect(dates("2026-12-15")).toBe("ok");
+  });
+
+  it("moving the end to today, Dec 5, is allowed", () => {
+    expect(dates(saturday)).toBe("ok");
+  });
+
+  it("moving the end to Friday Dec 4 is blocked: to stop, use 'end'", () => {
+    expect(dates("2026-12-04")).toBe("endBeforeToday");
+  });
+
+  it("removing the end is allowed", () => {
+    expect(dates(null)).toBe("ok");
+  });
+
+  it("an end before the start is blocked", () => {
+    const result = activityRules.checkDates({ ...base, activity: notStarted, startOn: "2026-12-10", endOn: "2026-12-08" });
+
+    expect(reason(result)).toBe("endBeforeStart");
+  });
+
+  it("keeping an end that is already past is allowed, so other fields can still change", () => {
+    const finished: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-11-20", endOn: "2026-11-30" } };
+
+    expect(reason(activityRules.checkDates({ ...base, activity: finished, startOn: "2026-11-20", endOn: "2026-11-30" }))).toBe("ok");
+  });
+});
+
+describe("activityRules.checkDates, start date, on Saturday Dec 5", () => {
+  it("medicine started on Dec 1: moving the start to Dec 3 is blocked", () => {
+    const result = activityRules.checkDates({ ...base, activity: medicine, startOn: "2026-12-03", endOn: "2026-12-10" });
+
+    expect(reason(result)).toBe("alreadyStarted");
+  });
+
+  it("an activity starting Dec 8: moving the start to Dec 10 is allowed", () => {
+    expect(reason(activityRules.checkDates({ ...base, activity: notStarted, startOn: "2026-12-10", endOn: null }))).toBe("ok");
+  });
+
+  it("an activity starting Dec 8: moving the start to Dec 6 is allowed", () => {
+    expect(reason(activityRules.checkDates({ ...base, activity: notStarted, startOn: "2026-12-06", endOn: null }))).toBe("ok");
+  });
+
+  it("an activity starting Dec 8: moving the start to Dec 4 is blocked, it is in the past", () => {
+    expect(reason(activityRules.checkDates({ ...base, activity: notStarted, startOn: "2026-12-04", endOn: null }))).toBe("startInPast");
+  });
+
+  it("a one-off activity has no start or end to check", () => {
+    expect(reason(activityRules.checkDates({ ...base, activity: once("2026-12-08"), startOn: "2026-12-04", endOn: null }))).toBe("notRecurring");
+  });
+
+  it("an activity starting today: moving the start is blocked, it has started", () => {
+    const startsToday: Activity = { ...medicine, repeat: { kind: "daily", startOn: saturday, endOn: null } };
+
+    expect(reason(activityRules.checkDates({ ...base, activity: startsToday, startOn: "2026-12-07", endOn: null }))).toBe("alreadyStarted");
+  });
+});
+
+describe("activityRules.end, on Saturday Dec 5", () => {
+  it("ending the medicine today saves Dec 5 as the day it ended", () => {
+    expect(activityRules.end({ ...base, activity: medicine })).toEqual({ ok: true, activity: { ...medicine, endedOn: saturday } });
+  });
+
+  it("ending one that is already ended is blocked", () => {
+    expect(reason(activityRules.end({ ...base, activity: { ...medicine, endedOn: "2026-12-03" } }))).toBe("alreadyEnded");
+  });
+
+  it("ending a one-off activity is blocked: it is deleted or skipped", () => {
+    expect(reason(activityRules.end({ ...base, activity: once(saturday) }))).toBe("notRecurring");
+  });
+});
+
+describe("activityRules.recordCount", () => {
+  const history = [
+    row({ id: "dec-2", day: "2026-12-02", status: "done" }),
+    row({ id: "dec-3", day: "2026-12-03", status: "notDone" }),
+    row({ id: "dec-4", day: "2026-12-04", status: "skipped" }),
+  ];
+
+  it("Dec 2 done, Dec 3 not done and Dec 4 skipped are 3 records", () => {
+    expect(activityRules.recordCount(medicine, history)).toBe(3);
+  });
+
+  it("a pending one postponed today does not count", () => {
+    expect(activityRules.recordCount(medicine, [...history, row({ status: "pending", postponeCount: 1 })])).toBe(3);
+  });
+
+  it("rows of another activity do not count", () => {
+    expect(activityRules.recordCount(medicine, [row({ activityId: "other", status: "done" })])).toBe(0);
+  });
+
+  it("an activity created today with nothing marked has 0 records", () => {
+    expect(activityRules.recordCount(medicine, [])).toBe(0);
+  });
+});
+
+describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
+  const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
+  const canDelete = (activity: Activity, changes: Partial<typeof params> = {}) =>
+    reason(activityRules.canDeleteOnce({ ...params, activity, ...changes }));
+
+  it("once today at 15:00, at 09:00: can be deleted", () => {
+    expect(canDelete(once(saturday))).toBe("ok");
+  });
+
+  it("once today at 08:00, at 09:00: blocked, the time has passed", () => {
+    expect(canDelete(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("timePassed");
+  });
+
+  it("once today at 09:00, at 09:00 exactly: blocked, the time has come", () => {
+    expect(canDelete(once(saturday, { kind: "time", time: "09:00", toleranceMinutes: 15 }))).toBe("timePassed");
+  });
+
+  it("once tomorrow at 08:00: can be deleted", () => {
+    expect(canDelete(once("2026-12-06", { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("ok");
+  });
+
+  it("once on Thursday Dec 3: blocked, it is in the past", () => {
+    expect(canDelete(once("2026-12-03"))).toBe("timePassed");
+  });
+
+  it("once today in the afternoon, at 09:00: can be deleted", () => {
+    expect(canDelete(once(saturday, { kind: "period", period: "afternoon" }))).toBe("ok");
+  });
+
+  it("once today in the afternoon, at 13:00: blocked", () => {
+    expect(canDelete(once(saturday, { kind: "period", period: "afternoon" }), { now: clock(saturday, "13:00") })).toBe("timePassed");
+  });
+
+  it("once today at 15:00, already done: blocked, it is a record now", () => {
+    const occurrences = [row({ activityId: "once", status: "done" })];
+
+    expect(canDelete(once(saturday), { occurrences })).toBe("resolved");
+  });
+
+  it("once today at 08:00, moved to 20:00 with 'edit this', at 09:00: can be deleted", () => {
+    const occurrences = [row({ activityId: "once", time: "20:00", timeEditedAt: "x" })];
+
+    expect(canDelete(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }), { occurrences })).toBe("ok");
+  });
+
+  it("a recurring activity is blocked: it is ended or deleted with its records", () => {
+    expect(canDelete(medicine)).toBe("recurring");
+  });
+});
