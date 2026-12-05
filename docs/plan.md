@@ -44,7 +44,8 @@ Screens come first, with data kept in memory (lost when the app reloads), so the
 The rules found while using the screens, as pure functions with tests.
 
 - Libraries that enter here: `expo-sqlite`, Drizzle (`drizzle-orm`, `drizzle-kit`, `babel-plugin-inline-import`), `date-fns` if the rules need it.
-- Open question: keep versions of the facts, or save each past day as it ended and only calculate today and the future.
+- Past days are written to the database, and only today and the future are calculated from the current rule. Facts are not versioned.
+- Writing past days: on app open and before any rule change, from the last written day to yesterday.
 - The DB client in `shared/db`, migrations applied at startup, schema per subject.
 - The schedule rules: which occurrences exist on an app day.
 - Occurrence actions: confirm, done early, postpone, edit this, reschedule, skip, back to pending, correct a past day.

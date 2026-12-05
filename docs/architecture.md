@@ -84,12 +84,12 @@ src/features/routine/
 │   └── category-tile.tsx              → used by more than one screen
 └── model/
     ├── activities/
-    │   ├── activity-types.ts          → Activity, ActivityVersion
+    │   ├── activity-types.ts          → Activity
     │   ├── activity-constants.ts      → timing and repeat kinds
     │   ├── activity-schema.ts         → tables and Row types
     │   ├── activity-repository.ts
     │   ├── activity-adapter.ts
-    │   └── activity-service.ts        → create, edit (new version), end, delete
+    │   └── activity-service.ts        → create, edit (write past days first), end, delete
     ├── categories/
     │   ├── category-types.ts
     │   └── category-constants.ts      → the categories created on first use
@@ -148,7 +148,7 @@ screen → hook → service → repository → db client
 | **schema** | — | `<subject>-schema.ts`: Drizzle tables and the `...Row` types | import anything but other schemas |
 | **repository** | `api` | `<subject>-repository.ts`: Drizzle queries, returns raw rows (`...Row`) | import the adapter or the model |
 | **adapter** | same | `toActivity`, `toOccurrence`: Row → model (camelCase, ISO strings) | query the database |
-| **rules** | lives in the backend | `<subject>-rules.ts`: pure functions over models (which version applies, which occurrences exist, what an action changes) | touch the database, the clock or the device |
+| **rules** | lives in the backend | `<subject>-rules.ts`: pure functions over models (which occurrences exist today and later, which past days to write, what an action changes) | touch the database, the clock or the device |
 | **service** | same | loads models (repository + adapter), calls the rules, writes the result in a transaction | be called by the repository or the screen |
 | **hook** | React Query | React Query with `queryKey: ["routine", type, params]` | call the repository |
 
@@ -187,7 +187,7 @@ Time is the main source of bugs in this app, so the rules are explicit:
 
 - **App day:** `toAppDay(instant, dayEnd)`. With the day ending at 03:00, 00:30 belongs to the previous day.
 - **Floating local time:** an occurrence at `08:00` means 08:00 in whatever timezone the device is in. The instant is computed when scheduling notifications, never stored as the plan.
-- Facts that depend on time (periods, day end) are versioned with an effective day, like activity facts.
+- Changes to facts (activity rules, periods, day end) apply from now on. They are not versioned, because past days are already written (see the data model).
 
 ## Data model (draft)
 
@@ -195,19 +195,16 @@ Time is the main source of bugs in this app, so the rules are explicit:
 categories
   id, name, color_key, icon, sort_order, created_at
 
-activities                                  → labels and identity
+activities                                  → labels, identity and the current rule
   id, name, category_id (nullable: "sem categoria"),
-  kind ('recurring' | 'one_off'), created_at, ended_on (nullable)
-
-activity_versions                           → facts, versioned
-  id, activity_id, effective_from (app day),
+  kind ('recurring' | 'one_off'), created_at, ended_on (nullable),
   schedule_type ('time' | 'period'), time (HH:mm), period,
   weekdays (recurring), date (one_off), start_on, end_on,
   tolerance_minutes
 
-occurrences                                 → only stored when something happens
+occurrences                                 → every past day, and today only when something happens
   id, activity_id, origin_day (the day the rule generated it),
-  day (current app day), planned_time / planned_period (reference),
+  day (current app day, indexed), planned_time / planned_period (reference),
   current_time (after postpones), status,
   confirmed_at, confirmed_tz, recorded_at,
   postpone_count, rescheduled_from_id, time_edited_at, done_early
@@ -218,14 +215,16 @@ occurrence_events                           → audit trail for details and undo
 activity_changes                            → the change log shown in details
   id, activity_id, at, field, old_value, new_value
 
-settings_versions                           → periods, day end, week start
-  id, key, value (JSON), effective_from
+settings                                    → periods, day end, week start, frozen_until
+  key, value (JSON)
 ```
 
-**Occurrences are virtual until they are touched.** For a given day, the `schedule` engine computes the expected occurrences from the activity version in effect on that day. A row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early). This avoids a nightly job, which mobile systems do not run reliably.
+**Past days are written, today and later are calculated.** A day that has ended is written to `occurrences` with its final state, using the rule that was in force. Today and the future are calculated from the current rule, and a row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early).
 
-- "Não realizada" is derived: a past app day with no row, or with a pending row.
-- D1 (correcting a past day) writes the row late, marked with `recorded_at`.
+- **When past days are written:** on app open and before any rule change (activity, periods, day end), every day from `frozen_until` + 1 to yesterday. An occurrence with no row yet is written as `not_done`, and `frozen_until` moves to yesterday. No nightly job is needed, which mobile systems do not run reliably.
+- **Today, before a rule change:** today's occurrence is also written if it is resolved or its time has passed, with its current status. It keeps the old time, and only later occurrences use the new rule.
+- A rule change never touches the past, so there are no fact versions to choose from.
+- D1 (correcting a past day) changes the `not_done` row and sets `recorded_at`.
 - A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`. This also covers two occurrences of the same activity on one day (D3).
 
 ## Notifications
@@ -233,7 +232,7 @@ settings_versions                           → periods, day end, week start
 The queue is split into a pure **planner** and an impure **reconciler**:
 
 1. **Planner** (pure, unit tested):
-   - **Input:** `now`, timezone, activities with versions, occurrences, settings and the limit (64 on iOS).
+   - **Input:** `now`, timezone, activities, occurrences, settings and the limit (64 on iOS).
    - **Output:** a sorted list of desired notifications, each with a deterministic id (`occ:<activityId>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, title, body, badge number and platform options.
    - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice.
 2. **Reconciler:** reads what is scheduled, cancels what is no longer desired, schedules what is missing, and dismisses presented notifications of resolved occurrences (Android sticky).
