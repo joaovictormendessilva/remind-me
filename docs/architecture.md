@@ -189,35 +189,34 @@ Time is the main source of bugs in this app, so the rules are explicit:
 - **Floating local time:** an occurrence at `08:00` means 08:00 in whatever timezone the device is in. The instant is computed when scheduling notifications, never stored as the plan.
 - Changes to facts (activity rules, periods, day end) apply from now on. They are not versioned, because past days are already written (see the data model).
 
-## Data model (draft)
+## Data model
 
 ```
-categories
-  id, name, color_key, icon, sort_order, created_at
+categories                                  → name in the device language on first use, then user data
+  id, name, color, icon, sort_order, created_at
 
 activities                                  → labels, identity and the current rule
   id, name, category_id (nullable: "sem categoria"),
-  kind ('recurring' | 'one_off'), created_at, ended_on (nullable),
-  schedule_type ('time' | 'period'), time (HH:mm), period,
-  weekdays (recurring), date (one_off), start_on, end_on,
-  tolerance_minutes
+  timing_kind ('time' | 'period'), time (HH:mm), tolerance_minutes, period,
+  repeat_kind ('once' | 'daily' | 'weekdays'), date (once), weekdays (JSON, weekdays),
+  start_on, end_on (nullable: no end), ended_on (nullable: active), created_at
 
 occurrences                                 → every past day, and today only when something happens
   id, activity_id, origin_day (the day the rule generated it),
-  day (current app day, indexed), planned_time / planned_period (reference),
-  current_time (after postpones), status,
+  day (current app day, indexed), planned_time / planned_period (the rule on that day),
+  time (after postpones), status ('pending' | 'done' | 'skipped' | 'not_done' | 'rescheduled'),
   confirmed_at, confirmed_tz, recorded_at,
   postpone_count, rescheduled_from_id, time_edited_at, done_early
-
-occurrence_events                           → audit trail for details and undo
-  id, occurrence_id, type, at, tz, payload (JSON)
-
-activity_changes                            → the change log shown in details
-  id, activity_id, at, field, old_value, new_value
 
 settings                                    → periods, day end, week start, frozen_until
   key, value (JSON)
 ```
+
+- Column names follow the model (`repeat_kind` for `repeat.kind`, `timing_kind` for `timing.kind`), so the adapter only joins and splits them.
+- The postponed time is `time`, not `current_time`: `CURRENT_TIME` is a SQLite keyword that returns the clock time.
+- "Late" is never stored: it depends on the current time, so it is always calculated.
+- **Database rules:** deleting an activity deletes its occurrences (`cascade`). Deleting a category sets `category_id` to null (`set null`). A unique index on `(activity_id, origin_day)`, for rows that do not come from a reschedule, keeps a past day from being written twice.
+- **Later tables (Phase 7, with the details screen):** `occurrence_events` (id, occurrence_id, type, at, tz, payload JSON) for the details and undo, and `activity_changes` (id, activity_id, at, field, old_value, new_value) for the change log.
 
 **Past days are written, today and later are calculated.** A day that has ended is written to `occurrences` with its final state, using the rule that was in force. Today and the future are calculated from the current rule, and a row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early).
 

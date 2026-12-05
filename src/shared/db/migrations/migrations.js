@@ -1,10 +1,12 @@
 // This file is required for Expo/React Native SQLite migrations - https://orm.drizzle.team/quick-sqlite/expo
 
 import m0000 from './20261205103231_create_settings/migration.sql';
+import m0001 from './20261205110235_create_routine_tables/migration.sql';
 
   export default {
     migrations: {
-      "20261205103231_create_settings": m0000
+      "20261205103231_create_settings": m0000,
+"20261205110235_create_routine_tables": m0001
 }
   }
   
