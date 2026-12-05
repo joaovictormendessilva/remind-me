@@ -131,6 +131,7 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 
 - **Vários horários:** cada horário é uma atividade separada ("Remédio X – manhã" e "Remédio X – noite"). Assim dá para mudar ou encerrar um sem afetar o outro.
 - **Duplicar:** opção no menu da atividade que abre o cadastro preenchido com os dados dela, para criar outra rapidamente.
+- **Sair sem salvar:** se algo mudou em relação a como o formulário abriu, qualquer forma de voltar (botão Cancelar, voltar do Android, gesto de voltar) pede confirmação num modal: "Descartar alterações? O que você preencheu será perdido.", com "Continuar editando" e "Descartar". Sem nenhuma mudança, o formulário fecha direto. Vale também para editar e duplicar.
 - **Fora da primeira versão:** repetições como "a cada 3 dias" ou "todo dia 10 do mês".
 - **Tolerância máxima de 15 min:** uma tolerância maior esconderia atrasos. Atividades sem horário exato devem usar período.
 
