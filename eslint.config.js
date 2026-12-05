@@ -34,6 +34,45 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['src/**/use-*.ts', 'src/**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/*-api', '**/*-repository', '**/*-adapter'],
+              allowTypeImports: true,
+              message: 'Only a service calls the api, the repository and the adapter. Call the service.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/*-api', '**/*-repository', '**/*-adapter'],
+              allowTypeImports: true,
+              message: 'Only a service calls the api, the repository and the adapter. Call the service.',
+            },
+            {
+              group: ['**/*-service'],
+              allowTypeImports: true,
+              message: 'A screen or component reads data through a hook.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/shared/components/text.tsx'],
     rules: {
       'no-restricted-imports': 'off',
