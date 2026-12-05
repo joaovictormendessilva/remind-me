@@ -6,7 +6,7 @@ import { Text } from "@/shared/components/text";
 
 const badges = {
   late: { label: "today.late", icon: "clock-alert", color: "late-ink", background: "bg-late-soft" },
-  missed: { label: "today.missed", icon: "circle-slash", color: "text-muted", background: "bg-category-graphite-tile" },
+  notDone: { label: "today.notDone", icon: "circle-slash", color: "text-muted", background: "bg-category-graphite-tile" },
 } as const;
 
 type StatusBadgeProps = {

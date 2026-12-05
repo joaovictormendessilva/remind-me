@@ -156,15 +156,15 @@ describe("scheduleRules.statusOn, on Wednesday Dec 2", () => {
     expect(scheduleRules.statusOn({ timing: evening, day, now: clock(day, "23:59"), dayEnd: "00:00", periodStarts })).toBe("pending");
   });
 
-  it("on Thursday Dec 3, Wednesday's medicine is missed", () => {
-    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock("2026-12-03", "09:00"), dayEnd: "00:00", periodStarts })).toBe("missed");
+  it("on Thursday Dec 3, Wednesday's medicine is not done", () => {
+    expect(scheduleRules.statusOn({ timing: medicine, day, now: clock("2026-12-03", "09:00"), dayEnd: "00:00", periodStarts })).toBe("notDone");
   });
 
   it("on Tuesday Dec 1, Wednesday's medicine is pending", () => {
     expect(scheduleRules.statusOn({ timing: medicine, day, now: clock("2026-12-01", "22:00"), dayEnd: "00:00", periodStarts })).toBe("pending");
   });
 
-  it("with the day ending at 03:00, a 23:00 activity is late at 01:00 on Dec 3, not missed", () => {
+  it("with the day ending at 03:00, a 23:00 activity is still late at 01:00 on Dec 3", () => {
     const timing = { kind: "time", time: "23:00", toleranceMinutes: 15 } as const;
 
     expect(scheduleRules.statusOn({ timing, day, now: clock("2026-12-03", "01:00"), dayEnd: "03:00", periodStarts })).toBe("late");

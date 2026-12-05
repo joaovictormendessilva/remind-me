@@ -67,7 +67,7 @@ export const ptBR = {
     totalCount_one: "{{count}} no total",
     totalCount_other: "{{count}} no total",
     late: "Atrasada",
-    missed: "Não realizada",
+    notDone: "Não realizada",
     periodRange: "{{start}} – {{end}}",
     dayEnd: "fim do dia",
     activityCount_one: "{{count}} atividade",

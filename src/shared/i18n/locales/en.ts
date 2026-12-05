@@ -69,7 +69,7 @@ export const en = {
     totalCount_one: "{{count}} in total",
     totalCount_other: "{{count}} in total",
     late: "Late",
-    missed: "Missed",
+    notDone: "Not done",
     periodRange: "{{start}} – {{end}}",
     dayEnd: "end of day",
     activityCount_one: "{{count}} activity",

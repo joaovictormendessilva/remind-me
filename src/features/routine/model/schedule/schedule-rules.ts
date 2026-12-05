@@ -110,7 +110,7 @@ const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => 
   const today = toAppDay({ moment: now, dayEnd: params.dayEnd });
 
   if (day > today) return "pending";
-  if (day < today) return "missed";
+  if (day < today) return "notDone";
 
   const nowMinute = minutesIntoDay(toClockTime({ hours: now.getHours(), minutes: now.getMinutes() }), params.dayEnd);
 
