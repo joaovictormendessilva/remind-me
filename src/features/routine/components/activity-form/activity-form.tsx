@@ -58,12 +58,12 @@ type ActivityFormProps = {
 export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
   const { t } = useTranslation();
   const { dayEnd } = useRoutineMemory();
+  const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd });
   const form = useForm<ActivityFormValues, unknown, NewActivityParams>({
-    defaultValues: emptyValues,
+    defaultValues: { ...emptyValues, startOn: today },
     resolver: zodResolver(activityFormSchema),
   });
   const timingKind = useWatch({ control: form.control, name: "timingKind" });
-  const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd });
   const scrollView = useRef<ScrollViewInstance>(null);
   const sectionsTop = useRef(0);
   const sectionTops = useRef<Partial<Record<SectionName, number>>>({});
