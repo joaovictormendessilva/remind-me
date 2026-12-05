@@ -9,6 +9,9 @@ export const ptBR = {
   sheet: {
     close: "Fechar",
   },
+  startup: {
+    databaseError: "Não foi possível abrir seus dados",
+  },
   categories: {
     health: "Saúde",
     studies: "Estudos",

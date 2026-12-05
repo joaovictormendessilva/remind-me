@@ -11,6 +11,9 @@ export const en = {
   sheet: {
     close: "Close",
   },
+  startup: {
+    databaseError: "Could not open your data",
+  },
   categories: {
     health: "Health",
     studies: "Studies",

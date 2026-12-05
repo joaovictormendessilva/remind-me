@@ -18,4 +18,6 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return nativewindResolveRequest(context, moduleName, platform);
 };
 
+config.resolver.sourceExts.push("sql");
+
 module.exports = config;

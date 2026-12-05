@@ -6,10 +6,14 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { RoutineMemoryProvider } from "@/features/routine/model/routine-memory-provider";
+import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
+import { useDatabaseReady } from "@/shared/db/use-database-ready";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
 import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
@@ -20,6 +24,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   useDeviceLanguageSync();
   const scheme = useAppColorScheme();
+  const { t } = useTranslation();
+  const database = useDatabaseReady();
 
   const [fontsLoaded, fontsError] = useFonts({
     [fonts.regular]: require("@/shared/assets/fonts/manrope/Manrope-Regular.ttf"),
@@ -28,14 +34,27 @@ export default function RootLayout() {
     [fonts.bold]: require("@/shared/assets/fonts/manrope/Manrope-Bold.ttf"),
   });
 
+  const fontsDone = fontsLoaded || !!fontsError;
+  const databaseDone = database.ready || !!database.error;
+
   useEffect(() => {
-    if (fontsLoaded || fontsError) {
+    if (fontsDone && databaseDone) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontsError]);
+  }, [fontsDone, databaseDone]);
 
-  if (!fontsLoaded && !fontsError) {
+  if (!fontsDone || !databaseDone) {
     return null;
+  }
+
+  if (database.error) {
+    return (
+      <ThemeProvider>
+        <View className="flex-1 justify-center bg-background">
+          <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={database.error.message} />
+        </View>
+      </ThemeProvider>
+    );
   }
 
   return (
