@@ -98,7 +98,8 @@ src/features/routine/
     │   ├── occurrence-schema.ts
     │   ├── occurrence-repository.ts
     │   ├── occurrence-adapter.ts
-    │   ├── occurrence-rules.ts        → what changes on confirm, postpone, skip...
+    │   ├── occurrence-rules.ts        → which past days to write, and today before a rule change
+    │   ├── occurrence-actions.ts      → confirm, done early, postpone, edit this, reschedule, skip, undo, correct a past day
     │   └── occurrence-service.ts
     ├── schedule/                      → which occurrences exist on a day
     │   ├── schedule-types.ts          → OccurrenceStatus
@@ -204,8 +205,8 @@ activities                                  → labels, identity and the current
 occurrences                                 → every past day, and today only when something happens
   id, activity_id, origin_day (the day the rule generated it),
   day (current app day, indexed), planned_time / planned_period (the rule on that day),
-  time (after postpones), status ('pending' | 'done' | 'skipped' | 'not_done' | 'rescheduled'),
-  confirmed_at, confirmed_tz, recorded_at,
+  time / period (now, after postpones or edits), status ('pending' | 'done' | 'skipped' | 'not_done' | 'rescheduled'),
+  confirmed_at (the time the user gave), confirmed_tz, recorded_at (the moment of the tap),
   postpone_count, rescheduled_from_id, time_edited_at, done_early
 
 settings                                    → periods, day end, week start, frozen_until
@@ -223,7 +224,7 @@ settings                                    → periods, day end, week start, fr
 - **When past days are written:** on app open and before any rule change (activity, periods, day end), every day from `frozen_until` + 1 to yesterday. An occurrence with no row yet is written as `not_done`, and `frozen_until` moves to yesterday. No nightly job is needed, which mobile systems do not run reliably.
 - **Today, before a rule change:** today's occurrence is also written if it is resolved or its time has passed, with its current status. It keeps the old time, and only later occurrences use the new rule.
 - A rule change never touches the past, so there are no fact versions to choose from.
-- D1 (correcting a past day) changes the `not_done` row and sets `recorded_at`.
+- D1 (correcting a past day) changes the `not_done` row. Its `recorded_at`, on a later day, shows "registrado em 27/11". On the same day, a `recorded_at` different from `confirmed_at` shows "registrado às 10:00".
 - A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`. This also covers two occurrences of the same activity on one day (D3).
 
 ## Notifications

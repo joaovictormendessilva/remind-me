@@ -11,8 +11,16 @@ export type Occurrence = {
   day: AppDay;
   plannedTime: ClockTime | null;
   plannedPeriod: Period | null;
+  time: ClockTime | null;
+  period: Period | null;
   status: SavedOccurrenceStatus;
+  confirmedAt: string | null;
+  confirmedTz: string | null;
+  recordedAt: string | null;
+  postponeCount: number;
   rescheduledFromId: string | null;
+  timeEditedAt: string | null;
+  doneEarly: boolean;
 };
 
 export type NewOccurrence = Omit<Occurrence, "id">;

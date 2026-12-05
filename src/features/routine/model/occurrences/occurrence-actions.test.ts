@@ -1,0 +1,322 @@
+import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
+
+import { occurrenceActions } from "./occurrence-actions";
+import type { NewOccurrence, Occurrence } from "./occurrence-types";
+import type { Activity } from "../activities/activity-types";
+
+const clock = (date: CalendarDate, time: ClockTime) => {
+  const moment = toLocalDate(date);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes);
+
+  return moment;
+};
+
+const saturday = "2026-12-05";
+const now = clock(saturday, "09:00");
+const base = { now, dayEnd: "00:00", timezone: "America/Sao_Paulo" };
+
+const medicine: Activity = {
+  id: "medicine",
+  name: "Medicine",
+  categoryId: "health",
+  timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+  repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+  createdAt: "2026-12-01T10:00:00.000Z",
+  endedOn: null,
+};
+
+const today = (changes: Partial<NewOccurrence> = {}): NewOccurrence => ({
+  activityId: "medicine",
+  originDay: saturday,
+  day: saturday,
+  plannedTime: "08:00",
+  plannedPeriod: null,
+  time: "08:00",
+  period: null,
+  status: "pending",
+  confirmedAt: null,
+  confirmedTz: null,
+  recordedAt: null,
+  postponeCount: 0,
+  rescheduledFromId: null,
+  timeEditedAt: null,
+  doneEarly: false,
+  ...changes,
+});
+
+const saved = (changes: Partial<Occurrence> = {}): Occurrence => ({ id: "row", ...today(), ...changes });
+
+const onDay = (day: CalendarDate, changes: Partial<NewOccurrence> = {}) => today({ originDay: day, day, ...changes });
+
+const reason = (result: { ok: boolean; reason?: string }) => (result.ok ? "ok" : result.reason);
+
+describe("occurrenceActions.confirm, on Saturday Dec 5 at 09:00", () => {
+  it("confirming at 09:00 makes it done at 09:00, with the timezone and the tap moment", () => {
+    const result = occurrenceActions.confirm({ ...base, occurrence: today(), doneAt: now });
+
+    expect(result).toEqual({
+      ok: true,
+      occurrence: today({
+        status: "done",
+        confirmedAt: now.toISOString(),
+        confirmedTz: "America/Sao_Paulo",
+        recordedAt: now.toISOString(),
+      }),
+    });
+  });
+
+  it("confirming with 07:50, before the planned time, is allowed and keeps the tap moment apart", () => {
+    const doneAt = clock(saturday, "07:50");
+    const result = occurrenceActions.confirm({ ...base, occurrence: today(), doneAt });
+
+    expect(result).toEqual({
+      ok: true,
+      occurrence: expect.objectContaining({ confirmedAt: doneAt.toISOString(), recordedAt: now.toISOString() }),
+    });
+  });
+
+  it("confirming with 10:00 is blocked: that time has not come", () => {
+    expect(reason(occurrenceActions.confirm({ ...base, occurrence: today(), doneAt: clock(saturday, "10:00") }))).toBe("futureTime");
+  });
+
+  it("confirming with a time on Friday Dec 4 is blocked: it must be on the same day", () => {
+    expect(reason(occurrenceActions.confirm({ ...base, occurrence: today(), doneAt: clock("2026-12-04", "20:00") }))).toBe("otherDay");
+  });
+
+  it("confirming one that is already done is blocked: undo it first", () => {
+    expect(reason(occurrenceActions.confirm({ ...base, occurrence: today({ status: "done" }), doneAt: now }))).toBe("notPending");
+  });
+
+  it("confirming Sunday's is blocked: a future day uses 'done early'", () => {
+    expect(reason(occurrenceActions.confirm({ ...base, occurrence: onDay("2026-12-06"), doneAt: now }))).toBe("notToday");
+  });
+});
+
+describe("occurrenceActions.doneEarly, on Friday Dec 4 at 15:00, cleaning every Saturday", () => {
+  const friday = clock("2026-12-04", "15:00");
+  const cleaning: Activity = { ...medicine, id: "cleaning", repeat: { kind: "weekdays", weekdays: [6], startOn: "2026-11-01", endOn: null } };
+  const params = { ...base, now: friday, activity: cleaning };
+
+  it("on Saturday Dec 5 (the next one), it is done on Saturday itself, at Friday 15:00", () => {
+    const result = occurrenceActions.doneEarly({ ...params, occurrence: onDay(saturday, { activityId: "cleaning" }) });
+
+    expect(result).toEqual({
+      ok: true,
+      occurrence: expect.objectContaining({ day: saturday, status: "done", confirmedAt: friday.toISOString(), doneEarly: true }),
+    });
+  });
+
+  it("on Saturday Dec 12 is blocked: only the next one", () => {
+    expect(reason(occurrenceActions.doneEarly({ ...params, occurrence: onDay("2026-12-12", { activityId: "cleaning" }) }))).toBe("notNextOccurrence");
+  });
+
+  it("on today's is blocked: today uses 'confirm'", () => {
+    expect(reason(occurrenceActions.doneEarly({ ...params, occurrence: onDay("2026-12-04", { activityId: "cleaning" }) }))).toBe("notFutureDay");
+  });
+});
+
+describe("occurrenceActions.postpone, on Saturday Dec 5", () => {
+  it("at 09:00, 15 min moves it to 09:15, keeps 08:00 as planned and counts 1", () => {
+    const result = occurrenceActions.postpone({ ...base, occurrence: today(), minutes: 15 });
+
+    expect(result).toEqual({ ok: true, occurrence: today({ time: "09:15", postponeCount: 1 }) });
+  });
+
+  it("at 09:20, 10 more min moves it to 09:30 and counts 2", () => {
+    const occurrence = today({ time: "09:15", postponeCount: 1 });
+    const result = occurrenceActions.postpone({ ...base, now: clock(saturday, "09:20"), occurrence, minutes: 10 });
+
+    expect(result).toEqual({ ok: true, occurrence: today({ time: "09:30", postponeCount: 2 }) });
+  });
+
+  it("at 23:50, 15 min is blocked: it would pass midnight, the day end", () => {
+    const result = occurrenceActions.postpone({ ...base, now: clock(saturday, "23:50"), occurrence: today(), minutes: 15 });
+
+    expect(reason(result)).toBe("pastDayEnd");
+  });
+
+  it("at 23:50, 10 min is blocked: 00:00 is already the next day", () => {
+    const result = occurrenceActions.postpone({ ...base, now: clock(saturday, "23:50"), occurrence: today(), minutes: 10 });
+
+    expect(reason(result)).toBe("pastDayEnd");
+  });
+
+  it("at 23:50, 5 min is allowed: 23:55 is still the same day", () => {
+    const result = occurrenceActions.postpone({ ...base, now: clock(saturday, "23:50"), occurrence: today(), minutes: 5 });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ time: "23:55" }) });
+  });
+
+  it("a morning activity moves to the afternoon", () => {
+    const occurrence = today({ plannedTime: null, time: null, plannedPeriod: "morning", period: "morning" });
+    const result = occurrenceActions.postpone({ ...base, occurrence, minutes: 15 });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ plannedPeriod: "morning", period: "afternoon", postponeCount: 1 }) });
+  });
+
+  it("an evening activity is blocked: there is no period after it", () => {
+    const occurrence = today({ plannedTime: null, time: null, plannedPeriod: "evening", period: "evening" });
+
+    expect(reason(occurrenceActions.postpone({ ...base, occurrence, minutes: 15 }))).toBe("noNextPeriod");
+  });
+
+  it("Sunday's is blocked: only on the same day", () => {
+    expect(reason(occurrenceActions.postpone({ ...base, occurrence: onDay("2026-12-06"), minutes: 15 }))).toBe("notToday");
+  });
+
+  it("one that is already done is blocked", () => {
+    expect(reason(occurrenceActions.postpone({ ...base, occurrence: today({ status: "done" }), minutes: 15 }))).toBe("notPending");
+  });
+});
+
+describe("occurrenceActions.editThis, on Saturday Dec 5 at 09:00", () => {
+  it("changing today's to 20:00 keeps 08:00 as planned and saves when it was changed", () => {
+    const result = occurrenceActions.editThis({ ...base, occurrence: today(), timing: { kind: "time", time: "20:00" } });
+
+    expect(result).toEqual({ ok: true, occurrence: today({ time: "20:00", timeEditedAt: now.toISOString() }) });
+  });
+
+  it("changing today's to the evening leaves it with no time", () => {
+    const result = occurrenceActions.editThis({ ...base, occurrence: today(), timing: { kind: "period", period: "evening" } });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ time: null, period: "evening", plannedTime: "08:00" }) });
+  });
+
+  it("one that is already done is blocked", () => {
+    expect(reason(occurrenceActions.editThis({ ...base, occurrence: today({ status: "done" }), timing: { kind: "time", time: "20:00" } }))).toBe("notPending");
+  });
+});
+
+describe("occurrenceActions.reschedule, on Saturday Dec 5 at 09:00", () => {
+  const wednesday = "2026-12-09";
+  const params = { ...base, activity: medicine, occurrence: saved({ id: "sat" }), toDayOccurrences: [] };
+
+  it("moving today's to Wednesday Dec 9 at 15:00 marks today as rescheduled and adds Wednesday at 15:00", () => {
+    const result = occurrenceActions.reschedule({ ...params, toDay: wednesday, timing: { kind: "time", time: "15:00" } });
+
+    expect(result).toEqual({
+      ok: true,
+      origin: saved({ id: "sat", status: "rescheduled" }),
+      moved: today({ day: wednesday, time: "15:00", recordedAt: now.toISOString(), rescheduledFromId: "sat" }),
+    });
+  });
+
+  it("moving to Wednesday at 08:00 is blocked: Wednesday already has the medicine at 08:00", () => {
+    const result = occurrenceActions.reschedule({ ...params, toDay: wednesday, timing: { kind: "time", time: "08:00" } });
+
+    expect(reason(result)).toBe("sameTimeTaken");
+  });
+
+  it("moving to Wednesday at 08:00 is allowed when Wednesday's medicine was moved away", () => {
+    const toDayOccurrences = [saved({ id: "wed", originDay: wednesday, day: wednesday, status: "rescheduled" })];
+    const result = occurrenceActions.reschedule({ ...params, toDayOccurrences, toDay: wednesday, timing: { kind: "time", time: "08:00" } });
+
+    expect(reason(result)).toBe("ok");
+  });
+
+  it("moving to Thursday Dec 3 is blocked: it is in the past", () => {
+    expect(reason(occurrenceActions.reschedule({ ...params, toDay: "2026-12-03", timing: { kind: "time", time: "15:00" } }))).toBe("pastDay");
+  });
+
+  it("one that is already done is blocked", () => {
+    const occurrence = saved({ status: "done" });
+
+    expect(reason(occurrenceActions.reschedule({ ...params, occurrence, toDay: wednesday, timing: { kind: "time", time: "15:00" } }))).toBe("notPending");
+  });
+});
+
+describe("occurrenceActions.skip, on Saturday Dec 5 at 09:00", () => {
+  it("today's becomes skipped, with the tap moment", () => {
+    expect(occurrenceActions.skip({ ...base, occurrence: today() })).toEqual({
+      ok: true,
+      occurrence: today({ status: "skipped", recordedAt: now.toISOString() }),
+    });
+  });
+
+  it("Wednesday Dec 9's can be skipped ahead", () => {
+    expect(occurrenceActions.skip({ ...base, occurrence: onDay("2026-12-09") })).toEqual({
+      ok: true,
+      occurrence: expect.objectContaining({ day: "2026-12-09", status: "skipped" }),
+    });
+  });
+
+  it("one that is already done is blocked", () => {
+    expect(reason(occurrenceActions.skip({ ...base, occurrence: today({ status: "done" }) }))).toBe("notPending");
+  });
+
+  it("Thursday Dec 3's, still pending, is blocked: a past day is corrected, not skipped", () => {
+    expect(reason(occurrenceActions.skip({ ...base, occurrence: onDay("2026-12-03") }))).toBe("pastDay");
+  });
+});
+
+describe("occurrenceActions.backToPending, on Saturday Dec 5 at 09:00", () => {
+  it("today's done goes back to pending, and the confirmed time is cleared", () => {
+    const occurrence = today({ status: "done", confirmedAt: now.toISOString(), confirmedTz: "America/Sao_Paulo", recordedAt: now.toISOString() });
+
+    expect(occurrenceActions.backToPending({ ...base, occurrence })).toEqual({ ok: true, occurrence: today() });
+  });
+
+  it("today's skipped goes back to pending", () => {
+    expect(occurrenceActions.backToPending({ ...base, occurrence: today({ status: "skipped", recordedAt: now.toISOString() }) })).toEqual({
+      ok: true,
+      occurrence: today(),
+    });
+  });
+
+  it("Sunday's 'done early' can be undone too, so its undo button works", () => {
+    const occurrence = onDay("2026-12-06", { status: "done", doneEarly: true, confirmedAt: now.toISOString() });
+
+    expect(occurrenceActions.backToPending({ ...base, occurrence })).toEqual({ ok: true, occurrence: onDay("2026-12-06") });
+  });
+
+  it("Friday Dec 4's done is blocked: the past is read only", () => {
+    expect(reason(occurrenceActions.backToPending({ ...base, occurrence: onDay("2026-12-04", { status: "done" }) }))).toBe("pastDay");
+  });
+
+  it("a pending one has nothing to undo", () => {
+    expect(reason(occurrenceActions.backToPending({ ...base, occurrence: today() }))).toBe("notResolved");
+  });
+});
+
+describe("occurrenceActions.correctPastDay, on Saturday Dec 5 at 09:00", () => {
+  const thursday = "2026-12-03";
+  const notDone = onDay(thursday, { status: "notDone" });
+
+  it("Thursday Dec 3, not done, confirmed with 08:30: done at 08:30, recorded on Dec 5", () => {
+    const doneAt = clock(thursday, "08:30");
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt });
+
+    expect(result).toEqual({
+      ok: true,
+      occurrence: onDay(thursday, {
+        status: "done",
+        confirmedAt: doneAt.toISOString(),
+        confirmedTz: "America/Sao_Paulo",
+        recordedAt: now.toISOString(),
+      }),
+    });
+  });
+
+  it("Thursday Dec 3, not done, skipped", () => {
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "skipped" });
+
+    expect(result).toEqual({ ok: true, occurrence: onDay(thursday, { status: "skipped", recordedAt: now.toISOString() }) });
+  });
+
+  it("Thursday Dec 3 already done is blocked: the past is read only", () => {
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: onDay(thursday, { status: "done" }), result: "skipped" });
+
+    expect(reason(result)).toBe("notNotDone");
+  });
+
+  it("a Friday Dec 4 time for Thursday Dec 3 is blocked", () => {
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt: clock("2026-12-04", "08:30") });
+
+    expect(reason(result)).toBe("otherDay");
+  });
+
+  it("today's is blocked: today uses 'confirm'", () => {
+    expect(reason(occurrenceActions.correctPastDay({ ...base, occurrence: today({ status: "notDone" }), result: "skipped" }))).toBe("notPastDay");
+  });
+});

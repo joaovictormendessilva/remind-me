@@ -33,15 +33,28 @@ const happensOn = (activity: Activity, day: AppDay) =>
 const hasRow = (occurrences: Occurrence[], activityId: string, day: AppDay) =>
   occurrences.some((row) => row.activityId === activityId && row.originDay === day);
 
-const toNewOccurrence = (activity: Activity, day: AppDay, status: NewOccurrence["status"]): NewOccurrence => ({
-  activityId: activity.id,
-  originDay: day,
-  day,
-  plannedTime: activity.timing.kind === "time" ? activity.timing.time : null,
-  plannedPeriod: activity.timing.kind === "period" ? activity.timing.period : null,
-  status,
-  rescheduledFromId: null,
-});
+const toNewOccurrence = (activity: Activity, day: AppDay, status: NewOccurrence["status"]): NewOccurrence => {
+  const plannedTime = activity.timing.kind === "time" ? activity.timing.time : null;
+  const plannedPeriod = activity.timing.kind === "period" ? activity.timing.period : null;
+
+  return {
+    activityId: activity.id,
+    originDay: day,
+    day,
+    plannedTime,
+    plannedPeriod,
+    time: plannedTime,
+    period: plannedPeriod,
+    status,
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+  };
+};
 
 const daysBetween = (first: AppDay, last: AppDay) => {
   const days: AppDay[] = [];
@@ -79,5 +92,7 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
 
 export const occurrenceRules = {
   pastDaysToWrite,
+  happensOn,
+  toNewOccurrence,
   todayToWriteBeforeChange,
 };

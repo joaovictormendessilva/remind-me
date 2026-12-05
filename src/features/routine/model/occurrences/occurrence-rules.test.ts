@@ -24,6 +24,16 @@ const activity = (changes: Partial<Activity> = {}): Activity => ({
   ...changes,
 });
 
+const nothingDone = {
+  confirmedAt: null,
+  confirmedTz: null,
+  recordedAt: null,
+  postponeCount: 0,
+  rescheduledFromId: null,
+  timeEditedAt: null,
+  doneEarly: false,
+};
+
 const row = (changes: Partial<Occurrence>): Occurrence => ({
   id: "row",
   activityId: "medicine",
@@ -31,8 +41,10 @@ const row = (changes: Partial<Occurrence>): Occurrence => ({
   day: "2026-12-01",
   plannedTime: "08:00",
   plannedPeriod: null,
+  time: "08:00",
+  period: null,
   status: "done",
-  rescheduledFromId: null,
+  ...nothingDone,
   ...changes,
 });
 
@@ -59,8 +71,10 @@ describe("occurrenceRules.pastDaysToWrite, on Saturday Dec 5", () => {
         day,
         plannedTime: "08:00",
         plannedPeriod: null,
+        time: "08:00",
+        period: null,
         status: "notDone",
-        rescheduledFromId: null,
+        ...nothingDone,
       })),
     );
   });
@@ -180,8 +194,10 @@ describe("occurrenceRules.todayToWriteBeforeChange, on Saturday Dec 5", () => {
         day: "2026-12-05",
         plannedTime: "08:00",
         plannedPeriod: null,
+        time: "08:00",
+        period: null,
         status: "pending",
-        rescheduledFromId: null,
+        ...nothingDone,
       },
     ]);
   });
