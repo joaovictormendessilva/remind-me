@@ -73,6 +73,27 @@ describe("scheduleRules.occursOn", () => {
   });
 });
 
+describe("scheduleRules.happensOn, a daily medicine ended on Saturday Dec 5", () => {
+  const medicine: Activity = {
+    id: "medicine",
+    name: "medicine",
+    categoryId: "health",
+    timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+    repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+    createdAt: "2026-12-01T00:00:00.000Z",
+    endedOn: "2026-12-05",
+  };
+
+  it("still happens on Friday Dec 4, the day before it ended", () => {
+    expect(scheduleRules.happensOn({ activity: medicine, day: "2026-12-04" })).toBe(true);
+  });
+
+  it("does not happen on Dec 5, the day it ended, nor on Dec 6", () => {
+    expect(scheduleRules.happensOn({ activity: medicine, day: "2026-12-05" })).toBe(false);
+    expect(scheduleRules.happensOn({ activity: medicine, day: "2026-12-06" })).toBe(false);
+  });
+});
+
 describe("scheduleRules.periodOf, with the default periods", () => {
   const periodStarts = defaultPeriodStarts;
   const atTime = (time: string) => ({ kind: "time", time, toleranceMinutes: 15 }) as const;
@@ -204,6 +225,17 @@ describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
       ["morning", ["desk:pending", "medicine:late"]],
       ["afternoon", ["meeting:pending"]],
       ["evening", ["cleaning:pending", "english:pending"]],
+    ]);
+  });
+
+  it("leaves out the medicine ended today, and keeps it on Dec 1, the day before", () => {
+    const ended = { ...medicine, endedOn: day };
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [ended, meeting] }))).toEqual([
+      ["afternoon", ["meeting:pending"]],
+    ]);
+    expect(ids(scheduleRules.daySections({ ...base, day: "2026-12-01", activities: [ended] }))).toEqual([
+      ["morning", ["medicine:notDone"]],
     ]);
   });
 

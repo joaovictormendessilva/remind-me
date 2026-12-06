@@ -31,7 +31,7 @@ export default function TodayScreen() {
   const sections = scheduleRules.daySections({ activities, day, now, dayEnd, periodStarts });
   const entries = sections.flatMap((section) => section.entries);
   const lateCount = entries.filter(({ status }) => status === "late").length;
-  const hasActivities = (weekDay: AppDay) => activities.some(({ repeat }) => scheduleRules.occursOn({ repeat, day: weekDay }));
+  const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
   return (
     <Screen hasTabBar className="gap-3.5 px-4 pb-6 pt-4">

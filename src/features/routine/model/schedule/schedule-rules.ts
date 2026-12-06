@@ -22,6 +22,11 @@ export type OccursOnParams = {
   day: AppDay;
 };
 
+export type HappensOnParams = {
+  activity: Activity;
+  day: AppDay;
+};
+
 export type DayClockParams = {
   timing: ActivityTiming;
   dayEnd: ClockTime;
@@ -77,6 +82,9 @@ const occursOn = ({ repeat, day }: OccursOnParams) => {
   return isInRange && repeat.weekdays.includes(weekdayOf(day));
 };
 
+const happensOn = ({ activity, day }: HappensOnParams) =>
+  occursOn({ repeat: activity.repeat, day }) && (activity.endedOn === null || day < activity.endedOn);
+
 const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
   if (timing.kind === "period") return timing.period;
 
@@ -123,7 +131,7 @@ const daySections = ({ activities, ...params }: DaySectionsParams): DaySection[]
   const sortKey = ({ timing }: Activity) =>
     startMinute({ timing, dayEnd, periodStarts }) * 2 + (timing.kind === "period" ? 0 : 1);
   const dayActivities = activities
-    .filter(({ repeat }) => occursOn({ repeat, day }))
+    .filter((activity) => happensOn({ activity, day }))
     .sort((a, b) => sortKey(a) - sortKey(b));
 
   return periods
@@ -139,6 +147,7 @@ const daySections = ({ activities, ...params }: DaySectionsParams): DaySection[]
 export const scheduleRules = {
   toAppDay,
   occursOn,
+  happensOn,
   periodOf,
   startMinute,
   minuteOfDay,

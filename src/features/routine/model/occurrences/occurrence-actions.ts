@@ -1,6 +1,5 @@
 import { addDays, toClockTime, type ClockTime } from "@/shared/utils/date-time";
 
-import { occurrenceRules } from "./occurrence-rules";
 import type { NewOccurrence, Occurrence } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
@@ -89,7 +88,7 @@ const confirm = <T extends AnyOccurrence>({ occurrence, doneAt, timezone, ...clo
 
 const nextDayOf = (activity: Activity, after: AppDay) => {
   for (let day = addDays(after, 1), step = 0; step < 366; day = addDays(day, 1), step++) {
-    if (occurrenceRules.happensOn(activity, day)) return day;
+    if (scheduleRules.happensOn({ activity, day })) return day;
   }
 
   return null;
@@ -144,7 +143,7 @@ const sameTiming = (a: { time: ClockTime | null; period: Period | null }, b: New
 
 const isTaken = ({ activity, toDay, timing, toDayOccurrences }: RescheduleParams) => {
   const rows = toDayOccurrences.filter((row) => row.activityId === activity.id && row.status !== "rescheduled");
-  const ruleRowIsThere = occurrenceRules.happensOn(activity, toDay) && !toDayOccurrences.some(
+  const ruleRowIsThere = scheduleRules.happensOn({ activity, day: toDay }) && !toDayOccurrences.some(
     (row) => row.activityId === activity.id && row.originDay === toDay,
   );
   const timings = [...rows, ...(ruleRowIsThere ? [timingFields(activity.timing)] : [])];

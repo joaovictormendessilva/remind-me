@@ -27,9 +27,6 @@ export type TodayBeforeChangeParams = {
   periodStarts: PeriodStarts;
 };
 
-const happensOn = (activity: Activity, day: AppDay) =>
-  scheduleRules.occursOn({ repeat: activity.repeat, day }) && (activity.endedOn === null || day < activity.endedOn);
-
 const hasRow = (occurrences: Occurrence[], activityId: string, day: AppDay) =>
   occurrences.some((row) => row.activityId === activityId && row.originDay === day);
 
@@ -72,7 +69,7 @@ const pastDaysToWrite = ({ activities, occurrences, frozenUntil, now, dayEnd }: 
 
   const newOccurrences = daysBetween(addDays(frozenUntil, 1), yesterday).flatMap((day) =>
     activities
-      .filter((activity) => happensOn(activity, day) && !hasRow(occurrences, activity.id, day))
+      .filter((activity) => scheduleRules.happensOn({ activity, day }) && !hasRow(occurrences, activity.id, day))
       .map((activity) => toNewOccurrence(activity, day, "notDone")),
   );
   const notDoneIds = occurrences.filter((row) => row.status === "pending" && row.day <= yesterday).map(({ id }) => id);
@@ -85,14 +82,13 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
   const nowMinute = scheduleRules.minuteOfDay({ moment: now, dayEnd });
 
   return activities
-    .filter((activity) => happensOn(activity, today) && !hasRow(occurrences, activity.id, today))
+    .filter((activity) => scheduleRules.happensOn({ activity, day: today }) && !hasRow(occurrences, activity.id, today))
     .filter(({ timing }) => scheduleRules.startMinute({ timing, dayEnd, periodStarts }) <= nowMinute)
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
 export const occurrenceRules = {
   pastDaysToWrite,
-  happensOn,
   toNewOccurrence,
   todayToWriteBeforeChange,
 };
