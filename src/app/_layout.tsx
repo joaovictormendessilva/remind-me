@@ -1,6 +1,7 @@
 import "@/global.css";
 import "@/shared/i18n/i18n";
 
+import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -15,6 +16,7 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
 import { useDatabaseReady } from "@/shared/db/use-database-ready";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
+import { queryClient } from "@/shared/query/query-client";
 import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
@@ -58,23 +60,25 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider>
-        <RoutineMemoryProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors[scheme].background },
-            }}
-          >
-            <Stack.Screen
-              name="activity/new"
-              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-            />
-          </Stack>
-        </RoutineMemoryProvider>
-        <StatusBar style="auto" />
-      </ThemeProvider>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ThemeProvider>
+          <RoutineMemoryProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors[scheme].background },
+              }}
+            >
+              <Stack.Screen
+                name="activity/new"
+                options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+              />
+            </Stack>
+          </RoutineMemoryProvider>
+          <StatusBar style="auto" />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    </QueryClientProvider>
   );
 }
