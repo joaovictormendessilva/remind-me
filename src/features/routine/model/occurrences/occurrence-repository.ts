@@ -1,9 +1,13 @@
-import { gt, inArray, or } from "drizzle-orm";
+import { eq, gt, inArray, or } from "drizzle-orm";
 
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
 import { occurrences, type OccurrenceRow } from "./occurrence-schema";
 import type { AppDay } from "../settings/settings-types";
+
+type FindByDayParams = {
+  day: AppDay;
+};
 
 type FindAfterParams = {
   day: AppDay;
@@ -18,6 +22,8 @@ type MarkNotDoneParams = {
   ids: string[];
   tx: DbTransaction;
 };
+
+const findByDay = ({ day }: FindByDayParams) => db.select().from(occurrences).where(eq(occurrences.day, day));
 
 const findAfter = ({ day }: FindAfterParams) =>
   db.select().from(occurrences).where(or(gt(occurrences.day, day), gt(occurrences.originDay, day)));
@@ -35,6 +41,7 @@ const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
 };
 
 export const occurrenceRepository = {
+  findByDay,
   findAfter,
   insertMany,
   markNotDone,

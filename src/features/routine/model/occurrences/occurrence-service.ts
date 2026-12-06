@@ -8,9 +8,19 @@ import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
 import { settingsAdapter } from "../settings/settings-adapter";
 import { settingsRepository } from "../settings/settings-repository";
+import type { AppDay } from "../settings/settings-types";
+
+type ListByDayParams = {
+  day: AppDay;
+};
 
 type WritePastDaysParams = {
   now: Date;
+};
+
+const listByDay = async ({ day }: ListByDayParams) => {
+  const rows = await occurrenceRepository.findByDay({ day });
+  return rows.map(occurrenceAdapter.toOccurrence);
 };
 
 const writePastDays = async ({ now }: WritePastDaysParams) => {
@@ -40,5 +50,6 @@ const writePastDays = async ({ now }: WritePastDaysParams) => {
 };
 
 export const occurrenceService = {
+  listByDay,
   writePastDays,
 };

@@ -9,6 +9,7 @@ import {
 
 import type { OccurrenceStatus } from "./schedule-types";
 import type { Activity, ActivityRepeat, ActivityTiming } from "../activities/activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
 import { periods } from "../settings/settings-constants";
 import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
@@ -40,10 +41,14 @@ export type StatusOnParams = DayClockParams & {
 
 export type DaySectionsParams = Omit<StatusOnParams, "timing"> & {
   activities: Activity[];
+  occurrences: Occurrence[];
+  frozenUntil: AppDay | null;
 };
 
 export type DayEntry = {
   activity: Activity;
+  occurrence: Occurrence | null;
+  timing: ActivityTiming;
   status: OccurrenceStatus;
 };
 
@@ -126,22 +131,65 @@ const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => 
   return minuteOfDay({ moment: now, dayEnd: params.dayEnd }) > lastOnTimeMinute(params) ? "late" : "pending";
 };
 
-const daySections = ({ activities, ...params }: DaySectionsParams): DaySection[] => {
-  const { day, dayEnd, periodStarts } = params;
-  const sortKey = ({ timing }: Activity) =>
+const savedTiming = (activity: Activity, occurrence: Occurrence): ActivityTiming => {
+  const toleranceMinutes = activity.timing.kind === "time" ? activity.timing.toleranceMinutes : 0;
+
+  if (occurrence.time) return { kind: "time", time: occurrence.time, toleranceMinutes };
+  if (occurrence.period) return { kind: "period", period: occurrence.period };
+
+  return activity.timing;
+};
+
+type DayParams = Omit<StatusOnParams, "timing">;
+
+const toSavedEntry = (activity: Activity, occurrence: Occurrence, params: DayParams): DayEntry => {
+  const timing = savedTiming(activity, occurrence);
+  const { status } = occurrence;
+  const isFinal = status === "done" || status === "skipped" || status === "notDone";
+
+  return { activity, occurrence, timing, status: isFinal ? status : statusOn({ ...params, timing }) };
+};
+
+const toCalculatedEntry = (activity: Activity, params: DayParams): DayEntry => ({
+  activity,
+  occurrence: null,
+  timing: activity.timing,
+  status: statusOn({ ...params, timing: activity.timing }),
+});
+
+const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySectionsParams): DayEntry[] => {
+  const { day } = params;
+  const savedEntries = occurrences
+    .filter((occurrence) => occurrence.day === day && occurrence.status !== "rescheduled")
+    .flatMap((occurrence) => {
+      const activity = activities.find(({ id }) => id === occurrence.activityId);
+
+      return activity ? [toSavedEntry(activity, occurrence, params)] : [];
+    });
+
+  if (frozenUntil !== null && day <= frozenUntil) return savedEntries;
+
+  const hasRow = (activity: Activity) =>
+    occurrences.some((occurrence) => occurrence.activityId === activity.id && occurrence.originDay === day);
+  const calculatedEntries = activities
+    .filter((activity) => happensOn({ activity, day }) && !hasRow(activity))
+    .map((activity) => toCalculatedEntry(activity, params));
+
+  return [...savedEntries, ...calculatedEntries];
+};
+
+const daySections = (params: DaySectionsParams): DaySection[] => {
+  const { dayEnd, periodStarts } = params;
+  const sortKey = ({ timing }: DayEntry) =>
     startMinute({ timing, dayEnd, periodStarts }) * 2 + (timing.kind === "period" ? 0 : 1);
-  const dayActivities = activities
-    .filter((activity) => happensOn({ activity, day }))
-    .sort((a, b) => sortKey(a) - sortKey(b));
+  const entries = dayEntries(params).sort((a, b) => sortKey(a) - sortKey(b));
 
   return periods
     .map((period) => ({
       period,
-      entries: dayActivities
-        .filter(({ timing }) => periodOf({ timing, dayEnd, periodStarts }) === period)
-        .map((activity) => ({ activity, status: statusOn({ ...params, timing: activity.timing }) })),
+      entries: entries.filter(({ timing }) => periodOf({ timing, dayEnd, periodStarts }) === period),
     }))
-    .filter(({ entries }) => entries.length > 0);
+    .filter((section) => section.entries.length > 0);
 };
 
 export const scheduleRules = {

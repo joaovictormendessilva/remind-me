@@ -75,7 +75,7 @@ export function PeriodSection({ section, categories, periodStarts }: PeriodSecti
         <View className="px-3.5 py-0.5">
           {entries.map((entry, index) => (
             <ActivityRow
-              key={entry.activity.id}
+              key={entry.occurrence?.id ?? entry.activity.id}
               entry={entry}
               category={categories.find(({ id }) => id === entry.activity.categoryId)}
               headClassName={look.head}

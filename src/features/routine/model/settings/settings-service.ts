@@ -6,6 +6,12 @@ const get = async () => {
   return settingsAdapter.toSettings(rows);
 };
 
+const getFrozenUntil = async () => {
+  const rows = await settingsRepository.findAll();
+  return settingsAdapter.toFrozenUntil(rows);
+};
+
 export const settingsService = {
   get,
+  getFrozenUntil,
 };

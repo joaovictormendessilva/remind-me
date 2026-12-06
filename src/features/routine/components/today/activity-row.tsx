@@ -21,8 +21,7 @@ export function ActivityRow({ entry, category, headClassName, isFirst }: Activit
   const { t } = useTranslation();
   const palette = colors[useAppColorScheme()];
   const formatTime = useFormatTime();
-  const { activity, status } = entry;
-  const { timing } = activity;
+  const { activity, timing, status } = entry;
   const isTime = timing.kind === "time";
 
   return (
@@ -50,7 +49,7 @@ export function ActivityRow({ entry, category, headClassName, isFirst }: Activit
           </View>
         )}
       </View>
-      {status !== "pending" && <StatusBadge status={status} />}
+      {(status === "late" || status === "notDone") && <StatusBadge status={status} />}
     </View>
   );
 }

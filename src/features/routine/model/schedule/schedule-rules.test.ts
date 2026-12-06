@@ -2,6 +2,7 @@ import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "
 
 import { scheduleRules } from "./schedule-rules";
 import type { Activity, ActivityRepeat } from "../activities/activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
 import { defaultPeriodStarts } from "../settings/settings-constants";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
@@ -195,7 +196,7 @@ describe("scheduleRules.statusOn, on Wednesday Dec 2", () => {
 describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
   const day = "2026-12-02";
   const now = clock(day, "10:30");
-  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, day, now };
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, day, now, occurrences: [], frozenUntil: null };
   const activity = (id: string, timing: Activity["timing"], repeat: Activity["repeat"]): Activity => ({
     id,
     name: id,
@@ -254,5 +255,104 @@ describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
 
   it("returns no sections when nothing happens on the day", () => {
     expect(scheduleRules.daySections({ ...base, activities: [thursdayOnly] })).toEqual([]);
+  });
+});
+
+describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 at 10:30", () => {
+  const day = "2026-12-02";
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, day, now: clock(day, "10:30"), frozenUntil: "2026-12-01" };
+  const medicine: Activity = {
+    id: "medicine",
+    name: "medicine",
+    categoryId: "health",
+    timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+    repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    createdAt: "2026-11-01T00:00:00.000Z",
+    endedOn: null,
+  };
+  const desk: Activity = { ...medicine, id: "desk", name: "desk", timing: { kind: "period", period: "morning" } };
+  const row = (changes: Partial<Occurrence>): Occurrence => ({
+    id: "row",
+    activityId: "medicine",
+    originDay: day,
+    day,
+    plannedTime: "08:00",
+    plannedPeriod: null,
+    time: "08:00",
+    period: null,
+    status: "pending",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+    ...changes,
+  });
+  const ids = (sections: ReturnType<typeof scheduleRules.daySections>) =>
+    sections.map(({ period, entries }) => [period, entries.map(({ activity: { id }, timing, status }) => {
+      const at = timing.kind === "time" ? timing.time : timing.period;
+
+      return `${id}@${at}:${status}`;
+    })]);
+
+  it("shows the medicine done at 08:05 as done, not as late", () => {
+    const occurrences = [row({ status: "done", confirmedAt: "2026-12-02T11:05:00.000Z" })];
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [medicine], occurrences }))).toEqual([
+      ["morning", ["medicine@08:00:done"]],
+    ]);
+  });
+
+  it("shows a skipped desk as skipped", () => {
+    const occurrences = [row({ activityId: "desk", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning", status: "skipped" })];
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [desk], occurrences }))).toEqual([
+      ["morning", ["desk@morning:skipped"]],
+    ]);
+  });
+
+  it("moves the medicine postponed to 13:00 to the afternoon, still pending", () => {
+    const occurrences = [row({ time: "13:00", postponeCount: 2 })];
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [medicine, desk], occurrences }))).toEqual([
+      ["morning", ["desk@morning:pending"]],
+      ["afternoon", ["medicine@13:00:pending"]],
+    ]);
+  });
+
+  it("shows the medicine postponed to 10:00 as late at 10:30, after its 15 minutes", () => {
+    const occurrences = [row({ time: "10:00", postponeCount: 1 })];
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [medicine], occurrences }))).toEqual([
+      ["morning", ["medicine@10:00:late"]],
+    ]);
+  });
+
+  it("shows only saved rows on Dec 1, a written day: the medicine row, but not the desk with no row", () => {
+    const occurrences = [row({ originDay: "2026-12-01", day: "2026-12-01", status: "notDone" })];
+
+    expect(ids(scheduleRules.daySections({ ...base, day: "2026-12-01", activities: [medicine, desk], occurrences }))).toEqual([
+      ["morning", ["medicine@08:00:notDone"]],
+    ]);
+  });
+
+  it("still calculates Dec 1 when the app was left open and the day is not written yet", () => {
+    const params = { ...base, day: "2026-12-01", frozenUntil: "2026-11-30", activities: [medicine], occurrences: [] };
+
+    expect(ids(scheduleRules.daySections(params))).toEqual([["morning", ["medicine@08:00:notDone"]]]);
+  });
+
+  it("leaves out the medicine moved to Dec 4, and shows it there next to the rule one", () => {
+    const origin = row({ id: "origin", status: "rescheduled" });
+    const moved = row({ id: "moved", day: "2026-12-04", time: "16:00", rescheduledFromId: "origin" });
+    const occurrences = [origin, moved];
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [medicine], occurrences }))).toEqual([]);
+    expect(ids(scheduleRules.daySections({ ...base, day: "2026-12-04", activities: [medicine], occurrences }))).toEqual([
+      ["morning", ["medicine@08:00:pending"]],
+      ["afternoon", ["medicine@16:00:pending"]],
+    ]);
   });
 });
