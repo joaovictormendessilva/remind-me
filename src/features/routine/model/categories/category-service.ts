@@ -13,7 +13,7 @@ const createDefaults = async ({ t }: CreateDefaultCategoriesParams) => {
   if ((await categoryRepository.countAll()) > 0) return;
 
   const createdAt = new Date().toISOString();
-  const rows = createDefaultCategories(t).map((category, index) => ({ ...category, sortOrder: index, createdAt }));
+  const rows = createDefaultCategories(t).map((category, index) => categoryAdapter.toCategoryRow({ category, sortOrder: index, createdAt }));
   await categoryRepository.insertMany(rows);
 };
 
