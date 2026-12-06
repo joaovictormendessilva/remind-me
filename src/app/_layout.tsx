@@ -12,6 +12,7 @@ import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { RoutineMemoryProvider } from "@/features/routine/model/routine-memory-provider";
+import { useRoutineStartup } from "@/features/routine/model/use-routine-startup";
 import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
 import { useDatabaseReady } from "@/shared/db/use-database-ready";
@@ -28,6 +29,8 @@ export default function RootLayout() {
   const scheme = useAppColorScheme();
   const { t } = useTranslation();
   const database = useDatabaseReady();
+  const startup = useRoutineStartup({ databaseReady: database.ready });
+  const startupError = database.error ?? startup.error;
 
   const [fontsLoaded, fontsError] = useFonts({
     [fonts.regular]: require("@/shared/assets/fonts/manrope/Manrope-Regular.ttf"),
@@ -37,23 +40,23 @@ export default function RootLayout() {
   });
 
   const fontsDone = fontsLoaded || !!fontsError;
-  const databaseDone = database.ready || !!database.error;
+  const startupDone = startup.ready || !!startupError;
 
   useEffect(() => {
-    if (fontsDone && databaseDone) {
+    if (fontsDone && startupDone) {
       SplashScreen.hideAsync();
     }
-  }, [fontsDone, databaseDone]);
+  }, [fontsDone, startupDone]);
 
-  if (!fontsDone || !databaseDone) {
+  if (!fontsDone || !startupDone) {
     return null;
   }
 
-  if (database.error) {
+  if (startupError) {
     return (
       <ThemeProvider>
         <View className="flex-1 justify-center bg-background">
-          <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={database.error.message} />
+          <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={startupError.message} />
         </View>
       </ThemeProvider>
     );

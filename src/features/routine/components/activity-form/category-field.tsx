@@ -8,7 +8,7 @@ import { Text } from "@/shared/components/text";
 
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
-import { useRoutineMemory } from "../../model/routine-memory-provider";
+import { useCategories } from "../../model/categories/use-categories";
 import { CategoryTile } from "../category-tile";
 
 const cardPadding = 16;
@@ -23,7 +23,7 @@ const countPages = ({ viewWidth, contentWidth }: CountPagesParams) =>
 
 export function CategoryField() {
   const { t } = useTranslation();
-  const { categories } = useRoutineMemory();
+  const { data: categories = [] } = useCategories();
   const { control } = useFormContext<ActivityFormValues>();
   const categoryId = useController({ control, name: "categoryId" });
   const [viewWidth, setViewWidth] = useState(0);

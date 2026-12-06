@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import type { IconName } from "@/shared/components/icon";
 
 export type CategoryColor =
@@ -8,4 +10,8 @@ export type Category = {
   name: string;
   color: CategoryColor;
   icon: IconName;
+};
+
+export type CreateDefaultCategoriesParams = {
+  t: TFunction;
 };

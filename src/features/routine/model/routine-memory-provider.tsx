@@ -1,17 +1,13 @@
 import { createContext, PropsWithChildren, useContext, useState } from "react";
-import { useTranslation } from "react-i18next";
 
 import type { ClockTime } from "@/shared/utils/date-time";
 
 import type { Activity, NewActivityParams } from "./activities/activity-types";
-import { createDefaultCategories } from "./categories/category-constants";
-import type { Category } from "./categories/category-types";
 import { defaultDayEnd, defaultPeriodStarts } from "./settings/settings-constants";
 import type { PeriodStarts } from "./settings/settings-types";
 
 type RoutineMemory = {
   activities: Activity[];
-  categories: Category[];
   dayEnd: ClockTime;
   periodStarts: PeriodStarts;
   addActivity: (params: NewActivityParams) => void;
@@ -50,16 +46,14 @@ const seed = (extreme: boolean): Activity[] =>
   ).map((item, index) => ({ ...item, id: `seed-${index}`, repeat: index === 0 ? { kind: "once", date: day } : everyDay, createdAt: "", endedOn: null }) as Activity);
 
 export function RoutineMemoryProvider({ children }: PropsWithChildren) {
-  const { t } = useTranslation();
   const [activities, setActivities] = useState<Activity[]>(() => seed(false));
-  const [categories] = useState(() => createDefaultCategories(t));
 
   const addActivity = (params: NewActivityParams) => {
     const activity = { ...params, id: createId(), createdAt: new Date().toISOString(), endedOn: null };
     setActivities((current) => [...current, activity]);
   };
 
-  return <RoutineMemoryContext value={{ activities, categories, dayEnd: defaultDayEnd, periodStarts: defaultPeriodStarts, addActivity }}>{children}</RoutineMemoryContext>;
+  return <RoutineMemoryContext value={{ activities, dayEnd: defaultDayEnd, periodStarts: defaultPeriodStarts, addActivity }}>{children}</RoutineMemoryContext>;
 }
 
 export const useRoutineMemory = () => {

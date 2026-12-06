@@ -8,6 +8,7 @@ import { DaySummary } from "@/features/routine/components/today/day-summary";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/today/week-strip";
+import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useRoutineMemory } from "@/features/routine/model/routine-memory-provider";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
@@ -18,7 +19,8 @@ import { useNow } from "@/shared/utils/use-now";
 
 export default function TodayScreen() {
   const { t } = useTranslation();
-  const { activities, categories, dayEnd, periodStarts } = useRoutineMemory();
+  const { activities, dayEnd, periodStarts } = useRoutineMemory();
+  const { data: categories = [] } = useCategories();
   const now = useNow();
   const today = scheduleRules.toAppDay({ moment: now, dayEnd });
   const [chosenDay, setChosenDay] = useState<AppDay | null>(null);
