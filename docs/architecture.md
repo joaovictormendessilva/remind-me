@@ -161,7 +161,7 @@ screen → hook → service → repository → db client
 - **Row types** are inferred from the Drizzle schema (`typeof activities.$inferSelect`) and play the role of `...Response` (L3.3). They live next to their table in `<subject>-schema.ts`.
 - **Writes** are React Query mutations that call a service, then `invalidateQueries({ queryKey: ["routine"] })` (L2.4) and request a notification reconcile.
 - **Why not `useLiveQuery`:** it needs the Drizzle query inside the hook. The hook would then skip the service and repository (L2.1) and convert rows itself (L2.3). Every write happens inside the app (notifications have no action buttons), so invalidation after mutations is enough.
-- **Who imports whom is checked by ESLint** (`@typescript-eslint/no-restricted-imports` in `eslint.config.js`):
+- **Who imports whom is checked by ESLint** (`no-restricted-imports` in `eslint.config.js`):
 
   ```
   screen / component (.tsx)
@@ -177,7 +177,7 @@ screen → hook → service → repository → db client
   - `import type` is always allowed: a component can use the type of any layer, but it cannot call that layer.
   - `-api-types` files are not blocked, because they only hold types and constants.
   - `-rules` files are not blocked. They are pure, and the screens use them to build the day from the data the hooks return.
-  - **An exception is a conscious decision.** Write `// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- <reason>` on the line, and give the reason in the commit. If the same exception shows up again, the rule is wrong and it changes here.
+  - **An exception is a conscious decision.** Write `// eslint-disable-next-line no-restricted-imports -- <reason>` on the line, and give the reason in the commit. If the same exception shows up again, the rule is wrong and it changes here.
 - **Client and schema:** the Drizzle instance in `shared/db` is created without the schema object, so `shared` never imports from `features` (L1.3). Each subject keeps its tables in `<subject>-schema.ts`, and `drizzle.config.ts` reads them all with a glob. Repositories import the tables of their own subject. The relational query API (`db.query.*`) is not used.
 
 ## Time model

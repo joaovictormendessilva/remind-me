@@ -1,6 +1,24 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
+const textImport = {
+  name: 'react-native',
+  importNames: ['Text'],
+  message: 'Use Text from @/shared/components/text.',
+};
+
+const onlyServiceImports = {
+  group: ['**/*-api', '**/*-repository', '**/*-adapter'],
+  allowTypeImports: true,
+  message: 'Only a service calls the api, the repository and the adapter. Call the service.',
+};
+
+const onlyHookImports = {
+  group: ['**/*-service'],
+  allowTypeImports: true,
+  message: 'A screen or component reads data through a hook.',
+};
+
 module.exports = defineConfig([
   expoConfig,
   {
@@ -19,57 +37,19 @@ module.exports = defineConfig([
           alphabetize: { order: 'asc', caseInsensitive: true },
         },
       ],
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'react-native',
-              importNames: ['Text'],
-              message: 'Use Text from @/shared/components/text.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [textImport] }],
     },
   },
   {
     files: ['src/**/use-*.ts', 'src/**/*.tsx'],
     rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/*-api', '**/*-repository', '**/*-adapter'],
-              allowTypeImports: true,
-              message: 'Only a service calls the api, the repository and the adapter. Call the service.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [textImport], patterns: [onlyServiceImports] }],
     },
   },
   {
     files: ['src/**/*.tsx'],
     rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/*-api', '**/*-repository', '**/*-adapter'],
-              allowTypeImports: true,
-              message: 'Only a service calls the api, the repository and the adapter. Call the service.',
-            },
-            {
-              group: ['**/*-service'],
-              allowTypeImports: true,
-              message: 'A screen or component reads data through a hook.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [textImport], patterns: [onlyServiceImports, onlyHookImports] }],
     },
   },
   {
