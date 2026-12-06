@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { categoryService } from "./categories/category-service";
+import { occurrenceService } from "./occurrences/occurrence-service";
 
 type RoutineStartupParams = { databaseReady: boolean };
 
@@ -16,6 +17,7 @@ export const useRoutineStartup = ({ databaseReady }: RoutineStartupParams) => {
 
     categoryService
       .createDefaults({ t })
+      .then(() => occurrenceService.writePastDays({ now: new Date() }))
       .then(() => setState({ ready: true }))
       .catch((error: Error) => setState({ ready: false, error }));
   }, [databaseReady, t]);

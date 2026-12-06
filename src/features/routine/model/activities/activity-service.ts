@@ -1,8 +1,8 @@
+import { createId } from "@/shared/utils/create-id";
+
 import { activityAdapter } from "./activity-adapter";
 import { activityRepository } from "./activity-repository";
 import type { NewActivityParams } from "./activity-types";
-
-const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 const list = async () => {
   const rows = await activityRepository.findAll();
