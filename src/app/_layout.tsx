@@ -17,7 +17,7 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
 import { useDatabaseReady } from "@/shared/db/use-database-ready";
 import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
-import { queryClient } from "@/shared/query/query-client";
+import { queryClient } from "@/shared/react-query/query-client";
 import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
