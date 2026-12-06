@@ -6,3 +6,8 @@ export type AppDay = CalendarDate;
 export type Period = "morning" | "afternoon" | "evening";
 
 export type PeriodStarts = Record<Period, ClockTime>;
+
+export type Settings = {
+  dayEnd: ClockTime;
+  periodStarts: PeriodStarts;
+};

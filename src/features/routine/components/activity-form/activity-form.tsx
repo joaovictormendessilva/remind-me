@@ -19,8 +19,9 @@ import { NameField } from "./name-field";
 import { RepetitionField } from "./repetition-field";
 import { TimingField } from "./timing-field";
 import type { NewActivityParams } from "../../model/activities/activity-types";
-import { useRoutineMemory } from "../../model/routine-memory-provider";
 import { scheduleRules } from "../../model/schedule/schedule-rules";
+import { defaultSettings } from "../../model/settings/settings-constants";
+import { useSettings } from "../../model/settings/use-settings";
 
 const scrollMarginTop = 12;
 
@@ -57,7 +58,8 @@ type ActivityFormProps = {
 
 export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
   const { t } = useTranslation();
-  const { dayEnd } = useRoutineMemory();
+  const { data: settings = defaultSettings } = useSettings();
+  const { dayEnd } = settings;
   const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd });
   const form = useForm<ActivityFormValues, unknown, NewActivityParams>({
     defaultValues: { ...emptyValues, startOn: today },

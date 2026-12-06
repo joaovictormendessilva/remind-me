@@ -103,15 +103,19 @@ src/features/routine/
     │   └── occurrence-service.ts
     ├── schedule/                      → which occurrences exist on a day
     │   ├── schedule-types.ts          → OccurrenceStatus
-    │   ├── schedule-rules.ts          → toAppDay, occursOn, statusOn, daySections
+    │   ├── schedule-rules.ts          → toAppDay, occursOn, happensOn, statusOn, daySections
     │   ├── schedule-rules.test.ts
     │   └── schedule-service.ts
     ├── settings/                      → periods, day end, week start
     │   ├── settings-types.ts          → AppDay, Period, PeriodStarts
-    │   └── settings-constants.ts      → default period starts and day end
+    │   ├── settings-constants.ts      → default period starts and day end
+    │   ├── settings-repository.ts
+    │   ├── settings-adapter.ts        → rows → Settings, defaults when a key is missing
+    │   ├── settings-service.ts
+    │   └── use-settings.ts
     ├── notifications/                 → planner (rules) and reconciler (expo-notifications)
     ├── insights/                      → dashboard calculations
-    └── routine-memory-provider.tsx    → keeps every subject in memory until SQLite comes in
+    └── use-routine-startup.ts         → app open: default categories, past days
 ```
 
 The tree is the target. Files are created when their code is written. A subject folder exists from its first file, so a file never moves when its subject grows.
@@ -119,7 +123,7 @@ The tree is the target. Files are created when their code is written. A subject 
 Where code goes:
 
 - **`routine/` only has `components/` and `model/`.** There is no `routine/hooks/`, `routine/contexts/`, `routine/services/` or `routine/utils/`: that code goes to its subject in `model/`.
-- **A file with the `routine-` prefix keeps every subject together.** Only the memory provider does that, and it goes away with SQLite. Anything that belongs to one subject moves to that subject.
+- **A file at the root of `model/` joins several subjects** (`use-routine-startup.ts`). Anything that belongs to one subject goes to that subject.
 - **A screen folder inside `components/`** groups what only that screen uses, `.ts` files included (`activity-form-types.ts`). A component used by more than one screen sits directly in `components/`.
 - **`-schema` means Drizzle tables.** Form checks with zod end in `-validation`.
 - **HTTP adds files, not folders.** A subject that talks to a server gets `<subject>-api.ts` and `<subject>-api-types.ts` next to (or in place of) the repository. The adapter, service, hook and rules do not change.
@@ -172,7 +176,7 @@ screen → hook → service → repository → db client
   - A `.tsx` file cannot import a `-service`, `-api`, `-repository` or `-adapter` file. A `use-*.ts` file cannot import an `-api`, `-repository` or `-adapter` file. The check works with `@/`, `./` and `../` paths.
   - `import type` is always allowed: a component can use the type of any layer, but it cannot call that layer.
   - `-api-types` files are not blocked, because they only hold types and constants.
-  - `-rules` files are not blocked. They are pure, and the screens use them while the data lives in memory.
+  - `-rules` files are not blocked. They are pure, and the screens use them to build the day from the data the hooks return.
   - **An exception is a conscious decision.** Write `// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- <reason>` on the line, and give the reason in the commit. If the same exception shows up again, the rule is wrong and it changes here.
 - **Client and schema:** the Drizzle instance in `shared/db` is created without the schema object, so `shared` never imports from `features` (L1.3). Each subject keeps its tables in `<subject>-schema.ts`, and `drizzle.config.ts` reads them all with a glob. Repositories import the tables of their own subject. The relational query API (`db.query.*`) is not used.
 

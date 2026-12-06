@@ -1,6 +1,6 @@
 import type { ClockTime } from "@/shared/utils/date-time";
 
-import type { Period, PeriodStarts } from "./settings-types";
+import type { Period, PeriodStarts, Settings } from "./settings-types";
 
 export const periods = ["morning", "afternoon", "evening"] as const satisfies readonly Period[];
 
@@ -11,3 +11,8 @@ export const defaultPeriodStarts = {
 } as const satisfies PeriodStarts;
 
 export const defaultDayEnd: ClockTime = "00:00";
+
+export const defaultSettings = {
+  dayEnd: defaultDayEnd,
+  periodStarts: defaultPeriodStarts,
+} as const satisfies Settings;

@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { RoutineMemoryProvider } from "@/features/routine/model/routine-memory-provider";
 import { useRoutineStartup } from "@/features/routine/model/use-routine-startup";
 import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
@@ -66,19 +65,17 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider>
-          <RoutineMemoryProvider>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: colors[scheme].background },
-              }}
-            >
-              <Stack.Screen
-                name="activity/new"
-                options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-              />
-            </Stack>
-          </RoutineMemoryProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors[scheme].background },
+            }}
+          >
+            <Stack.Screen
+              name="activity/new"
+              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            />
+          </Stack>
           <StatusBar style="auto" />
         </ThemeProvider>
       </GestureHandlerRootView>
