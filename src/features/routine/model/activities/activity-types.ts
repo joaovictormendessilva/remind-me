@@ -14,7 +14,7 @@ export type ActivityRepeat =
 export type Activity = {
   id: string;
   name: string;
-  categoryId: string;
+  categoryId: string | null;
   timing: ActivityTiming;
   repeat: ActivityRepeat;
   createdAt: string;

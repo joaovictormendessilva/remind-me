@@ -8,6 +8,7 @@ import { DaySummary } from "@/features/routine/components/today/day-summary";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/today/week-strip";
+import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useRoutineMemory } from "@/features/routine/model/routine-memory-provider";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
@@ -19,7 +20,9 @@ import { useNow } from "@/shared/utils/use-now";
 
 export default function TodayScreen() {
   const { t } = useTranslation();
-  const { activities, dayEnd, periodStarts } = useRoutineMemory();
+  const { dayEnd, periodStarts } = useRoutineMemory();
+  const activitiesQuery = useActivities();
+  const activities = activitiesQuery.data ?? [];
   const { data: categories = [] } = useCategories();
   const now = useNow();
   const today = scheduleRules.toAppDay({ moment: now, dayEnd });
@@ -43,7 +46,7 @@ export default function TodayScreen() {
         />
         {entries.length > 0 && <DaySummary lateCount={lateCount} totalCount={entries.length} />}
       </View>
-      {activities.length === 0 && (
+      {activitiesQuery.isSuccess && activities.length === 0 && (
         <View className="flex-1 justify-center">
           <EmptyState
             icon="sun"
