@@ -28,9 +28,10 @@ const SnackbarContext = createContext<SnackbarContextValue | null>(null);
 
 type SnackbarProviderProps = PropsWithChildren<{
   position?: SnackbarPosition;
+  bottomSpace?: number;
 }>;
 
-export function SnackbarProvider({ position = "bottom", children }: SnackbarProviderProps) {
+export function SnackbarProvider({ position = "bottom", bottomSpace = 0, children }: SnackbarProviderProps) {
   const insets = useSafeAreaInsets();
   const [snackbar, setSnackbar] = useState<Snackbar | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -66,7 +67,7 @@ export function SnackbarProvider({ position = "bottom", children }: SnackbarProv
         <View
           pointerEvents="box-none"
           className="absolute inset-x-4"
-          style={position === "top" ? { top: insets.top + edgeGap } : { bottom: edgeGap }}
+          style={position === "top" ? { top: insets.top + edgeGap } : { bottom: insets.bottom + bottomSpace + edgeGap }}
         >
           {snackbar && (
             <Animated.View key={snackbar.id} entering={position === "top" ? FadeInUp : FadeInDown} exiting={FadeOut}>

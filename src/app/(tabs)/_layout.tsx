@@ -7,6 +7,7 @@ import { FloatingFooter } from "@/shared/components/floating-footer";
 import { Icon } from "@/shared/components/icon";
 import { SnackbarProvider } from "@/shared/components/snackbar";
 import { TabButton } from "@/shared/components/tab-button";
+import { floatingTabBarHeight } from "@/shared/constants/layout";
 import { routes } from "@/shared/constants/routes";
 
 export default function TabsLayout() {
@@ -14,7 +15,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs style={{ flex: 1 }}>
-      <SnackbarProvider>
+      <SnackbarProvider bottomSpace={floatingTabBarHeight}>
         <TabSlot />
       </SnackbarProvider>
 
