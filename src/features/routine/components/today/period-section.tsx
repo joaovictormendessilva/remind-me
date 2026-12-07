@@ -6,9 +6,11 @@ import { Text } from "@/shared/components/text";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import { ActivityRow } from "./activity-row";
+import type { OpenEntryParams } from "./entry-actions-sheet";
 import type { Category } from "../../model/categories/category-types";
+import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DaySection } from "../../model/schedule/schedule-rules";
-import type { PeriodStarts } from "../../model/settings/settings-types";
+import type { AppDay, PeriodStarts } from "../../model/settings/settings-types";
 
 const periodLooks = {
   morning: {
@@ -38,9 +40,12 @@ type PeriodSectionProps = {
   section: DaySection;
   categories: Category[];
   periodStarts: PeriodStarts;
+  day: AppDay;
+  today: AppDay;
+  onOpenEntry: (params: OpenEntryParams) => void;
 };
 
-export function PeriodSection({ section, categories, periodStarts }: PeriodSectionProps) {
+export function PeriodSection({ section, categories, periodStarts, day, today, onOpenEntry }: PeriodSectionProps) {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
   const { period, entries } = section;
@@ -72,16 +77,21 @@ export function PeriodSection({ section, categories, periodStarts }: PeriodSecti
             <Text variant="small-strong">{entries.length}</Text>
           </View>
         </View>
-        <View className="px-3.5 py-0.5">
-          {entries.map((entry, index) => (
-            <ActivityRow
-              key={entry.occurrence?.id ?? entry.activity.id}
-              entry={entry}
-              category={categories.find(({ id }) => id === entry.activity.categoryId)}
-              headClassName={look.head}
-              isFirst={index === 0}
-            />
-          ))}
+        <View>
+          {entries.map((entry, index) => {
+            const category = categories.find(({ id }) => id === entry.activity.categoryId);
+            const hasActions = occurrenceRules.actionsFor({ entry, day, today }).length > 0;
+
+            return (
+              <ActivityRow
+                key={entry.occurrence?.id ?? entry.activity.id}
+                entry={entry}
+                category={category}
+                isFirst={index === 0}
+                onPress={hasActions ? () => onOpenEntry({ entry, category }) : undefined}
+              />
+            );
+          })}
         </View>
       </View>
     </View>

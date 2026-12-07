@@ -8,10 +8,12 @@ type ListRowProps = {
   description?: string;
   icon?: IconName;
   value?: string;
+  hasChevron?: boolean;
+  disabled?: boolean;
   onPress?: () => void;
 };
 
-export function ListRow({ title, description, icon, value, onPress }: ListRowProps) {
+export function ListRow({ title, description, icon, value, hasChevron = true, disabled = false, onPress }: ListRowProps) {
   const className = "-mx-2 min-h-12 flex-row items-center gap-3 rounded-md px-2 py-2";
 
   const body = (
@@ -30,7 +32,7 @@ export function ListRow({ title, description, icon, value, onPress }: ListRowPro
           {value}
         </Text>
       )}
-      {onPress && <Icon name="chevron-right" size="sm" color="text-muted" />}
+      {onPress && hasChevron && <Icon name="chevron-right" size="sm" color="text-muted" />}
     </>
   );
 
@@ -41,8 +43,10 @@ export function ListRow({ title, description, icon, value, onPress }: ListRowPro
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      className={`${className} active:bg-accent-soft`}
+      className={`${className} active:bg-pressed ${disabled ? "opacity-50" : ""}`}
     >
       {body}
     </Pressable>

@@ -131,7 +131,12 @@ const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => 
   return minuteOfDay({ moment: now, dayEnd: params.dayEnd }) > lastOnTimeMinute(params) ? "late" : "pending";
 };
 
-const savedTiming = (activity: Activity, occurrence: Occurrence): ActivityTiming => {
+type SavedTimingParams = {
+  activity: Activity;
+  occurrence: Occurrence;
+};
+
+const savedTiming = ({ activity, occurrence }: SavedTimingParams): ActivityTiming => {
   const toleranceMinutes = activity.timing.kind === "time" ? activity.timing.toleranceMinutes : 0;
 
   if (occurrence.time) return { kind: "time", time: occurrence.time, toleranceMinutes };
@@ -142,15 +147,21 @@ const savedTiming = (activity: Activity, occurrence: Occurrence): ActivityTiming
 
 type DayParams = Omit<StatusOnParams, "timing">;
 
-const toSavedEntry = (activity: Activity, occurrence: Occurrence, params: DayParams): DayEntry => {
-  const timing = savedTiming(activity, occurrence);
+type SavedEntryParams = DayParams & SavedTimingParams;
+
+type CalculatedEntryParams = DayParams & {
+  activity: Activity;
+};
+
+const toSavedEntry = ({ activity, occurrence, ...params }: SavedEntryParams): DayEntry => {
+  const timing = savedTiming({ activity, occurrence });
   const { status } = occurrence;
   const isFinal = status === "done" || status === "skipped" || status === "notDone";
 
   return { activity, occurrence, timing, status: isFinal ? status : statusOn({ ...params, timing }) };
 };
 
-const toCalculatedEntry = (activity: Activity, params: DayParams): DayEntry => ({
+const toCalculatedEntry = ({ activity, ...params }: CalculatedEntryParams): DayEntry => ({
   activity,
   occurrence: null,
   timing: activity.timing,
@@ -164,7 +175,7 @@ const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySect
     .flatMap((occurrence) => {
       const activity = activities.find(({ id }) => id === occurrence.activityId);
 
-      return activity ? [toSavedEntry(activity, occurrence, params)] : [];
+      return activity ? [toSavedEntry({ ...params, activity, occurrence })] : [];
     });
 
   if (frozenUntil !== null && day <= frozenUntil) return savedEntries;
@@ -173,7 +184,7 @@ const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySect
     occurrences.some((occurrence) => occurrence.activityId === activity.id && occurrence.originDay === day);
   const calculatedEntries = activities
     .filter((activity) => happensOn({ activity, day }) && !hasRow(activity))
-    .map((activity) => toCalculatedEntry(activity, params));
+    .map((activity) => toCalculatedEntry({ ...params, activity }));
 
   return [...savedEntries, ...calculatedEntries];
 };

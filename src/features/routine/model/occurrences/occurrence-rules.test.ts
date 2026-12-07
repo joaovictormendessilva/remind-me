@@ -3,6 +3,7 @@ import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "
 import { occurrenceRules } from "./occurrence-rules";
 import type { Occurrence } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
+import type { DayEntry } from "../schedule/schedule-rules";
 import { defaultPeriodStarts } from "../settings/settings-constants";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
@@ -246,5 +247,33 @@ describe("occurrenceRules.todayToWriteBeforeChange, on Saturday Dec 5", () => {
     const result = occurrenceRules.todayToWriteBeforeChange({ ...base, activities: [activity({ repeat })], now: saturdayMorning });
 
     expect(result).toEqual([]);
+  });
+});
+
+describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
+  const today = "2026-12-05";
+  const entry = (status: DayEntry["status"], occurrence: Occurrence | null = null): DayEntry => ({
+    activity: activity(),
+    occurrence,
+    timing: activity().timing,
+    status,
+  });
+
+  it("offers done now for a pending or late card today", () => {
+    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(["doneNow"]);
+    expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(["doneNow"]);
+  });
+
+  it("offers undo for a card done or skipped today", () => {
+    const done = row({ day: today, originDay: today, status: "done" });
+    const skipped = row({ day: today, originDay: today, status: "skipped" });
+
+    expect(occurrenceRules.actionsFor({ entry: entry("done", done), day: today, today })).toEqual(["undo"]);
+    expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: today, today })).toEqual(["undo"]);
+  });
+
+  it("offers nothing on Dec 4 or Dec 6, even for a pending card", () => {
+    expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: "2026-12-04", today })).toEqual([]);
+    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: "2026-12-06", today })).toEqual([]);
   });
 });

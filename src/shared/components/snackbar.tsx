@@ -18,6 +18,7 @@ type Snackbar = SnackbarOptions & { id: number };
 
 type SnackbarContextValue = {
   show: (options: SnackbarOptions) => void;
+  hide: () => void;
 };
 
 export type SnackbarPosition = "top" | "bottom";
@@ -61,7 +62,7 @@ export function SnackbarProvider({ position = "bottom", bottomSpace = 0, childre
   };
 
   return (
-    <SnackbarContext value={{ show }}>
+    <SnackbarContext value={{ show, hide }}>
       <View className="flex-1">
         {children}
         <View

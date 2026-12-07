@@ -68,6 +68,8 @@ export const addDays = (date: CalendarDate, amount: number): CalendarDate => {
 
 export const toClockTime = ({ hours, minutes }: ClockTimeParams): ClockTime => `${padTwoDigits(hours)}:${padTwoDigits(minutes)}`;
 
+export const clockTimeOf = (moment: Date): ClockTime => toClockTime({ hours: moment.getHours(), minutes: moment.getMinutes() });
+
 export const parseClockTime = (time: ClockTime) => {
   const [hours, minutes] = time.split(":").map(Number);
 

@@ -5,6 +5,10 @@ import { db, type DbTransaction } from "@/shared/db/db-client";
 import { occurrences, type OccurrenceRow } from "./occurrence-schema";
 import type { AppDay } from "../settings/settings-types";
 
+type FindByIdParams = {
+  id: string;
+};
+
 type FindByDayParams = {
   day: AppDay;
 };
@@ -23,7 +27,13 @@ type MarkNotDoneParams = {
   tx: DbTransaction;
 };
 
+const findById = ({ id }: FindByIdParams) => db.select().from(occurrences).where(eq(occurrences.id, id)).get();
+
 const findByDay = ({ day }: FindByDayParams) => db.select().from(occurrences).where(eq(occurrences.day, day));
+
+const insert = (row: OccurrenceRow) => db.insert(occurrences).values(row);
+
+const update = (row: OccurrenceRow) => db.update(occurrences).set(row).where(eq(occurrences.id, row.id));
 
 const findAfter = ({ day }: FindAfterParams) =>
   db.select().from(occurrences).where(or(gt(occurrences.day, day), gt(occurrences.originDay, day)));
@@ -41,8 +51,11 @@ const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
 };
 
 export const occurrenceRepository = {
+  findById,
   findByDay,
   findAfter,
+  insert,
+  update,
   insertMany,
   markNotDone,
 };

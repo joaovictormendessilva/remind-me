@@ -5,23 +5,27 @@ import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 
 const badges = {
-  late: { label: "today.late", icon: "clock-alert", color: "late-ink", background: "bg-late-soft" },
-  notDone: { label: "today.notDone", icon: "circle-slash", color: "text-muted", background: "bg-category-graphite-tile" },
+  late: { label: "today.late", icon: "clock-alert", iconColor: "late-ink", textColor: "late-ink" },
+  done: { label: "today.doneAt", icon: "check", iconColor: "done-ink", textColor: "text-muted" },
+  notDone: { label: "today.notDone", icon: "circle-slash", iconColor: "text-muted", textColor: "text-muted" },
 } as const;
 
+export type BadgeStatus = keyof typeof badges;
+
 type StatusBadgeProps = {
-  status: keyof typeof badges;
+  status: BadgeStatus;
+  time?: string;
 };
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({ status, time }: StatusBadgeProps) {
   const { t } = useTranslation();
-  const { label, icon, color, background } = badges[status];
+  const { label, icon, iconColor, textColor } = badges[status];
 
   return (
-    <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${background}`}>
-      <Icon name={icon} size="sm" color={color} />
-      <Text variant="small-strong" color={color}>
-        {t(label)}
+    <View className="flex-row items-center gap-1">
+      <Icon name={icon} size="sm" color={iconColor} />
+      <Text variant="small-strong" color={textColor}>
+        {t(label, { time: time ?? "" })}
       </Text>
     </View>
   );

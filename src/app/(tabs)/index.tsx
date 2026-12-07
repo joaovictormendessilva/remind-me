@@ -1,10 +1,11 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { BackgroundBubbles } from "@/features/routine/components/today/background-bubbles";
 import { DaySummary } from "@/features/routine/components/today/day-summary";
+import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/today/week-strip";
@@ -37,6 +38,8 @@ export default function TodayScreen() {
   const sections = scheduleRules.daySections({ activities, occurrences, frozenUntil, day, now, dayEnd, periodStarts });
   const entries = sections.flatMap((section) => section.entries);
   const lateCount = entries.filter(({ status }) => status === "late").length;
+  const doneCount = entries.filter(({ status }) => status === "done").length;
+  const entryActions = useRef<EntryActionsHandle>(null);
   const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
   return (
@@ -50,7 +53,7 @@ export default function TodayScreen() {
           hasActivities={hasActivities}
           onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
         />
-        {entries.length > 0 && <DaySummary lateCount={lateCount} totalCount={entries.length} />}
+        {entries.length > 0 && <DaySummary doneCount={doneCount} lateCount={lateCount} totalCount={entries.length} />}
       </View>
       {activitiesQuery.isSuccess && activities.length === 0 && (
         <View className="flex-1 justify-center">
@@ -68,8 +71,17 @@ export default function TodayScreen() {
         </View>
       )}
       {sections.map((section) => (
-        <PeriodSection key={section.period} section={section} categories={categories} periodStarts={periodStarts} />
+        <PeriodSection
+          key={section.period}
+          section={section}
+          categories={categories}
+          periodStarts={periodStarts}
+          day={day}
+          today={today}
+          onOpenEntry={(params) => entryActions.current?.open(params)}
+        />
       ))}
+      <EntryActionsSheet ref={entryActions} day={day} today={today} />
     </Screen>
   );
 }

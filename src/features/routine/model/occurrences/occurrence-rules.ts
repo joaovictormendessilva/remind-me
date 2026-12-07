@@ -2,7 +2,7 @@ import { addDays, type ClockTime } from "@/shared/utils/date-time";
 
 import type { NewOccurrence, Occurrence } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
-import { scheduleRules } from "../schedule/schedule-rules";
+import { scheduleRules, type DayEntry } from "../schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../settings/settings-types";
 
 export type PastDaysParams = {
@@ -17,6 +17,14 @@ export type PastDaysResult = {
   newOccurrences: NewOccurrence[];
   notDoneIds: string[];
   frozenUntil: AppDay;
+};
+
+export type EntryAction = "doneNow" | "undo";
+
+export type ActionsForParams = {
+  entry: DayEntry;
+  day: AppDay;
+  today: AppDay;
 };
 
 export type TodayBeforeChangeParams = {
@@ -87,7 +95,16 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
+const actionsFor = ({ entry, day, today }: ActionsForParams): EntryAction[] => {
+  if (day !== today) return [];
+  if (entry.status === "pending" || entry.status === "late") return ["doneNow"];
+  if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
+
+  return [];
+};
+
 export const occurrenceRules = {
+  actionsFor,
   pastDaysToWrite,
   toNewOccurrence,
   todayToWriteBeforeChange,

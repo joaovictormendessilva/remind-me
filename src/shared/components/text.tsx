@@ -14,7 +14,7 @@ const variantClasses = {
 
 type TextColor = Extract<
   ColorToken,
-  "text" | "text-muted" | "title-ink" | "accent" | "accent-ink" | "on-accent" | "on-inverse" | "inverse-accent" | "danger" | "late-ink"
+  "text" | "text-muted" | "title-ink" | "accent" | "accent-ink" | "on-accent" | "on-inverse" | "inverse-accent" | "danger" | "late-ink" | "done-ink"
 >;
 
 const colorClasses: Record<TextColor, string> = {
@@ -28,6 +28,7 @@ const colorClasses: Record<TextColor, string> = {
   "inverse-accent": "text-inverse-accent",
   danger: "text-danger",
   "late-ink": "text-late-ink",
+  "done-ink": "text-done-ink",
 };
 
 const alignClasses = {
