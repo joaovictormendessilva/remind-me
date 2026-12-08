@@ -5,6 +5,7 @@ import type { Occurrence } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
 import type { DayEntry } from "../schedule/schedule-rules";
 import { defaultPeriodStarts } from "../settings/settings-constants";
+import type { Period } from "../settings/settings-types";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
   const moment = toLocalDate(date);
@@ -261,11 +262,18 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     status,
   });
 
-  it("offers done now, done at another time and skip for a pending or late card today", () => {
-    const open = ["doneNow", "doneAtTime", "skip"];
+  it("offers done now, done at another time, postpone and skip for a pending or late card today", () => {
+    const open = ["doneNow", "doneAtTime", "postpone", "skip"];
 
     expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(open);
     expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(open);
+  });
+
+  it("offers postpone in the morning, but not in the evening, which has no period after it", () => {
+    const inPeriod = (period: Period): DayEntry => ({ ...entry("pending"), timing: { kind: "period", period } });
+
+    expect(occurrenceRules.actionsFor({ entry: inPeriod("morning"), day: today, today })).toContain("postpone");
+    expect(occurrenceRules.actionsFor({ entry: inPeriod("evening"), day: today, today })).toEqual(["doneNow", "doneAtTime", "skip"]);
   });
 
   it("offers undo for a card done or skipped today", () => {
@@ -303,7 +311,6 @@ describe("occurrenceRules.firstDoneTime, Monday Dec 7 at 20:30, day ending at 04
 });
 
 describe("occurrenceRules.isFutureTime, Monday Dec 7 at 20:30, day ending at 04:00", () => {
-
   it("19:10 and 20:30 already came", () => {
     expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "19:10" })).toBe(false);
     expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "20:30" })).toBe(false);
@@ -312,5 +319,54 @@ describe("occurrenceRules.isFutureTime, Monday Dec 7 at 20:30, day ending at 04:
   it("20:31 and 01:30 of tonight did not come yet", () => {
     expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "20:31" })).toBe(true);
     expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "01:30" })).toBe(true);
+  });
+});
+
+describe("occurrenceRules.postponeTime, Monday Dec 7, day ending at 04:00", () => {
+  it("at 20:30, 15 min on one at 08:00, already late, gives 20:45: it counts from now", () => {
+    expect(occurrenceRules.postponeTime({ ...mondayEvening, time: "08:00", minutes: 15 })).toBe("20:45");
+  });
+
+  it("at 20:30, 15 min on one at 22:55, still to come, gives 23:10: it counts from its time", () => {
+    expect(occurrenceRules.postponeTime({ ...mondayEvening, time: "22:55", minutes: 15 })).toBe("23:10");
+  });
+
+  it("at 23:50, 15 min on one at 23:50 gives 00:05 of tonight, still Monday", () => {
+    expect(occurrenceRules.postponeTime({ ...mondayEvening, now: clock("2026-12-07", "23:50"), time: "23:50", minutes: 15 })).toBe("00:05");
+  });
+
+  it("at 03:50 of Tuesday Dec 8, still Monday, 5 min gives 03:55 and 10 min would pass the day end", () => {
+    const night = { ...mondayEvening, now: clock("2026-12-08", "03:50"), time: "01:00" as const };
+
+    expect(occurrenceRules.postponeTime({ ...night, minutes: 5 })).toBe("03:55");
+    expect(occurrenceRules.postponeTime({ ...night, minutes: 10 })).toBeNull();
+  });
+});
+
+describe("occurrenceRules.postponeFieldsOf", () => {
+  const entryOf = (occurrence: Occurrence | null, timing: DayEntry["timing"]): DayEntry => ({
+    activity: activity(),
+    occurrence,
+    timing,
+    status: "pending",
+  });
+
+  it("a card not saved yet gives the activity time and 0 postpones", () => {
+    const entry = entryOf(null, activity().timing);
+
+    expect(occurrenceRules.postponeFieldsOf({ entry })).toEqual({ time: "08:00", period: null, postponeCount: 0 });
+  });
+
+  it("a card already postponed once, now at 20:45, gives 20:45 and 1 postpone", () => {
+    const occurrence = row({ status: "pending", time: "20:45", postponeCount: 1 });
+    const entry = entryOf(occurrence, { kind: "time", time: "20:45", toleranceMinutes: 15 });
+
+    expect(occurrenceRules.postponeFieldsOf({ entry })).toEqual({ time: "20:45", period: null, postponeCount: 1 });
+  });
+
+  it("a card in the afternoon gives the afternoon and no time", () => {
+    const entry = entryOf(null, { kind: "period", period: "afternoon" });
+
+    expect(occurrenceRules.postponeFieldsOf({ entry })).toEqual({ time: null, period: "afternoon", postponeCount: 0 });
   });
 });

@@ -1,9 +1,9 @@
-import { addDays, toClockTime, type ClockTime } from "@/shared/utils/date-time";
+import { addDays, type ClockTime } from "@/shared/utils/date-time";
 
-import type { NewOccurrence, Occurrence } from "./occurrence-types";
+import { occurrenceRules } from "./occurrence-rules";
+import type { NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
-import { periods } from "../settings/settings-constants";
 import type { AppDay, Period } from "../settings/settings-types";
 
 export type BlockedReason =
@@ -19,6 +19,7 @@ export type BlockedReason =
   | "otherDay"
   | "pastDayEnd"
   | "noNextPeriod"
+  | "notLastPostpone"
   | "sameTimeTaken";
 
 export type ActionResult<T> = { ok: true; occurrence: T } | { ok: false; reason: BlockedReason };
@@ -37,6 +38,8 @@ export type ConfirmParams<T> = Clock & { occurrence: T; doneAt: Date; timezone: 
 export type DoneEarlyParams<T> = Clock & { occurrence: T; activity: Activity; timezone: string };
 
 export type PostponeParams<T> = Clock & { occurrence: T; minutes: number };
+
+export type UndoPostponeParams<T> = Clock & { occurrence: T; previous: PostponeFields };
 
 export type EditThisParams<T> = Clock & { occurrence: T; timing: NewTiming };
 
@@ -58,8 +61,6 @@ export type CorrectPastDayParams<T> = Clock & { occurrence: T; timezone: string 
     | { result: "done"; doneAt: Date }
     | { result: "skipped" }
   );
-
-const minutesPerDay = 24 * 60;
 
 const todayOf = ({ now, dayEnd }: Clock) => scheduleRules.toAppDay({ moment: now, dayEnd });
 
@@ -104,16 +105,6 @@ const doneEarly = <T extends AnyOccurrence>({ occurrence, activity, timezone, ..
   return done({ ...occurrence, ...doneFields(clock.now, timezone, clock.now), doneEarly: true });
 };
 
-const postponeTime = (minutes: number, clock: Clock) => {
-  const nowMinute = scheduleRules.minuteOfDay({ moment: clock.now, dayEnd: clock.dayEnd });
-
-  if (nowMinute + minutes >= minutesPerDay) return null;
-
-  const later = new Date(clock.now.getTime() + minutes * 60 * 1000);
-
-  return toClockTime({ hours: later.getHours(), minutes: later.getMinutes() });
-};
-
 const postpone = <T extends AnyOccurrence>({ occurrence, minutes, ...clock }: PostponeParams<T>): ActionResult<T> => {
   if (occurrence.day !== todayOf(clock)) return blocked("notToday");
   if (occurrence.status !== "pending") return blocked("notPending");
@@ -121,14 +112,23 @@ const postpone = <T extends AnyOccurrence>({ occurrence, minutes, ...clock }: Po
   const postponeCount = occurrence.postponeCount + 1;
 
   if (occurrence.period !== null) {
-    const next = periods[periods.indexOf(occurrence.period) + 1];
+    const next = occurrenceRules.nextPeriodOf(occurrence.period);
 
     return next ? done({ ...occurrence, period: next, postponeCount }) : blocked("noNextPeriod");
   }
 
-  const time = postponeTime(minutes, clock);
+  const time =
+    occurrence.time && occurrenceRules.postponeTime({ day: occurrence.day, time: occurrence.time, minutes, ...clock });
 
   return time ? done({ ...occurrence, time, postponeCount }) : blocked("pastDayEnd");
+};
+
+const undoPostpone = <T extends AnyOccurrence>({ occurrence, previous, ...clock }: UndoPostponeParams<T>): ActionResult<T> => {
+  if (occurrence.day !== todayOf(clock)) return blocked("notToday");
+  if (occurrence.status !== "pending") return blocked("notPending");
+  if (occurrence.postponeCount !== previous.postponeCount + 1) return blocked("notLastPostpone");
+
+  return done({ ...occurrence, ...previous });
 };
 
 const editThis = <T extends AnyOccurrence>({ occurrence, timing, ...clock }: EditThisParams<T>): ActionResult<T> => {
@@ -211,6 +211,7 @@ export const occurrenceActions = {
   confirm,
   doneEarly,
   postpone,
+  undoPostpone,
   editThis,
   reschedule,
   skip,

@@ -24,3 +24,5 @@ export type Occurrence = {
 };
 
 export type NewOccurrence = Omit<Occurrence, "id">;
+
+export type PostponeFields = Pick<Occurrence, "time" | "period" | "postponeCount">;

@@ -1,6 +1,7 @@
 import {
   addDays,
   calendarDateOf,
+  minutesPerDay,
   parseClockTime,
   toClockTime,
   toLocalDate,
@@ -63,8 +64,6 @@ export type DaySection = {
   period: Period;
   entries: DayEntry[];
 };
-
-const minutesPerDay = 24 * 60;
 
 const toMinutes = (time: ClockTime) => {
   const { hours, minutes } = parseClockTime(time);

@@ -1,9 +1,10 @@
-import { addDays, clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
+import { addDays, clockTimeOf, minutesPerDay, type ClockTime } from "@/shared/utils/date-time";
 
-import type { NewOccurrence, Occurrence } from "./occurrence-types";
+import type { NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
 import type { Activity, ActivityTiming } from "../activities/activity-types";
 import { scheduleRules, type DayEntry, type MomentOfParams } from "../schedule/schedule-rules";
-import type { AppDay, PeriodStarts } from "../settings/settings-types";
+import { periods } from "../settings/settings-constants";
+import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
 export type PastDaysParams = {
   activities: Activity[];
@@ -19,7 +20,7 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "doneAtTime" | "skip" | "undo";
+export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "skip" | "undo";
 
 export type ActionsForParams = {
   entry: DayEntry;
@@ -35,6 +36,18 @@ export type FirstDoneTimeParams = {
 };
 
 export type IsFutureTimeParams = MomentOfParams & { now: Date };
+
+export type PostponeTimeParams = {
+  day: AppDay;
+  time: ClockTime;
+  minutes: number;
+  now: Date;
+  dayEnd: ClockTime;
+};
+
+export type PostponeFieldsOfParams = {
+  entry: DayEntry;
+};
 
 export type TodayBeforeChangeParams = {
   activities: Activity[];
@@ -104,9 +117,17 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
+const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "skip"];
+
+const nextPeriodOf = (period: Period) => periods[periods.indexOf(period) + 1] ?? null;
+
+const canPostpone = (timing: ActivityTiming) => timing.kind === "time" || nextPeriodOf(timing.period) !== null;
+
 const actionsFor = ({ entry, day, today }: ActionsForParams): EntryAction[] => {
   if (day !== today) return [];
-  if (entry.status === "pending" || entry.status === "late") return ["doneNow", "doneAtTime", "skip"];
+  if (entry.status === "pending" || entry.status === "late") {
+    return canPostpone(entry.timing) ? openActions : openActions.filter((action) => action !== "postpone");
+  }
   if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
 
   return [];
@@ -121,11 +142,29 @@ const firstDoneTime = ({ timing, day, now, dayEnd }: FirstDoneTimeParams): Clock
   return timing.time;
 };
 
+const postponeTime = ({ day, time, minutes, now, dayEnd }: PostponeTimeParams) => {
+  const scheduled = scheduleRules.momentOf({ day, time, dayEnd });
+  const from = scheduled > now ? scheduled : now;
+
+  if (scheduleRules.minuteOfDay({ moment: from, dayEnd }) + minutes >= minutesPerDay) return null;
+
+  return clockTimeOf(new Date(from.getTime() + minutes * 60 * 1000));
+};
+
+const postponeFieldsOf = ({ entry }: PostponeFieldsOfParams): PostponeFields => ({
+  time: entry.timing.kind === "time" ? entry.timing.time : null,
+  period: entry.timing.kind === "period" ? entry.timing.period : null,
+  postponeCount: entry.occurrence?.postponeCount ?? 0,
+});
+
 export const occurrenceRules = {
   actionsFor,
   firstDoneTime,
   isFutureTime,
+  nextPeriodOf,
   pastDaysToWrite,
+  postponeFieldsOf,
+  postponeTime,
   toNewOccurrence,
   todayToWriteBeforeChange,
 };

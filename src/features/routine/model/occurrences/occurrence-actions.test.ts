@@ -138,6 +138,12 @@ describe("occurrenceActions.postpone, on Saturday Dec 5", () => {
     expect(result).toEqual({ ok: true, occurrence: today({ time: "09:30", postponeCount: 2 }) });
   });
 
+  it("at 09:00, 15 min on one at 10:00 moves it to 10:15: it counts from its time, not from now", () => {
+    const result = occurrenceActions.postpone({ ...base, occurrence: today({ plannedTime: "10:00", time: "10:00" }), minutes: 15 });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ time: "10:15", postponeCount: 1 }) });
+  });
+
   it("at 23:50, 15 min is blocked: it would pass midnight, the day end", () => {
     const result = occurrenceActions.postpone({ ...base, now: clock(saturday, "23:50"), occurrence: today(), minutes: 15 });
 
@@ -175,6 +181,40 @@ describe("occurrenceActions.postpone, on Saturday Dec 5", () => {
 
   it("one that is already done is blocked", () => {
     expect(reason(occurrenceActions.postpone({ ...base, occurrence: today({ status: "done" }), minutes: 15 }))).toBe("notPending");
+  });
+});
+
+describe("occurrenceActions.undoPostpone, on Saturday Dec 5 at 09:00", () => {
+  const previous = { time: "08:00" as const, period: null, postponeCount: 0 };
+  const postponed = today({ time: "09:15", postponeCount: 1 });
+
+  it("moved from 08:00 to 09:15, goes back to 08:00 and counts 0", () => {
+    expect(occurrenceActions.undoPostpone({ ...base, occurrence: postponed, previous })).toEqual({ ok: true, occurrence: today() });
+  });
+
+  it("a morning activity moved to the afternoon goes back to the morning", () => {
+    const occurrence = today({ time: null, period: "afternoon", postponeCount: 1 });
+    const result = occurrenceActions.undoPostpone({ ...base, occurrence, previous: { time: null, period: "morning", postponeCount: 0 } });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ time: null, period: "morning", postponeCount: 0 }) });
+  });
+
+  it("is blocked when it was postponed again after this one", () => {
+    const occurrence = today({ time: "09:30", postponeCount: 2 });
+
+    expect(reason(occurrenceActions.undoPostpone({ ...base, occurrence, previous }))).toBe("notLastPostpone");
+  });
+
+  it("is blocked when it was done after the postpone", () => {
+    const occurrence = today({ time: "09:15", postponeCount: 1, status: "done" });
+
+    expect(reason(occurrenceActions.undoPostpone({ ...base, occurrence, previous }))).toBe("notPending");
+  });
+
+  it("is blocked on Sunday Dec 6, when the day has passed", () => {
+    const result = occurrenceActions.undoPostpone({ ...base, now: clock("2026-12-06", "09:00"), occurrence: postponed, previous });
+
+    expect(reason(result)).toBe("notToday");
   });
 });
 

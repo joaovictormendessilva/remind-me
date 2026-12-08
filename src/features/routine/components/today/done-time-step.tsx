@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { Button } from "@/shared/components/button";
-import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 import { useNow } from "@/shared/utils/use-now";
 
+import { StepHeader } from "./step-header";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";
@@ -35,20 +35,7 @@ export function DoneTimeStep({ entry, day, disabled, onBack, onConfirm }: DoneTi
 
   return (
     <View className="gap-4">
-      <Pressable
-        accessibilityRole="button"
-        onPress={onBack}
-        hitSlop={8}
-        className="-mx-2 flex-row items-center gap-1 self-start rounded-md px-2 py-1 active:bg-pressed"
-      >
-        <Icon name="chevron-left" size="sm" color="accent-ink" />
-        <Text variant="body-strong" color="accent-ink">
-          {t("today.back")}
-        </Text>
-      </Pressable>
-      <Text variant="body-strong" color="title-ink">
-        {t("today.doneTimeQuestion")}
-      </Text>
+      <StepHeader title={t("today.doneTimeQuestion")} onBack={onBack} />
       <TimePicker value={time} onChange={setTime} minuteStep={1} />
       <View className="gap-2">
         <Button

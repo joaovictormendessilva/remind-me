@@ -6,7 +6,7 @@ import { occurrenceActions, type AnyOccurrence } from "./occurrence-actions";
 import { occurrenceAdapter } from "./occurrence-adapter";
 import { occurrenceRepository } from "./occurrence-repository";
 import { occurrenceRules } from "./occurrence-rules";
-import type { Occurrence } from "./occurrence-types";
+import type { Occurrence, PostponeFields } from "./occurrence-types";
 import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
 import type { Activity } from "../activities/activity-types";
@@ -35,6 +35,17 @@ type ConfirmOccurrenceParams = DayOccurrenceParams & {
 };
 
 type SkipOccurrenceParams = DayOccurrenceParams & {
+  now: Date;
+};
+
+type PostponeOccurrenceParams = DayOccurrenceParams & {
+  now: Date;
+  minutes: number;
+};
+
+type UndoPostponeParams = {
+  occurrence: Occurrence;
+  previous: PostponeFields;
   now: Date;
 };
 
@@ -118,6 +129,26 @@ const skip = async ({ now, ...params }: SkipOccurrenceParams) => {
   return save({ occurrence: result.occurrence });
 };
 
+const postpone = async ({ now, minutes, ...params }: PostponeOccurrenceParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await currentOf(params);
+  const result = occurrenceActions.postpone({ occurrence: current, minutes, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
+const undoPostpone = async ({ occurrence, previous, now }: UndoPostponeParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await readCurrent({ occurrence });
+  const result = occurrenceActions.undoPostpone({ occurrence: current, previous, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
 const writePastDays = async ({ now }: WritePastDaysParams) => {
   const { dayEnd } = await settingsService.get();
   const frozenUntil = await settingsService.getFrozenUntil();
@@ -147,6 +178,8 @@ export const occurrenceService = {
   listByDay,
   confirm,
   skip,
+  postpone,
+  undoPostpone,
   backToPending,
   writePastDays,
 };

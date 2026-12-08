@@ -13,13 +13,16 @@ import { useNow } from "@/shared/utils/use-now";
 
 import { DoneTimeStep } from "./done-time-step";
 import { EntryMeta } from "./entry-meta";
+import { PostponeStep } from "./postpone-step";
 import { TimeChip } from "./time-chip";
 import type { Category } from "../../model/categories/category-types";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { Occurrence } from "../../model/occurrences/occurrence-types";
 import { useBackToPending } from "../../model/occurrences/use-back-to-pending";
 import { useConfirmOccurrence } from "../../model/occurrences/use-confirm-occurrence";
+import { usePostponeOccurrence } from "../../model/occurrences/use-postpone-occurrence";
 import { useSkipOccurrence } from "../../model/occurrences/use-skip-occurrence";
+import { useUndoPostpone } from "../../model/occurrences/use-undo-postpone";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import type { AppDay } from "../../model/settings/settings-types";
 
@@ -32,7 +35,7 @@ export type EntryActionsHandle = {
   open: (params: OpenEntryParams) => void;
 };
 
-type SheetStep = "actions" | "doneTime";
+type SheetStep = "actions" | "doneTime" | "postpone";
 
 type EntryParams = {
   entry: DayEntry;
@@ -42,6 +45,11 @@ type MarkDoneParams = EntryParams & {
   doneTime?: ClockTime;
 };
 
+type PostponeParams = EntryParams & {
+  minutes: number;
+  message: string;
+};
+
 type UndoParams = {
   occurrence: Occurrence;
 };
@@ -49,6 +57,7 @@ type UndoParams = {
 type WithUndoParams = {
   message: string;
   icon: IconName;
+  onUndo: (saved: Occurrence) => void;
 };
 
 type EntryActionsSheetProps = {
@@ -65,6 +74,8 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const confirmOccurrence = useConfirmOccurrence();
   const backToPending = useBackToPending();
   const skipOccurrence = useSkipOccurrence();
+  const postponeOccurrence = usePostponeOccurrence();
+  const undoPostpone = useUndoPostpone();
   const sheet = useRef<SheetHandle>(null);
   const [opened, setOpened] = useState<OpenEntryParams | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -90,9 +101,9 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const undo = ({ occurrence }: UndoParams) =>
     backToPending.mutate({ occurrence, now: new Date() }, { onError: showSaveError });
 
-  const withUndo = ({ message, icon }: WithUndoParams) => ({
+  const withUndo = ({ message, icon, onUndo }: WithUndoParams) => ({
     onSuccess: (saved: Occurrence) =>
-      snackbar.show({ message, icon, action: { label: t("today.undo"), onPress: () => undo({ occurrence: saved }) } }),
+      snackbar.show({ message, icon, action: { label: t("today.undo"), onPress: () => onUndo(saved) } }),
     onError: showSaveError,
   });
 
@@ -102,7 +113,11 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
     closeSheet();
     confirmOccurrence.mutate(
       { activity: entry.activity, occurrence: entry.occurrence, day, now: tappedAt, doneTime },
-      withUndo({ message: t("today.doneMessage", { name: entry.activity.name, time }), icon: "check" }),
+      withUndo({
+        message: t("today.doneMessage", { name: entry.activity.name, time }),
+        icon: "check",
+        onUndo: (saved) => undo({ occurrence: saved }),
+      }),
     );
   };
 
@@ -110,7 +125,25 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
     closeSheet();
     skipOccurrence.mutate(
       { activity: entry.activity, occurrence: entry.occurrence, day, now: new Date() },
-      withUndo({ message: t("today.skipMessage", { name: entry.activity.name }), icon: "skip-forward" }),
+      withUndo({
+        message: t("today.skipMessage", { name: entry.activity.name }),
+        icon: "skip-forward",
+        onUndo: (saved) => undo({ occurrence: saved }),
+      }),
+    );
+  };
+
+  const postpone = ({ entry, minutes, message }: PostponeParams) => {
+    const previous = occurrenceRules.postponeFieldsOf({ entry });
+    closeSheet();
+    postponeOccurrence.mutate(
+      { activity: entry.activity, occurrence: entry.occurrence, day, now: new Date(), minutes },
+      withUndo({
+        message,
+        icon: "alarm-clock",
+        onUndo: (saved) =>
+          undoPostpone.mutate({ occurrence: saved, previous, now: new Date() }, { onError: showSaveError }),
+      }),
     );
   };
 
@@ -123,7 +156,10 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
 
   const { entry, category } = opened;
   const actions = occurrenceRules.actionsFor({ entry, day, today });
-  const { occurrence } = entry;
+  const { occurrence, timing } = entry;
+  const name = entry.activity.name;
+  const nextPeriod = timing.kind === "period" ? occurrenceRules.nextPeriodOf(timing.period) : null;
+  const nextPeriodName = nextPeriod ? t(`periodNames.${nextPeriod}`) : null;
 
   return (
     <Sheet ref={sheet}>
@@ -142,6 +178,17 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
           disabled={isClosing}
           onBack={() => setStep("actions")}
           onConfirm={(time) => markDone({ entry, doneTime: time })}
+        />
+      )}
+      {step === "postpone" && timing.kind === "time" && (
+        <PostponeStep
+          time={timing.time}
+          day={day}
+          disabled={isClosing}
+          onBack={() => setStep("actions")}
+          onPostpone={({ minutes, time }) =>
+            postpone({ entry, minutes, message: t("today.postponeMessage", { name, time: formatTime(time) }) })
+          }
         />
       )}
       {step === "actions" && (
@@ -165,11 +212,36 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
               onPress={() => setStep("doneTime")}
             />
           )}
+          {actions.includes("postpone") && timing.kind === "time" && (
+            <ListRow
+              icon="alarm-clock"
+              title={t("today.postpone")}
+              description={t("today.postponeHint")}
+              disabled={isClosing}
+              onPress={() => setStep("postpone")}
+            />
+          )}
+          {actions.includes("postpone") && nextPeriodName && (
+            <ListRow
+              icon="alarm-clock"
+              title={t("today.postponeToPeriod", { period: nextPeriodName })}
+              description={t("today.onlyToday")}
+              hasChevron={false}
+              disabled={isClosing}
+              onPress={() =>
+                postpone({
+                  entry,
+                  minutes: 0,
+                  message: t("today.postponePeriodMessage", { name, period: nextPeriodName }),
+                })
+              }
+            />
+          )}
           {actions.includes("skip") && (
             <ListRow
               icon="skip-forward"
               title={t("today.skip")}
-              description={t("today.skipHint")}
+              description={t("today.onlyToday")}
               hasChevron={false}
               disabled={isClosing}
               onPress={() => skipToday({ entry })}
