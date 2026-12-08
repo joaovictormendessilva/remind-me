@@ -1,8 +1,8 @@
-import { addDays, type ClockTime } from "@/shared/utils/date-time";
+import { addDays, clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
 
 import type { NewOccurrence, Occurrence } from "./occurrence-types";
-import type { Activity } from "../activities/activity-types";
-import { scheduleRules, type DayEntry } from "../schedule/schedule-rules";
+import type { Activity, ActivityTiming } from "../activities/activity-types";
+import { scheduleRules, type DayEntry, type MomentOfParams } from "../schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../settings/settings-types";
 
 export type PastDaysParams = {
@@ -19,13 +19,22 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "undo";
+export type EntryAction = "doneNow" | "doneAtTime" | "skip" | "undo";
 
 export type ActionsForParams = {
   entry: DayEntry;
   day: AppDay;
   today: AppDay;
 };
+
+export type FirstDoneTimeParams = {
+  timing: ActivityTiming;
+  day: AppDay;
+  now: Date;
+  dayEnd: ClockTime;
+};
+
+export type IsFutureTimeParams = MomentOfParams & { now: Date };
 
 export type TodayBeforeChangeParams = {
   activities: Activity[];
@@ -97,14 +106,25 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
 
 const actionsFor = ({ entry, day, today }: ActionsForParams): EntryAction[] => {
   if (day !== today) return [];
-  if (entry.status === "pending" || entry.status === "late") return ["doneNow"];
+  if (entry.status === "pending" || entry.status === "late") return ["doneNow", "doneAtTime", "skip"];
   if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
 
   return [];
 };
 
+const isFutureTime = ({ now, ...params }: IsFutureTimeParams) => scheduleRules.momentOf(params) > now;
+
+const firstDoneTime = ({ timing, day, now, dayEnd }: FirstDoneTimeParams): ClockTime => {
+  if (timing.kind === "period") return clockTimeOf(now);
+  if (isFutureTime({ day, time: timing.time, now, dayEnd })) return clockTimeOf(now);
+
+  return timing.time;
+};
+
 export const occurrenceRules = {
   actionsFor,
+  firstDoneTime,
+  isFutureTime,
   pastDaysToWrite,
   toNewOccurrence,
   todayToWriteBeforeChange,

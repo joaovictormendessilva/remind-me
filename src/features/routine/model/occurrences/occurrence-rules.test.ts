@@ -51,6 +51,8 @@ const row = (changes: Partial<Occurrence>): Occurrence => ({
 
 const saturdayMorning = clock("2026-12-05", "09:00");
 
+const mondayEvening = { day: "2026-12-07", now: clock("2026-12-07", "20:30"), dayEnd: "04:00" };
+
 describe("occurrenceRules.pastDaysToWrite, on Saturday Dec 5", () => {
   const base = { occurrences: [], now: saturdayMorning, dayEnd: "00:00" };
   const days = (result: ReturnType<typeof occurrenceRules.pastDaysToWrite>) => result.newOccurrences.map(({ day }) => day);
@@ -259,9 +261,11 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     status,
   });
 
-  it("offers done now for a pending or late card today", () => {
-    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(["doneNow"]);
-    expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(["doneNow"]);
+  it("offers done now, done at another time and skip for a pending or late card today", () => {
+    const open = ["doneNow", "doneAtTime", "skip"];
+
+    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(open);
+    expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(open);
   });
 
   it("offers undo for a card done or skipped today", () => {
@@ -275,5 +279,38 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
   it("offers nothing on Dec 4 or Dec 6, even for a pending card", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: "2026-12-04", today })).toEqual([]);
     expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: "2026-12-06", today })).toEqual([]);
+  });
+});
+
+describe("occurrenceRules.firstDoneTime, Monday Dec 7 at 20:30, day ending at 04:00", () => {
+  const at = (time: ClockTime) => ({ kind: "time" as const, time, toleranceMinutes: 15 });
+
+  it("starts at 08:00 for an activity at 08:00, which already passed", () => {
+    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("08:00") })).toBe("08:00");
+  });
+
+  it("starts at 20:30 for an activity at 22:55, which did not come yet", () => {
+    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("22:55") })).toBe("20:30");
+  });
+
+  it("starts at 20:30 for an activity at 01:00, which is later tonight", () => {
+    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("01:00") })).toBe("20:30");
+  });
+
+  it("starts at 20:30 for an activity in the evening period", () => {
+    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: { kind: "period", period: "evening" } })).toBe("20:30");
+  });
+});
+
+describe("occurrenceRules.isFutureTime, Monday Dec 7 at 20:30, day ending at 04:00", () => {
+
+  it("19:10 and 20:30 already came", () => {
+    expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "19:10" })).toBe(false);
+    expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "20:30" })).toBe(false);
+  });
+
+  it("20:31 and 01:30 of tonight did not come yet", () => {
+    expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "20:31" })).toBe(true);
+    expect(occurrenceRules.isFutureTime({ ...mondayEvening, time: "01:30" })).toBe(true);
   });
 });

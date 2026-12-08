@@ -18,7 +18,7 @@ type ActivityRowProps = {
 export function ActivityRow({ entry, category, isFirst, onPress }: ActivityRowProps) {
   const { t } = useTranslation();
   const { activity, timing, status } = entry;
-  const isFinished = status === "done" || status === "notDone";
+  const isFinished = status === "done" || status === "skipped" || status === "notDone";
 
   return (
     <Pressable

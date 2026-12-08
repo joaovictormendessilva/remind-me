@@ -3,6 +3,7 @@ import {
   calendarDateOf,
   parseClockTime,
   toClockTime,
+  toLocalDate,
   weekdayOf,
   type ClockTime,
 } from "@/shared/utils/date-time";
@@ -15,6 +16,12 @@ import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
 export type ToAppDayParams = {
   moment: Date;
+  dayEnd: ClockTime;
+};
+
+export type MomentOfParams = {
+  day: AppDay;
+  time: ClockTime;
   dayEnd: ClockTime;
 };
 
@@ -75,6 +82,15 @@ const toAppDay = ({ moment, dayEnd }: ToAppDayParams): AppDay => {
   const isBeforeDayEnd = momentMinutes < toMinutes(dayEnd);
 
   return isBeforeDayEnd ? addDays(clockDate, -1) : clockDate;
+};
+
+const momentOf = ({ day, time, dayEnd }: MomentOfParams) => {
+  const isAfterMidnight = toMinutes(time) < toMinutes(dayEnd);
+  const moment = toLocalDate(isAfterMidnight ? addDays(day, 1) : day);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes, 0, 0);
+
+  return moment;
 };
 
 const occursOn = ({ repeat, day }: OccursOnParams) => {
@@ -205,6 +221,7 @@ const daySections = (params: DaySectionsParams): DaySection[] => {
 
 export const scheduleRules = {
   toAppDay,
+  momentOf,
   occursOn,
   happensOn,
   periodOf,

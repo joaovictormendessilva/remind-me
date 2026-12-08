@@ -21,7 +21,7 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const { occurrence, status } = entry;
   const confirmedAt = occurrence?.confirmedAt;
   const doneTime = confirmedAt ? formatTime(clockTimeOf(new Date(confirmedAt))) : undefined;
-  const badgeStatus = status === "pending" || status === "skipped" ? null : status;
+  const badgeStatus = status === "pending" ? null : status;
 
   if (!category && !badgeStatus) return null;
 

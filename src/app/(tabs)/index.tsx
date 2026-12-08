@@ -39,6 +39,7 @@ export default function TodayScreen() {
   const entries = sections.flatMap((section) => section.entries);
   const lateCount = entries.filter(({ status }) => status === "late").length;
   const doneCount = entries.filter(({ status }) => status === "done").length;
+  const skippedCount = entries.filter(({ status }) => status === "skipped").length;
   const entryActions = useRef<EntryActionsHandle>(null);
   const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
@@ -53,7 +54,14 @@ export default function TodayScreen() {
           hasActivities={hasActivities}
           onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
         />
-        {entries.length > 0 && <DaySummary doneCount={doneCount} lateCount={lateCount} totalCount={entries.length} />}
+        {entries.length > 0 && (
+          <DaySummary
+            doneCount={doneCount}
+            skippedCount={skippedCount}
+            lateCount={lateCount}
+            totalCount={entries.length}
+          />
+        )}
       </View>
       {activitiesQuery.isSuccess && activities.length === 0 && (
         <View className="flex-1 justify-center">

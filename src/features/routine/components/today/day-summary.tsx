@@ -7,11 +7,12 @@ import { Text } from "@/shared/components/text";
 
 type DaySummaryProps = {
   doneCount: number;
+  skippedCount: number;
   lateCount: number;
   totalCount: number;
 };
 
-export function DaySummary({ doneCount, lateCount, totalCount }: DaySummaryProps) {
+export function DaySummary({ doneCount, skippedCount, lateCount, totalCount }: DaySummaryProps) {
   const { t } = useTranslation();
   const parts = [
     doneCount > 0 && (
@@ -19,6 +20,14 @@ export function DaySummary({ doneCount, lateCount, totalCount }: DaySummaryProps
         <Icon name="check" size="sm" color="done-ink" />
         <Text variant="small-strong" color="text-muted">
           {t("today.doneCount", { count: doneCount })}
+        </Text>
+      </View>
+    ),
+    skippedCount > 0 && (
+      <View key="skipped" className="flex-row items-center gap-1">
+        <Icon name="skip-forward" size="sm" color="text-muted" />
+        <Text variant="small-strong" color="text-muted">
+          {t("today.skippedCount", { count: skippedCount })}
         </Text>
       </View>
     ),

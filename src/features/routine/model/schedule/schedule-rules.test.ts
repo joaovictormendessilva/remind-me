@@ -37,6 +37,22 @@ describe("scheduleRules.toAppDay, with the day ending at 03:00", () => {
   });
 });
 
+describe("scheduleRules.momentOf, Monday Dec 7 with the day ending at 04:00", () => {
+  const base = { day: "2026-12-07", dayEnd: "04:00" };
+
+  it("19:10 is 19:10 on Dec 7", () => {
+    expect(scheduleRules.momentOf({ ...base, time: "19:10" })).toEqual(clock("2026-12-07", "19:10"));
+  });
+
+  it("04:00 is the first minute of Dec 7", () => {
+    expect(scheduleRules.momentOf({ ...base, time: "04:00" })).toEqual(clock("2026-12-07", "04:00"));
+  });
+
+  it("01:30 is the night after, on Dec 8", () => {
+    expect(scheduleRules.momentOf({ ...base, time: "01:30" })).toEqual(clock("2026-12-08", "01:30"));
+  });
+});
+
 describe("scheduleRules.toAppDay, with the day ending at 00:00", () => {
   it("00:00 on Nov 27 belongs to Nov 27, like a normal calendar", () => {
     expect(scheduleRules.toAppDay({ moment: clock("2026-11-27", "00:00"), dayEnd: "00:00" })).toBe("2026-11-27");
