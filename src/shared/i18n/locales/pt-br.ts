@@ -31,8 +31,21 @@ export const ptBR = {
     lime: "Lima",
     graphite: "Grafite",
   },
+  settings: {
+    label: "Seu jeito de usar",
+    organization: "Organização",
+    categories: "Categorias",
+  },
+  categoryList: {
+    categoryCount_one: "{{count}} categoria",
+    categoryCount_other: "{{count}} categorias",
+    activityCount_zero: "Nenhuma atividade",
+    activityCount_one: "{{count}} atividade",
+    activityCount_other: "{{count}} atividades",
+  },
   categorySheet: {
     newTitle: "Nova categoria",
+    editTitle: "Editar categoria",
     name: "Nome",
     namePlaceholder: "Nome da categoria",
     nameRequired: "Dê um nome para a categoria",

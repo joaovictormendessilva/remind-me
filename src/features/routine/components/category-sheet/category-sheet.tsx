@@ -15,6 +15,7 @@ import { categoryColors, categoryIcons, categoryNameMaxLength } from "../../mode
 import type { Category, CategoryColor } from "../../model/categories/category-types";
 import { useCategories } from "../../model/categories/use-categories";
 import { useCreateCategory } from "../../model/categories/use-create-category";
+import { useUpdateCategory } from "../../model/categories/use-update-category";
 import { CategoryTile } from "../category-tile";
 
 type FirstUnusedParams<T> = {
@@ -25,20 +26,26 @@ type FirstUnusedParams<T> = {
 const firstUnused = <T,>({ options, used }: FirstUnusedParams<T>) =>
   options.find((option) => !used.includes(option)) ?? options[0];
 
+type OpenCategorySheetParams = {
+  category?: Category;
+};
+
 export type CategorySheetHandle = {
-  open: () => void;
+  open: (params?: OpenCategorySheetParams) => void;
 };
 
 type CategorySheetProps = {
   ref?: Ref<CategorySheetHandle>;
-  onCreated: (category: Category) => void;
+  onSaved?: (category: Category) => void;
 };
 
-export function CategorySheet({ ref, onCreated }: CategorySheetProps) {
+export function CategorySheet({ ref, onSaved }: CategorySheetProps) {
   const { t } = useTranslation();
   const { data: categories = [] } = useCategories();
   const createCategory = useCreateCategory();
+  const updateCategory = useUpdateCategory();
   const sheet = useRef<SheetHandle>(null);
+  const [editing, setEditing] = useState<Category | null>(null);
   const [name, setName] = useState("");
   const [color, setColor] = useState<CategoryColor>(categoryColors[0]);
   const [icon, setIcon] = useState<IconName>(categoryIcons[0]);
@@ -46,37 +53,43 @@ export function CategorySheet({ ref, onCreated }: CategorySheetProps) {
   const [triedSave, setTriedSave] = useState(false);
 
   useImperativeHandle(ref, () => ({
-    open: () => {
-      setName("");
+    open: ({ category } = {}) => {
+      setEditing(category ?? null);
+      setName(category?.name ?? "");
+      setColor(category?.color ?? firstUnused({ options: categoryColors, used: categories.map((item) => item.color) }));
+      setIcon(category?.icon ?? firstUnused({ options: categoryIcons, used: categories.map((item) => item.icon) }));
       setTriedSave(false);
-      setColor(firstUnused({ options: categoryColors, used: categories.map((category) => category.color) }));
-      setIcon(firstUnused({ options: categoryIcons, used: categories.map((category) => category.icon) }));
       setIsClosing(false);
       createCategory.reset();
+      updateCategory.reset();
       sheet.current?.open();
     },
   }));
 
   const isNameMissing = name.trim().length === 0;
+  const isSaving = createCategory.isPending || updateCategory.isPending;
+  const hasSaveError = createCategory.isError || updateCategory.isError;
+
+  const closeWith = (category: Category) => {
+    setIsClosing(true);
+    onSaved?.(category);
+    sheet.current?.close();
+  };
 
   const save = () => {
     setTriedSave(true);
-    if (isNameMissing || createCategory.isPending || isClosing) return;
+    if (isNameMissing || isSaving || isClosing) return;
 
-    createCategory.mutate(
-      { name, color, icon },
-      {
-        onSuccess: (category) => {
-          setIsClosing(true);
-          onCreated(category);
-          sheet.current?.close();
-        },
-      },
-    );
+    if (editing) {
+      updateCategory.mutate({ ...editing, name, color, icon }, { onSuccess: closeWith });
+      return;
+    }
+
+    createCategory.mutate({ name, color, icon }, { onSuccess: closeWith });
   };
 
   return (
-    <Sheet ref={sheet} title={t("categorySheet.newTitle")}>
+    <Sheet ref={sheet} title={t(editing ? "categorySheet.editTitle" : "categorySheet.newTitle")}>
       <View className="gap-2">
         <View className="flex-row items-center gap-3">
           <CategoryTile category={{ id: "preview", name, color, icon }} />
@@ -107,7 +120,7 @@ export function CategorySheet({ ref, onCreated }: CategorySheetProps) {
         <IconPicker value={icon} color={color} onChange={setIcon} />
       </View>
 
-      {createCategory.isError && <ErrorText message={t("categorySheet.saveError")} />}
+      {hasSaveError && <ErrorText message={t("categorySheet.saveError")} />}
 
       <Button label={t("categorySheet.save")} size="lg" onPress={save} />
     </Sheet>

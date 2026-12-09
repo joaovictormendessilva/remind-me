@@ -1,19 +1,21 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { SettingsMenu } from "@/features/routine/components/settings-menu";
+import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Button } from "@/shared/components/button";
-import { Icon } from "@/shared/components/icon";
+import { PageHeader } from "@/shared/components/page-header";
 import { Screen } from "@/shared/components/screen";
-import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
 
   return (
-    <Screen hasTabBar className="items-center justify-center gap-3">
-      <Icon name="settings-2" size="lg" color="accent" />
-      <Text variant="title">{t("tabs.settings")}</Text>
+    <Screen hasTabBar className="gap-6">
+      <BackgroundBubbles />
+      <PageHeader label={t("settings.label")} labelIcon="sparkles" title={t("tabs.settings")} />
+      <SettingsMenu />
       {__DEV__ && (
         <Button
           label="Catálogo"

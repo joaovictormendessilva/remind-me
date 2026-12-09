@@ -33,8 +33,21 @@ export const en = {
     lime: "Lime",
     graphite: "Graphite",
   },
+  settings: {
+    label: "Make it yours",
+    organization: "Organization",
+    categories: "Categories",
+  },
+  categoryList: {
+    categoryCount_one: "{{count}} category",
+    categoryCount_other: "{{count}} categories",
+    activityCount_zero: "No activities",
+    activityCount_one: "{{count}} activity",
+    activityCount_other: "{{count}} activities",
+  },
   categorySheet: {
     newTitle: "New category",
+    editTitle: "Edit category",
     name: "Name",
     namePlaceholder: "Category name",
     nameRequired: "Give the category a name",

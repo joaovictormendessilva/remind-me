@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { Icon, IconName } from "./icon";
@@ -7,18 +8,29 @@ type ListRowProps = {
   title: string;
   description?: string;
   icon?: IconName;
+  leading?: ReactNode;
   value?: string;
   hasChevron?: boolean;
   disabled?: boolean;
   onPress?: () => void;
 };
 
-export function ListRow({ title, description, icon, value, hasChevron = true, disabled = false, onPress }: ListRowProps) {
+export function ListRow({
+  title,
+  description,
+  icon,
+  leading,
+  value,
+  hasChevron = true,
+  disabled = false,
+  onPress,
+}: ListRowProps) {
   const className = "-mx-2 min-h-12 flex-row items-center gap-3 rounded-md px-2 py-2";
 
   const body = (
     <>
       {icon && <Icon name={icon} size="md" color="accent-ink" />}
+      {leading}
       <View className="flex-1 gap-0.5">
         <Text variant="body">{title}</Text>
         {description && (

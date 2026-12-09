@@ -3,7 +3,7 @@ import { createId } from "@/shared/utils/create-id";
 import { categoryAdapter } from "./category-adapter";
 import { createDefaultCategories } from "./category-constants";
 import { categoryRepository } from "./category-repository";
-import type { CreateDefaultCategoriesParams, NewCategoryParams } from "./category-types";
+import type { Category, CreateDefaultCategoriesParams, NewCategoryParams } from "./category-types";
 
 const list = async () => {
   const rows = await categoryRepository.findAll();
@@ -26,8 +26,19 @@ const create = async (params: NewCategoryParams) => {
   return category;
 };
 
+const update = async (category: Category) => {
+  const row = await categoryRepository.findById({ id: category.id });
+
+  if (!row) throw new Error("notFound");
+
+  const saved = { ...category, name: category.name.trim() };
+  await categoryRepository.update(categoryAdapter.toCategoryRow({ category: saved, sortOrder: row.sortOrder, createdAt: row.createdAt }));
+  return saved;
+};
+
 export const categoryService = {
   list,
   createDefaults,
   create,
+  update,
 };
