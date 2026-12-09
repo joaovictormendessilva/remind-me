@@ -57,7 +57,7 @@ The rules found while using the screens, as pure functions with tests.
 
 - Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database.
 - The screens from Phase 2 read and write the database.
-- Card actions: confirm, postpone, skip, back to pending, with the undo snackbar and the completed card state, built on the database from the start.
+- Card actions: confirm, postpone, skip, back to pending, with the undo snackbar and the completed card state, built on the database from the start. ✅
 - Create and edit categories (palette, icon grid).
 - Duplicate, end, delete with confirmation, early-done line, edit this, reschedule.
 - Leaving the activity form with changes asks to discard them, on every way back (Cancel, Android back, back gesture).
