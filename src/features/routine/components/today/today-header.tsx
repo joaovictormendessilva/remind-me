@@ -1,9 +1,8 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
 
-import { Icon } from "@/shared/components/icon";
-import { Text } from "@/shared/components/text";
+import { HeaderButton } from "@/shared/components/header-button";
+import { PageHeader } from "@/shared/components/page-header";
 import { routes } from "@/shared/constants/routes";
 import { toLocalDate } from "@/shared/utils/date-time";
 
@@ -22,24 +21,11 @@ export function TodayHeader({ day, isToday }: TodayHeaderProps) {
   const label = isToday ? t("today.todayLabel", { weekday }) : weekday;
 
   return (
-    <View className="flex-row items-start justify-between gap-3">
-      <View className="flex-1 gap-0.5">
-        <View className="flex-row items-center gap-1.5">
-          <Icon name="sparkles" size="sm" color="accent" />
-          <Text variant="small-strong" color="accent">
-            {label.toLocaleUpperCase(i18n.language)}
-          </Text>
-        </View>
-        <Text variant="display">{title}</Text>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("today.openCalendar")}
-        onPress={() => router.navigate(routes.calendar)}
-        className="size-11 items-center justify-center rounded-md bg-surface shadow-card active:bg-accent-soft dark:shadow-none"
-      >
-        <Icon name="calendar" size="md" color="accent-ink" />
-      </Pressable>
-    </View>
+    <PageHeader
+      label={label}
+      labelIcon="sparkles"
+      title={title}
+      action={<HeaderButton icon="calendar" label={t("today.openCalendar")} onPress={() => router.navigate(routes.calendar)} />}
+    />
   );
 }

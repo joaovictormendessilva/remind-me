@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { BackgroundBubbles } from "@/features/routine/components/today/background-bubbles";
 import { DaySummary } from "@/features/routine/components/today/day-summary";
 import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
@@ -17,6 +16,7 @@ import { defaultSettings } from "@/features/routine/model/settings/settings-cons
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
+import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
@@ -44,25 +44,23 @@ export default function TodayScreen() {
   const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
   return (
-    <Screen hasTabBar className="gap-3.5 px-4 pb-6 pt-4">
+    <Screen hasTabBar className="gap-3.5">
       <BackgroundBubbles />
-      <View className="gap-3.5 px-1">
-        <TodayHeader day={day} isToday={day === today} />
-        <WeekStrip
-          day={day}
-          today={today}
-          hasActivities={hasActivities}
-          onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
+      <TodayHeader day={day} isToday={day === today} />
+      <WeekStrip
+        day={day}
+        today={today}
+        hasActivities={hasActivities}
+        onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
+      />
+      {entries.length > 0 && (
+        <DaySummary
+          doneCount={doneCount}
+          skippedCount={skippedCount}
+          lateCount={lateCount}
+          totalCount={entries.length}
         />
-        {entries.length > 0 && (
-          <DaySummary
-            doneCount={doneCount}
-            skippedCount={skippedCount}
-            lateCount={lateCount}
-            totalCount={entries.length}
-          />
-        )}
-      </View>
+      )}
       {activitiesQuery.isSuccess && activities.length === 0 && (
         <View className="flex-1 justify-center">
           <EmptyState

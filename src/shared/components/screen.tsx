@@ -6,6 +6,8 @@ import { floatingTabBarHeight } from "@/shared/constants/layout";
 
 import { FloatingFooter } from "./floating-footer";
 
+const endSpace = 24;
+
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   hasTabBar?: boolean;
@@ -21,8 +23,8 @@ export function Screen({ scroll = true, hasTabBar = false, className = "", scrol
   const bottomSpace = footer ? footerHeight : tabBarSpace;
   const content = (
     <>
-      <View className={`flex-1 ${className}`}>{children}</View>
-      <View style={{ height: bottomSpace }} />
+      <View className={`flex-1 px-5 pt-4 ${className}`}>{children}</View>
+      <View style={{ height: bottomSpace + endSpace }} />
     </>
   );
 

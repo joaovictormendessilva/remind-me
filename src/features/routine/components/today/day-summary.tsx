@@ -1,8 +1,8 @@
-import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Icon } from "@/shared/components/icon";
+import { SummaryPill } from "@/shared/components/summary-pill";
 import { Text } from "@/shared/components/text";
 
 type DaySummaryProps = {
@@ -44,18 +44,5 @@ export function DaySummary({ doneCount, skippedCount, lateCount, totalCount }: D
     </Text>,
   ].filter(Boolean);
 
-  return (
-    <View className="h-7.5 flex-row items-center gap-2 self-start rounded-full bg-surface px-3">
-      {parts.map((part, index) => (
-        <Fragment key={index}>
-          {index > 0 && (
-            <Text variant="small-strong" color="text-muted">
-              ·
-            </Text>
-          )}
-          {part}
-        </Fragment>
-      ))}
-    </View>
-  );
+  return <SummaryPill parts={parts} />;
 }

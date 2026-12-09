@@ -93,7 +93,7 @@ export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
         scrollRef={scrollView}
         footer={<Button label={t("activityForm.saveActivity")} size="lg" onPress={save} />}
       >
-        <View className="flex-row items-center px-5 pt-2">
+        <View className="flex-row items-center">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("activityForm.cancel")}
@@ -111,7 +111,7 @@ export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
         <FormHero />
 
         <View
-          className="gap-4 px-5 pb-6"
+          className="gap-4"
           onLayout={(event) => {
             sectionsTop.current = event.nativeEvent.layout.y;
           }}

@@ -89,7 +89,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
 
   return (
     <Screen>
-      <View className="gap-8 px-5 pb-8 pt-4">
+      <View className="gap-8">
         <View className="flex-row items-center justify-between">
           <Text variant="display">Catálogo</Text>
           <Button label="Voltar" variant="plain" icon="chevron-left" onPress={() => router.back()} />
