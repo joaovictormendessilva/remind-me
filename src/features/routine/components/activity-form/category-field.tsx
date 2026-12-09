@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, View } from "react-native";
@@ -9,6 +9,7 @@ import { Text } from "@/shared/components/text";
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
 import { useCategories } from "../../model/categories/use-categories";
+import { CategorySheet, CategorySheetHandle } from "../category-sheet/category-sheet";
 import { CategoryTile } from "../category-tile";
 
 const cardPadding = 16;
@@ -26,6 +27,7 @@ export function CategoryField() {
   const { data: categories = [] } = useCategories();
   const { control } = useFormContext<ActivityFormValues>();
   const categoryId = useController({ control, name: "categoryId" });
+  const categorySheet = useRef<CategorySheetHandle>(null);
   const [viewWidth, setViewWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const [scrollX, setScrollX] = useState(0);
@@ -66,14 +68,25 @@ export function CategoryField() {
           );
         })}
 
-        <View accessibilityState={{ disabled: true }} className="w-16 items-center gap-1.5 opacity-50">
-          <View className="size-13 items-center justify-center rounded-lg border-[1.5px] border-dashed border-text-muted">
-            <Icon name="plus" size="lg" color="text-muted" />
-          </View>
-          <Text variant="caption" color="text-muted" numberOfLines={1}>
-            {t("activityForm.newCategory")}
-          </Text>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("categorySheet.newTitle")}
+          onPress={() => categorySheet.current?.open()}
+          className="w-16 items-center gap-1.5"
+        >
+          {({ pressed }) => (
+            <>
+              <View
+                className={`size-13 items-center justify-center rounded-lg border-[1.5px] border-dashed border-accent ${pressed ? "bg-pressed" : "bg-accent-soft"}`}
+              >
+                <Icon name="plus" size="lg" color="accent" />
+              </View>
+              <Text variant="caption" color="accent-ink" numberOfLines={1}>
+                {t("activityForm.newCategory")}
+              </Text>
+            </>
+          )}
+        </Pressable>
       </ScrollView>
       {pageCount > 1 && (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="flex-row justify-center gap-1.5">
@@ -86,6 +99,7 @@ export function CategoryField() {
         </View>
       )}
       <FieldError field="categoryId" />
+      <CategorySheet ref={categorySheet} onCreated={(category) => categoryId.field.onChange(category.id)} />
     </>
   );
 }

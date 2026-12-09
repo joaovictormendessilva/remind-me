@@ -2,8 +2,9 @@ import type { TFunction } from "i18next";
 
 import type { IconName } from "@/shared/components/icon";
 
-export type CategoryColor =
-  "rose" | "blue" | "amber" | "sage" | "lilac" | "teal" | "peach" | "sky" | "lime" | "graphite";
+import type { categoryColors } from "./category-constants";
+
+export type CategoryColor = (typeof categoryColors)[number];
 
 export type Category = {
   id: string;
@@ -11,6 +12,8 @@ export type Category = {
   color: CategoryColor;
   icon: IconName;
 };
+
+export type NewCategoryParams = Omit<Category, "id">;
 
 export type CreateDefaultCategoriesParams = {
   t: TFunction;

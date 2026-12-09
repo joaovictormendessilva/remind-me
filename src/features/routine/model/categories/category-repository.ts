@@ -1,4 +1,4 @@
-import { asc, count } from "drizzle-orm";
+import { asc, count, max } from "drizzle-orm";
 
 import { db } from "@/shared/db/db-client";
 
@@ -11,10 +11,19 @@ const countAll = async () => {
   return result.total;
 };
 
+const findLastSortOrder = async () => {
+  const [result] = await db.select({ last: max(categories.sortOrder) }).from(categories);
+  return result.last;
+};
+
+const insert = (row: CategoryRow) => db.insert(categories).values(row);
+
 const insertMany = (rows: CategoryRow[]) => db.insert(categories).values(rows).onConflictDoNothing();
 
 export const categoryRepository = {
   findAll,
   countAll,
+  findLastSortOrder,
+  insert,
   insertMany,
 };
