@@ -1,6 +1,6 @@
 import { PropsWithChildren, Ref, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Keyboard, LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Keyboard, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -137,14 +137,12 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
             <Animated.View style={[styles.fill, { backgroundColor: colors[scheme].scrim }, scrimStyle]} />
           </Pressable>
 
-          <View pointerEvents="box-none" className="flex-1 justify-end">
-            <GestureDetector gesture={pan}>
-              <Animated.View style={sheetStyle} onLayout={handleLayout}>
-                <SheetPanel title={title} screenBottomInset={screenInsets.bottom}>
-                  {children}
-                </SheetPanel>
-              </Animated.View>
-            </GestureDetector>
+          <View pointerEvents="box-none" className="flex-1 justify-end" style={{ paddingTop: screenInsets.top + 8 }}>
+            <Animated.View className="shrink" style={sheetStyle} onLayout={handleLayout}>
+              <SheetPanel title={title} screenBottomInset={screenInsets.bottom} dragGesture={pan}>
+                {children}
+              </SheetPanel>
+            </Animated.View>
           </View>
         </GestureHandlerRootView>
       </SafeAreaProvider>
@@ -152,25 +150,37 @@ export function Sheet({ ref, title, onClose, children }: SheetProps) {
   );
 }
 
-type SheetPanelProps = PropsWithChildren<{ title?: string; screenBottomInset: number }>;
+type SheetPanelProps = PropsWithChildren<{
+  title?: string;
+  screenBottomInset: number;
+  dragGesture: ReturnType<typeof usePanGesture>;
+}>;
 
-function SheetPanel({ title, screenBottomInset, children }: SheetPanelProps) {
+function SheetPanel({ title, screenBottomInset, dragGesture, children }: SheetPanelProps) {
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, screenBottomInset);
 
   return (
-    <View
-      accessibilityViewIsModal
-      className="gap-4 rounded-t-xl bg-surface px-5 pt-2"
-      style={{ paddingBottom: bottomInset + 16 }}
-    >
-      <View className="h-1 w-10 self-center rounded-sm bg-text-muted opacity-40" />
-      {title && <Text variant="title">{title}</Text>}
-      {children}
+    <View accessibilityViewIsModal className="shrink rounded-t-xl bg-surface" style={{ paddingBottom: bottomInset + 16 }}>
+      <GestureDetector gesture={dragGesture}>
+        <View className="gap-4 px-5 pb-4 pt-2">
+          <View className="h-1 w-10 self-center rounded-sm bg-text-muted opacity-40" />
+          {title && <Text variant="title">{title}</Text>}
+        </View>
+      </GestureDetector>
+      <ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        style={styles.content}
+        contentContainerClassName="gap-4 px-5"
+      >
+        {children}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  content: { flexGrow: 0, flexShrink: 1 },
 });
