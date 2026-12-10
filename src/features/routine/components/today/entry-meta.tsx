@@ -30,8 +30,10 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const plannedTime = occurrence?.plannedTime;
   const plannedTimeName = plannedTime ? formatTime(plannedTime) : "";
   const plannedName = plannedPeriod ? t(`periodNames.${plannedPeriod}`) : plannedTimeName;
+  const isEdited = Boolean(occurrence?.timeEditedAt) && postponeCount === 0;
+  const editedInfo = plannedPeriod ? "today.periodEditedInfo" : "today.timeEditedInfo";
 
-  if (!category && !badgeStatus && postponeCount === 0) return null;
+  if (!category && !badgeStatus && postponeCount === 0 && !isEdited) return null;
 
   return (
     <View className="min-h-4.5 flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -45,10 +47,18 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
       )}
       {badgeStatus && <StatusBadge status={badgeStatus} time={doneTime} />}
       {postponeCount > 0 && (
-        <View className="flex-row items-center gap-1">
+        <View className="shrink flex-row items-center gap-1">
           <Icon name="alarm-clock" size="sm" color="text-muted" />
           <Text variant="caption" color="text-muted">
             {t("today.postponedInfo", { was: plannedName, count: postponeCount })}
+          </Text>
+        </View>
+      )}
+      {isEdited && (
+        <View className="shrink flex-row items-center gap-1">
+          <Icon name="clock" size="sm" color="text-muted" />
+          <Text variant="caption" color="text-muted">
+            {t(editedInfo, { was: plannedName })}
           </Text>
         </View>
       )}

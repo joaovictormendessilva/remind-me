@@ -1,7 +1,7 @@
 import { addDays, type ClockTime } from "@/shared/utils/date-time";
 
 import { occurrenceRules } from "./occurrence-rules";
-import type { NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
+import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
 import type { Activity } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import type { AppDay, Period } from "../settings/settings-types";
@@ -20,6 +20,7 @@ export type BlockedReason =
   | "pastDayEnd"
   | "noNextPeriod"
   | "notLastPostpone"
+  | "notLastEdit"
   | "sameTimeTaken";
 
 export type ActionResult<T> = { ok: true; occurrence: T } | { ok: false; reason: BlockedReason };
@@ -42,6 +43,8 @@ export type PostponeParams<T> = Clock & { occurrence: T; minutes: number };
 export type UndoPostponeParams<T> = Clock & { occurrence: T; previous: PostponeFields };
 
 export type EditThisParams<T> = Clock & { occurrence: T; timing: NewTiming };
+
+export type UndoEditThisParams<T> = Clock & { occurrence: T; previous: EditFields; editedAt: string };
 
 export type RescheduleParams = Clock & {
   occurrence: Occurrence;
@@ -138,6 +141,14 @@ const editThis = <T extends AnyOccurrence>({ occurrence, timing, ...clock }: Edi
   return done({ ...occurrence, ...timingFields(timing), timeEditedAt: clock.now.toISOString() });
 };
 
+const undoEditThis = <T extends AnyOccurrence>({ occurrence, previous, editedAt, ...clock }: UndoEditThisParams<T>): ActionResult<T> => {
+  if (occurrence.status !== "pending") return blocked("notPending");
+  if (occurrence.day < todayOf(clock)) return blocked("pastDay");
+  if (occurrence.timeEditedAt !== editedAt) return blocked("notLastEdit");
+
+  return done({ ...occurrence, ...previous });
+};
+
 const sameTiming = (a: { time: ClockTime | null; period: Period | null }, b: NewTiming) =>
   b.kind === "time" ? a.time === b.time : a.period === b.period;
 
@@ -213,6 +224,7 @@ export const occurrenceActions = {
   postpone,
   undoPostpone,
   editThis,
+  undoEditThis,
   reschedule,
   skip,
   backToPending,

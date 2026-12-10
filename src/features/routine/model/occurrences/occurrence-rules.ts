@@ -1,6 +1,6 @@
 import { addDays, clockTimeOf, minutesPerDay, type ClockTime } from "@/shared/utils/date-time";
 
-import type { NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
+import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
 import type { Activity, ActivityTiming } from "../activities/activity-types";
 import { scheduleRules, type DayEntry, type MomentOfParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
@@ -20,7 +20,7 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "skip" | "undo";
+export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "editThis" | "skip" | "undo";
 
 export type ActionsForParams = {
   entry: DayEntry;
@@ -45,7 +45,7 @@ export type PostponeTimeParams = {
   dayEnd: ClockTime;
 };
 
-export type PostponeFieldsOfParams = {
+export type EntryFieldsParams = {
   entry: DayEntry;
 };
 
@@ -117,7 +117,7 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
-const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "skip"];
+const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "editThis", "skip"];
 
 const nextPeriodOf = (period: Period) => periods[periods.indexOf(period) + 1] ?? null;
 
@@ -151,14 +151,24 @@ const postponeTime = ({ day, time, minutes, now, dayEnd }: PostponeTimeParams) =
   return clockTimeOf(new Date(from.getTime() + minutes * 60 * 1000));
 };
 
-const postponeFieldsOf = ({ entry }: PostponeFieldsOfParams): PostponeFields => ({
+const timingFieldsOf = ({ entry }: EntryFieldsParams) => ({
   time: entry.timing.kind === "time" ? entry.timing.time : null,
   period: entry.timing.kind === "period" ? entry.timing.period : null,
+});
+
+const postponeFieldsOf = ({ entry }: EntryFieldsParams): PostponeFields => ({
+  ...timingFieldsOf({ entry }),
   postponeCount: entry.occurrence?.postponeCount ?? 0,
+});
+
+const editFieldsOf = ({ entry }: EntryFieldsParams): EditFields => ({
+  ...timingFieldsOf({ entry }),
+  timeEditedAt: entry.occurrence?.timeEditedAt ?? null,
 });
 
 export const occurrenceRules = {
   actionsFor,
+  editFieldsOf,
   firstDoneTime,
   isFutureTime,
   nextPeriodOf,

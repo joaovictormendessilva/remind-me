@@ -2,11 +2,11 @@ import { db } from "@/shared/db/db-client";
 import { createId } from "@/shared/utils/create-id";
 import type { ClockTime } from "@/shared/utils/date-time";
 
-import { occurrenceActions, type AnyOccurrence } from "./occurrence-actions";
+import { occurrenceActions, type AnyOccurrence, type NewTiming } from "./occurrence-actions";
 import { occurrenceAdapter } from "./occurrence-adapter";
 import { occurrenceRepository } from "./occurrence-repository";
 import { occurrenceRules } from "./occurrence-rules";
-import type { Occurrence, PostponeFields } from "./occurrence-types";
+import type { EditFields, Occurrence, PostponeFields } from "./occurrence-types";
 import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
 import type { Activity } from "../activities/activity-types";
@@ -46,6 +46,17 @@ type PostponeOccurrenceParams = DayOccurrenceParams & {
 type UndoPostponeParams = {
   occurrence: Occurrence;
   previous: PostponeFields;
+  now: Date;
+};
+
+type EditThisParams = DayOccurrenceParams & {
+  now: Date;
+  timing: NewTiming;
+};
+
+type UndoEditThisParams = {
+  occurrence: Occurrence;
+  previous: EditFields;
   now: Date;
 };
 
@@ -149,6 +160,27 @@ const undoPostpone = async ({ occurrence, previous, now }: UndoPostponeParams) =
   return save({ occurrence: result.occurrence });
 };
 
+const editThis = async ({ now, timing, ...params }: EditThisParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await currentOf(params);
+  const result = occurrenceActions.editThis({ occurrence: current, timing, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
+const undoEditThis = async ({ occurrence, previous, now }: UndoEditThisParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await readCurrent({ occurrence });
+  const editedAt = occurrence.timeEditedAt ?? "";
+  const result = occurrenceActions.undoEditThis({ occurrence: current, previous, editedAt, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
 const writePastDays = async ({ now }: WritePastDaysParams) => {
   const { dayEnd } = await settingsService.get();
   const frozenUntil = await settingsService.getFrozenUntil();
@@ -180,6 +212,8 @@ export const occurrenceService = {
   skip,
   postpone,
   undoPostpone,
+  editThis,
+  undoEditThis,
   backToPending,
   writePastDays,
 };

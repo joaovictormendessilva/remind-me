@@ -236,6 +236,41 @@ describe("occurrenceActions.editThis, on Saturday Dec 5 at 09:00", () => {
   });
 });
 
+describe("occurrenceActions.undoEditThis, on Saturday Dec 5 at 09:00", () => {
+  const editedAt = "2026-12-05T12:00:00.000Z";
+  const previous = { time: "08:00" as const, period: null, timeEditedAt: null };
+  const edited = today({ time: "20:00", timeEditedAt: editedAt });
+
+  it("changed from 08:00 to 20:00, goes back to 08:00 with no change saved", () => {
+    expect(occurrenceActions.undoEditThis({ ...base, occurrence: edited, previous, editedAt })).toEqual({ ok: true, occurrence: today() });
+  });
+
+  it("a morning activity changed to the evening goes back to the morning", () => {
+    const occurrence = today({ time: null, period: "evening", timeEditedAt: editedAt });
+    const result = occurrenceActions.undoEditThis({ ...base, occurrence, previous: { time: null, period: "morning", timeEditedAt: null }, editedAt });
+
+    expect(result).toEqual({ ok: true, occurrence: expect.objectContaining({ time: null, period: "morning", timeEditedAt: null }) });
+  });
+
+  it("is blocked when it was changed again after this one", () => {
+    const occurrence = today({ time: "21:00", timeEditedAt: "2026-12-05T12:05:00.000Z" });
+
+    expect(reason(occurrenceActions.undoEditThis({ ...base, occurrence, previous, editedAt }))).toBe("notLastEdit");
+  });
+
+  it("is blocked when it was done after the change", () => {
+    const occurrence = today({ time: "20:00", timeEditedAt: editedAt, status: "done" });
+
+    expect(reason(occurrenceActions.undoEditThis({ ...base, occurrence, previous, editedAt }))).toBe("notPending");
+  });
+
+  it("is blocked on Sunday Dec 6, when the day has passed", () => {
+    const result = occurrenceActions.undoEditThis({ ...base, now: clock("2026-12-06", "09:00"), occurrence: edited, previous, editedAt });
+
+    expect(reason(result)).toBe("pastDay");
+  });
+});
+
 describe("occurrenceActions.reschedule, on Saturday Dec 5 at 09:00", () => {
   const wednesday = "2026-12-09";
   const params = { ...base, activity: medicine, occurrence: saved({ id: "sat" }), toDayOccurrences: [] };

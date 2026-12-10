@@ -3,38 +3,15 @@ import { View } from "react-native";
 
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
-import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import { ActivityRow } from "./activity-row";
 import type { OpenEntryParams } from "./entry-actions-sheet";
+import { periodLooks } from "./period-looks";
+import { usePeriodRange } from "./use-period-range";
 import type { Category } from "../../model/categories/category-types";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DaySection } from "../../model/schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../../model/settings/settings-types";
-
-const periodLooks = {
-  morning: {
-    head: "bg-period-morning-head",
-    badge: "bg-period-morning-badge",
-    tone: "category-amber-tone",
-    icon: "sun",
-    endsAt: "afternoon",
-  },
-  afternoon: {
-    head: "bg-period-afternoon-head",
-    badge: "bg-period-afternoon-badge",
-    tone: "category-peach-tone",
-    icon: "sunset",
-    endsAt: "evening",
-  },
-  evening: {
-    head: "bg-period-evening-head",
-    badge: "bg-period-evening-badge",
-    tone: "category-lilac-tone",
-    icon: "moon",
-    endsAt: null,
-  },
-} as const;
 
 type PeriodSectionProps = {
   section: DaySection;
@@ -47,11 +24,10 @@ type PeriodSectionProps = {
 
 export function PeriodSection({ section, categories, periodStarts, day, today, onOpenEntry }: PeriodSectionProps) {
   const { t } = useTranslation();
-  const formatTime = useFormatTime();
+  const periodRange = usePeriodRange({ periodStarts });
   const { period, entries } = section;
   const look = periodLooks[period];
-  const end = look.endsAt ? formatTime(periodStarts[look.endsAt]) : t("today.dayEnd");
-  const range = t("today.periodRange", { start: formatTime(periodStarts[period]), end });
+  const range = periodRange(period);
 
   return (
     <View className="rounded-xl bg-surface shadow-card dark:shadow-none">

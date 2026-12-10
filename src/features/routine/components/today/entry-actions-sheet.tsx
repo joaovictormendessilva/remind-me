@@ -12,16 +12,21 @@ import { useFormatTime } from "@/shared/utils/use-format-time";
 import { useNow } from "@/shared/utils/use-now";
 
 import { DoneTimeStep } from "./done-time-step";
+import { EditPeriodStep } from "./edit-period-step";
+import { EditTimeStep } from "./edit-time-step";
 import { EntryMeta } from "./entry-meta";
 import { PostponeStep } from "./postpone-step";
 import { TimeChip } from "./time-chip";
 import type { Category } from "../../model/categories/category-types";
+import type { NewTiming } from "../../model/occurrences/occurrence-actions";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { Occurrence } from "../../model/occurrences/occurrence-types";
 import { useBackToPending } from "../../model/occurrences/use-back-to-pending";
 import { useConfirmOccurrence } from "../../model/occurrences/use-confirm-occurrence";
+import { useEditOccurrence } from "../../model/occurrences/use-edit-occurrence";
 import { usePostponeOccurrence } from "../../model/occurrences/use-postpone-occurrence";
 import { useSkipOccurrence } from "../../model/occurrences/use-skip-occurrence";
+import { useUndoEdit } from "../../model/occurrences/use-undo-edit";
 import { useUndoPostpone } from "../../model/occurrences/use-undo-postpone";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import type { AppDay } from "../../model/settings/settings-types";
@@ -35,7 +40,7 @@ export type EntryActionsHandle = {
   open: (params: OpenEntryParams) => void;
 };
 
-type SheetStep = "actions" | "doneTime" | "postpone";
+type SheetStep = "actions" | "doneTime" | "postpone" | "editTiming";
 
 type EntryParams = {
   entry: DayEntry;
@@ -47,6 +52,11 @@ type MarkDoneParams = EntryParams & {
 
 type PostponeParams = EntryParams & {
   minutes: number;
+  message: string;
+};
+
+type EditTimingParams = EntryParams & {
+  timing: NewTiming;
   message: string;
 };
 
@@ -76,6 +86,8 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const skipOccurrence = useSkipOccurrence();
   const postponeOccurrence = usePostponeOccurrence();
   const undoPostpone = useUndoPostpone();
+  const editOccurrence = useEditOccurrence();
+  const undoEdit = useUndoEdit();
   const sheet = useRef<SheetHandle>(null);
   const [opened, setOpened] = useState<OpenEntryParams | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -147,6 +159,19 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
     );
   };
 
+  const editTiming = ({ entry, timing, message }: EditTimingParams) => {
+    const previous = occurrenceRules.editFieldsOf({ entry });
+    closeSheet();
+    editOccurrence.mutate(
+      { activity: entry.activity, occurrence: entry.occurrence, day, now: new Date(), timing },
+      withUndo({
+        message,
+        icon: "clock",
+        onUndo: (saved) => undoEdit.mutate({ occurrence: saved, previous, now: new Date() }, { onError: showSaveError }),
+      }),
+    );
+  };
+
   const undoFromSheet = ({ occurrence }: UndoParams) => {
     closeSheet();
     undo({ occurrence });
@@ -188,6 +213,35 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
           onBack={() => setStep("actions")}
           onPostpone={({ minutes, time }) =>
             postpone({ entry, minutes, message: t("today.postponeMessage", { name, time: formatTime(time) }) })
+          }
+        />
+      )}
+      {step === "editTiming" && timing.kind === "time" && (
+        <EditTimeStep
+          activity={entry.activity}
+          time={timing.time}
+          disabled={isClosing}
+          onBack={() => setStep("actions")}
+          onSave={(time) =>
+            editTiming({
+              entry,
+              timing: { kind: "time", time },
+              message: t("today.editTimeMessage", { name, time: formatTime(time) }),
+            })
+          }
+        />
+      )}
+      {step === "editTiming" && timing.kind === "period" && (
+        <EditPeriodStep
+          period={timing.period}
+          disabled={isClosing}
+          onBack={() => setStep("actions")}
+          onSave={(period) =>
+            editTiming({
+              entry,
+              timing: { kind: "period", period },
+              message: t("today.editPeriodMessage", { name, period: t(`periodNames.${period}`) }),
+            })
           }
         />
       )}
@@ -235,6 +289,15 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
                   message: t("today.postponePeriodMessage", { name, period: nextPeriodName }),
                 })
               }
+            />
+          )}
+          {actions.includes("editThis") && (
+            <ListRow
+              icon="clock"
+              title={timing.kind === "time" ? t("today.editTime") : t("today.editPeriod")}
+              description={t("today.onlyToday")}
+              disabled={isClosing}
+              onPress={() => setStep("editTiming")}
             />
           )}
           {actions.includes("skip") && (

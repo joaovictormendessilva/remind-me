@@ -262,8 +262,8 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     status,
   });
 
-  it("offers done now, done at another time, postpone and skip for a pending or late card today", () => {
-    const open = ["doneNow", "doneAtTime", "postpone", "skip"];
+  it("offers done now, done at another time, postpone, change time and skip for a pending or late card today", () => {
+    const open = ["doneNow", "doneAtTime", "postpone", "editThis", "skip"];
 
     expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(open);
     expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(open);
@@ -273,7 +273,7 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     const inPeriod = (period: Period): DayEntry => ({ ...entry("pending"), timing: { kind: "period", period } });
 
     expect(occurrenceRules.actionsFor({ entry: inPeriod("morning"), day: today, today })).toContain("postpone");
-    expect(occurrenceRules.actionsFor({ entry: inPeriod("evening"), day: today, today })).toEqual(["doneNow", "doneAtTime", "skip"]);
+    expect(occurrenceRules.actionsFor({ entry: inPeriod("evening"), day: today, today })).toEqual(["doneNow", "doneAtTime", "editThis", "skip"]);
   });
 
   it("offers undo for a card done or skipped today", () => {
@@ -368,5 +368,29 @@ describe("occurrenceRules.postponeFieldsOf", () => {
     const entry = entryOf(null, { kind: "period", period: "afternoon" });
 
     expect(occurrenceRules.postponeFieldsOf({ entry })).toEqual({ time: null, period: "afternoon", postponeCount: 0 });
+  });
+});
+
+describe("occurrenceRules.editFieldsOf", () => {
+  const entryOf = (occurrence: Occurrence | null, timing: DayEntry["timing"]): DayEntry => ({
+    activity: activity(),
+    occurrence,
+    timing,
+    status: "pending",
+  });
+
+  it("a card not saved yet gives the activity time and no change", () => {
+    expect(occurrenceRules.editFieldsOf({ entry: entryOf(null, activity().timing) })).toEqual({ time: "08:00", period: null, timeEditedAt: null });
+  });
+
+  it("a card already changed to 20:00 gives 20:00 and when it was changed", () => {
+    const occurrence = row({ status: "pending", time: "20:00", timeEditedAt: "2026-12-05T12:00:00.000Z" });
+    const entry = entryOf(occurrence, { kind: "time", time: "20:00", toleranceMinutes: 0 });
+
+    expect(occurrenceRules.editFieldsOf({ entry })).toEqual({ time: "20:00", period: null, timeEditedAt: "2026-12-05T12:00:00.000Z" });
+  });
+
+  it("a card in the afternoon gives the afternoon and no time", () => {
+    expect(occurrenceRules.editFieldsOf({ entry: entryOf(null, { kind: "period", period: "afternoon" }) })).toEqual({ time: null, period: "afternoon", timeEditedAt: null });
   });
 });
