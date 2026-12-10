@@ -41,7 +41,7 @@ export function CategoryList({ onBack }: CategoryListProps) {
   const showRemoved = (params: RemovedCategoryParams) => snackbar.show({ message: removedMessage(params), icon: "trash-2" });
 
   return (
-    <Screen className="gap-4">
+    <Screen hasTabBar className="gap-4">
       <BackgroundBubbles />
       <BackButton label={t("tabs.settings")} onPress={onBack} />
       <PageHeader

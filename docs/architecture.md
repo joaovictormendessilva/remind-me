@@ -46,7 +46,10 @@ src/
 │   │   ├── index.tsx              → Today
 │   │   ├── calendar.tsx
 │   │   ├── dashboard.tsx
-│   │   └── settings.tsx
+│   │   └── settings/              → stack inside the tab, the tab bar stays
+│   │       ├── _layout.tsx
+│   │       ├── index.tsx
+│   │       └── categories.tsx
 │   ├── day/[date].tsx             → timeline of any day
 │   ├── activity/
 │   │   ├── new.tsx
