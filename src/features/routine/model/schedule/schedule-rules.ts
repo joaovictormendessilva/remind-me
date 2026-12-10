@@ -118,6 +118,15 @@ const happensOn = ({ activity, day }: HappensOnParams) =>
 const isAfterEnd = ({ activity, occurrence }: IsAfterEndParams) =>
   activity.endedOn !== null && occurrence.day > activity.endedOn && occurrence.status !== "done";
 
+const lastDayOf = (activity: Activity): AppDay | null => {
+  const plannedEnd = activity.repeat.kind === "once" ? null : activity.repeat.endOn;
+
+  if (activity.endedOn === null) return plannedEnd;
+  if (plannedEnd === null) return activity.endedOn;
+
+  return plannedEnd < activity.endedOn ? plannedEnd : activity.endedOn;
+};
+
 const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
   if (timing.kind === "period") return timing.period;
 
@@ -248,6 +257,7 @@ export const scheduleRules = {
   occursOn,
   happensOn,
   isAfterEnd,
+  lastDayOf,
   periodOf,
   startMinute,
   minuteOfDay,

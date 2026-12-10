@@ -42,7 +42,7 @@ import { useSkipOccurrence } from "../../model/occurrences/use-skip-occurrence";
 import { useUndoEdit } from "../../model/occurrences/use-undo-edit";
 import { useUndoPostpone } from "../../model/occurrences/use-undo-postpone";
 import { useUndoReschedule } from "../../model/occurrences/use-undo-reschedule";
-import type { DayEntry } from "../../model/schedule/schedule-rules";
+import { scheduleRules, type DayEntry } from "../../model/schedule/schedule-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";
 import type { AppDay } from "../../model/settings/settings-types";
 import { useSettings } from "../../model/settings/use-settings";
@@ -380,6 +380,7 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
         <RescheduleDayStep
           day={day}
           today={today}
+          lastDay={scheduleRules.lastDayOf(entry.activity)}
           onBack={() => setStep("actions")}
           onChoose={(chosenDay) => {
             setToDay(chosenDay);

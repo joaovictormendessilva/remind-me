@@ -110,6 +110,40 @@ describe("scheduleRules.happensOn, a daily medicine ended on Saturday Dec 5", ()
   });
 });
 
+describe("scheduleRules.lastDayOf", () => {
+  const daily = (endOn: CalendarDate | null): ActivityRepeat => ({ kind: "daily", startOn: "2026-12-01", endOn });
+  const medicine = (repeat: ActivityRepeat, endedOn: CalendarDate | null): Activity => ({
+    id: "medicine",
+    name: "medicine",
+    categoryId: "health",
+    timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+    repeat,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    endedOn,
+  });
+
+  it("has no last day when it has no end", () => {
+    expect(scheduleRules.lastDayOf(medicine(daily(null), null))).toBeNull();
+  });
+
+  it("is the planned end when it was not ended", () => {
+    expect(scheduleRules.lastDayOf(medicine(daily("2026-12-07"), null))).toBe("2026-12-07");
+  });
+
+  it("is the day it was ended when it has no planned end", () => {
+    expect(scheduleRules.lastDayOf(medicine(daily(null), "2026-12-05"))).toBe("2026-12-05");
+  });
+
+  it("is the earlier day when it has both", () => {
+    expect(scheduleRules.lastDayOf(medicine(daily("2026-12-07"), "2026-12-05"))).toBe("2026-12-05");
+    expect(scheduleRules.lastDayOf(medicine(daily("2026-12-04"), "2026-12-05"))).toBe("2026-12-04");
+  });
+
+  it("has no last day for a one-off, which can move to any day", () => {
+    expect(scheduleRules.lastDayOf(medicine({ kind: "once", date: "2026-12-05" }, null))).toBeNull();
+  });
+});
+
 describe("scheduleRules.periodOf, with the default periods", () => {
   const periodStarts = defaultPeriodStarts;
   const atTime = (time: string) => ({ kind: "time", time, toleranceMinutes: 15 }) as const;

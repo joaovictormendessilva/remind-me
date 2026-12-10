@@ -167,8 +167,9 @@ const dayActions = ({ entry, day, today }: ActionsForParams) => {
 
 const pendingActions = (params: ActionsForParams) => {
   const actions = dayActions(params);
+  const lastDay = scheduleRules.lastDayOf(params.entry.activity);
 
-  return params.entry.activity.endedOn === null ? actions : actions.filter((action) => action !== "reschedule");
+  return lastDay === null || lastDay > params.today ? actions : actions.filter((action) => action !== "reschedule");
 };
 
 const actionsFor = (params: ActionsForParams): EntryAction[] => {

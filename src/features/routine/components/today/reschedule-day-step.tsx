@@ -10,11 +10,12 @@ import type { AppDay } from "../../model/settings/settings-types";
 type RescheduleDayStepProps = {
   day: AppDay;
   today: AppDay;
+  lastDay: AppDay | null;
   onBack: () => void;
   onChoose: (toDay: AppDay) => void;
 };
 
-export function RescheduleDayStep({ day, today, onBack, onChoose }: RescheduleDayStepProps) {
+export function RescheduleDayStep({ day, today, lastDay, onBack, onChoose }: RescheduleDayStepProps) {
   const { t } = useTranslation();
 
   return (
@@ -24,6 +25,7 @@ export function RescheduleDayStep({ day, today, onBack, onChoose }: RescheduleDa
         value={null}
         onChange={onChoose}
         minDate={day === today ? addDays(today, 1) : today}
+        maxDate={lastDay ?? undefined}
         excludedDate={day}
       />
     </View>

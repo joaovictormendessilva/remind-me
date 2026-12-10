@@ -282,6 +282,20 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: ended, day: today, today })).not.toContain("reschedule");
   });
 
+  it("offers no change of day for a medicine planned to end today", () => {
+    const repeat = { kind: "daily", startOn: "2026-12-01", endOn: today } as const;
+    const planned = { ...entry("pending"), activity: activity({ repeat }) };
+
+    expect(occurrenceRules.actionsFor({ entry: planned, day: today, today })).not.toContain("reschedule");
+  });
+
+  it("offers a change of day for a medicine planned to end tomorrow", () => {
+    const repeat = { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-06" } as const;
+    const planned = { ...entry("pending"), activity: activity({ repeat }) };
+
+    expect(occurrenceRules.actionsFor({ entry: planned, day: today, today })).toContain("reschedule");
+  });
+
   it("offers postpone in the morning, but not in the evening, which has no period after it", () => {
     const inPeriod = (period: Period): DayEntry => ({ ...entry("pending"), timing: { kind: "period", period } });
 

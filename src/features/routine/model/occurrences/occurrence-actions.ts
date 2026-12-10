@@ -163,7 +163,9 @@ const reschedule = (params: RescheduleParams): RescheduleResult => {
 
   if (occurrence.status !== "pending") return blocked("notPending");
   if (toDay < todayOf(params)) return blocked("pastDay");
-  if (params.activity.endedOn !== null && toDay > params.activity.endedOn) return blocked("afterEnd");
+  const lastDay = scheduleRules.lastDayOf(params.activity);
+
+  if (lastDay !== null && toDay > lastDay) return blocked("afterEnd");
   if (isTaken(params)) return blocked("sameTimeTaken");
 
   const { id, ...fields } = occurrence;
