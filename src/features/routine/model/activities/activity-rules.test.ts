@@ -176,18 +176,18 @@ describe("activityRules.end, on Saturday Dec 5", () => {
 describe("activityRules.actionsFor, on Saturday Dec 5 at 09:00", () => {
   const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
 
-  it("offers end and delete for the medicine", () => {
-    expect(activityRules.actionsFor({ ...params, activity: medicine })).toEqual(["end", "delete"]);
+  it("offers duplicate, end and delete for the medicine", () => {
+    expect(activityRules.actionsFor({ ...params, activity: medicine })).toEqual(["duplicate", "end", "delete"]);
   });
 
-  it("offers only delete for one that starts on Dec 8, or one already ended", () => {
-    expect(activityRules.actionsFor({ ...params, activity: notStarted })).toEqual(["delete"]);
-    expect(activityRules.actionsFor({ ...params, activity: { ...medicine, endedOn: "2026-12-03" } })).toEqual(["delete"]);
+  it("offers no end for one that starts on Dec 8, or one already ended", () => {
+    expect(activityRules.actionsFor({ ...params, activity: notStarted })).toEqual(["duplicate", "delete"]);
+    expect(activityRules.actionsFor({ ...params, activity: { ...medicine, endedOn: "2026-12-03" } })).toEqual(["duplicate", "delete"]);
   });
 
-  it("offers delete for a one-off at 15:00, and nothing for one at 08:00", () => {
-    expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["delete"]);
-    expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual([]);
+  it("offers delete for a one-off at 15:00, and only duplicate for one at 08:00", () => {
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["duplicate", "delete"]);
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual(["duplicate"]);
   });
 });
 

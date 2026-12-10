@@ -48,7 +48,7 @@ export type CanDeleteOnceParams = Clock & {
   periodStarts: PeriodStarts;
 };
 
-export type ActivityAction = "end" | "delete";
+export type ActivityAction = "duplicate" | "end" | "delete";
 
 export type CountInCategoryParams = {
   activities: Activity[];
@@ -136,9 +136,9 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
 };
 
 const actionsFor = (params: CanDeleteOnceParams): ActivityAction[] => {
-  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? ["delete"] : [];
+  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? ["duplicate", "delete"] : ["duplicate"];
 
-  return end(params).ok ? ["end", "delete"] : ["delete"];
+  return end(params).ok ? ["duplicate", "end", "delete"] : ["duplicate", "delete"];
 };
 
 const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>

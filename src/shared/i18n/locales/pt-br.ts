@@ -72,6 +72,7 @@ export const ptBR = {
   },
   activityForm: {
     title: "Nova atividade",
+    copyTitle: "Duplicar atividade",
     cancel: "Cancelar",
     saveActivity: "Salvar atividade",
     name: "Nome",
@@ -198,6 +199,8 @@ export const ptBR = {
   },
   activityActions: {
     group: "Atividade",
+    duplicate: "Duplicar",
+    duplicateHint: "Abre uma nova com os mesmos dados",
     end: "Encerrar",
     endHint: "Para a partir de amanhã. O histórico fica.",
     endMessage: "{{name}} encerrada",

@@ -1,0 +1,45 @@
+import { copyValuesOf } from "./activity-form-values";
+import type { Activity } from "../../model/activities/activity-types";
+
+const today = "2026-12-05";
+
+const medicine: Activity = {
+  id: "medicine",
+  name: "Medicine",
+  categoryId: "health",
+  timing: { kind: "time", time: "08:00", toleranceMinutes: 30 },
+  repeat: { kind: "weekdays", weekdays: [1, 3, 5], startOn: "2026-11-01", endOn: "2027-01-31" },
+  createdAt: "2026-11-01T10:00:00.000Z",
+  endedOn: null,
+};
+
+describe("copyValuesOf, on Saturday Dec 5", () => {
+  it("copies name, category, time, tolerance and weekdays of the medicine, starting today", () => {
+    expect(copyValuesOf({ activity: medicine, today })).toEqual({
+      name: "Medicine",
+      categoryId: "health",
+      timingKind: "time",
+      time: "08:00",
+      period: null,
+      toleranceMinutes: 30,
+      repeatKind: "weekdays",
+      date: null,
+      weekdays: [1, 3, 5],
+      startOn: today,
+      endOn: "2027-01-31",
+    });
+  });
+
+  it("leaves out an end on Dec 3, which already passed", () => {
+    const ended: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-11-01", endOn: "2026-12-03" } };
+
+    expect(copyValuesOf({ activity: ended, today })).toMatchObject({ repeatKind: "daily", weekdays: [], startOn: today, endOn: null });
+  });
+
+  it("moves a one-off on Dec 1 to today, and keeps one on Dec 10", () => {
+    const once = (date: string): Activity => ({ ...medicine, timing: { kind: "period", period: "evening" }, repeat: { kind: "once", date } });
+
+    expect(copyValuesOf({ activity: once("2026-12-01"), today })).toMatchObject({ repeatKind: "once", date: today, period: "evening", time: null, toleranceMinutes: 15 });
+    expect(copyValuesOf({ activity: once("2026-12-10"), today })).toMatchObject({ date: "2026-12-10" });
+  });
+});

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Ref, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -7,6 +8,7 @@ import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
+import { routes } from "@/shared/constants/routes";
 import { clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
 import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
@@ -244,6 +246,11 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
         },
       },
     );
+  };
+
+  const duplicate = ({ entry }: EntryParams) => {
+    closeSheet();
+    router.push({ pathname: routes.newActivity, params: { copyOf: entry.activity.id } });
   };
 
   const end = ({ entry }: EntryParams) => {
@@ -484,6 +491,15 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
                 {t("activityActions.group")}
               </Text>
             </View>
+          )}
+          {activityActions.includes("duplicate") && (
+            <ListRow
+              icon="copy"
+              title={t("activityActions.duplicate")}
+              description={t("activityActions.duplicateHint")}
+              disabled={isClosing}
+              onPress={() => duplicate({ entry })}
+            />
           )}
           {activityActions.includes("end") && (
             <ListRow

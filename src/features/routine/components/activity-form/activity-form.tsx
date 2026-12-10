@@ -11,6 +11,7 @@ import { Text } from "@/shared/components/text";
 
 import type { ActivityFormValues } from "./activity-form-types";
 import { activityFormSchema } from "./activity-form-validation";
+import { emptyValues } from "./activity-form-values";
 import { CategoryField } from "./category-field";
 import { FormHero } from "./form-hero";
 import { FormSection } from "./form-section";
@@ -25,20 +26,6 @@ import { useSettings } from "../../model/settings/use-settings";
 
 const scrollMarginTop = 12;
 
-const emptyValues: ActivityFormValues = {
-  name: "",
-  categoryId: null,
-  timingKind: null,
-  time: null,
-  period: null,
-  toleranceMinutes: 15,
-  repeatKind: null,
-  date: null,
-  weekdays: [],
-  startOn: null,
-  endOn: null,
-};
-
 const sectionFields = {
   name: ["name"],
   category: ["categoryId"],
@@ -52,17 +39,18 @@ const sectionOrder = Object.keys(sectionFields) as SectionName[];
 
 type ActivityFormProps = {
   title: string;
+  initialValues?: ActivityFormValues;
   onCancel: () => void;
   onSave: (params: NewActivityParams) => void;
 };
 
-export function ActivityForm({ title, onCancel, onSave }: ActivityFormProps) {
+export function ActivityForm({ title, initialValues, onCancel, onSave }: ActivityFormProps) {
   const { t } = useTranslation();
   const { data: settings = defaultSettings } = useSettings();
   const { dayEnd } = settings;
   const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd });
   const form = useForm<ActivityFormValues, unknown, NewActivityParams>({
-    defaultValues: { ...emptyValues, startOn: today },
+    defaultValues: initialValues ?? { ...emptyValues, startOn: today },
     resolver: zodResolver(activityFormSchema),
   });
   const timingKind = useWatch({ control: form.control, name: "timingKind" });

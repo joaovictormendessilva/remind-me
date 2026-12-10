@@ -74,6 +74,7 @@ export const en = {
   },
   activityForm: {
     title: "New activity",
+    copyTitle: "Duplicate activity",
     cancel: "Cancel",
     saveActivity: "Save activity",
     name: "Name",
@@ -200,6 +201,8 @@ export const en = {
   },
   activityActions: {
     group: "Activity",
+    duplicate: "Duplicate",
+    duplicateHint: "Opens a new one with the same details",
     end: "End",
     endHint: "Stops from tomorrow. The history stays.",
     endMessage: "{{name}} ended",
