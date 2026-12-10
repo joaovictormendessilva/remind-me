@@ -8,4 +8,5 @@ export const routes = {
   newActivity: "/activity/new",
   categories: "/settings/categories",
   catalog: "/catalog",
+  scenarios: "/scenarios",
 } as const satisfies Record<string, Href>;

@@ -54,6 +54,10 @@ type InsertManyParams = {
   tx: DbTransaction;
 };
 
+type RemoveAllParams = {
+  tx: DbTransaction;
+};
+
 type MarkNotDoneParams = {
   ids: string[];
   tx: DbTransaction;
@@ -104,6 +108,8 @@ const removeInTransaction = ({ id, tx }: RemoveInTransactionParams) => tx.delete
 const removeByActivity = ({ activityId, tx }: RemoveByActivityParams) =>
   tx.delete(occurrences).where(eq(occurrences.activityId, activityId)).run();
 
+const removeAll = ({ tx }: RemoveAllParams) => tx.delete(occurrences).run();
+
 const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
   if (ids.length === 0) return;
 
@@ -125,5 +131,6 @@ export const occurrenceRepository = {
   updateInTransaction,
   removeInTransaction,
   removeByActivity,
+  removeAll,
   markNotDone,
 };

@@ -19,6 +19,15 @@ type UpdateInTransactionParams = {
   tx: DbTransaction;
 };
 
+type InsertManyParams = {
+  rows: ActivityRow[];
+  tx: DbTransaction;
+};
+
+type RemoveAllParams = {
+  tx: DbTransaction;
+};
+
 type RemoveParams = {
   id: string;
   tx: DbTransaction;
@@ -38,6 +47,14 @@ const updateInTransaction = ({ row, tx }: UpdateInTransactionParams) =>
 const moveCategory = ({ fromId, toId, tx }: MoveCategoryParams) =>
   tx.update(activities).set({ categoryId: toId }).where(eq(activities.categoryId, fromId)).run();
 
+const insertMany = ({ rows, tx }: InsertManyParams) => {
+  if (rows.length === 0) return;
+
+  tx.insert(activities).values(rows).run();
+};
+
+const removeAll = ({ tx }: RemoveAllParams) => tx.delete(activities).run();
+
 const remove = ({ id, tx }: RemoveParams) => tx.delete(activities).where(eq(activities.id, id)).run();
 
 export const activityRepository = {
@@ -48,4 +65,6 @@ export const activityRepository = {
   updateInTransaction,
   moveCategory,
   remove,
+  insertMany,
+  removeAll,
 };

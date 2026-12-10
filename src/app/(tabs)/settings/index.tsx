@@ -24,6 +24,14 @@ export default function SettingsScreen() {
           onPress={() => router.push(routes.catalog)}
         />
       )}
+      {__DEV__ && (
+        <Button
+          label="Cenários de teste"
+          variant="plain"
+          icon="flask-conical"
+          onPress={() => router.push(routes.scenarios)}
+        />
+      )}
     </Screen>
   );
 }
