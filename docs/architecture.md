@@ -77,7 +77,7 @@ L1.4 forbids imports between features. In this app, almost everything depends on
 
 Splitting into `activities`, `categories`, `notifications` and `dashboard` features would force constant cross imports or push domain code into `shared` (which breaks L1.5). Following the third option of L1.4 ("an entity that only exists inside another stays in the main feature"), the domain is **one feature, `routine`**, with one folder per subject:
 
-How to read it: **`routine/` has two folders. `components/` is the UI (what draws the screen). `model/` is the data and the rules, with one folder per subject.** It is the View and Model split of MVC: components receive the model (L5.1). Every file name ends with its layer (`-types`, `-constants`, `-schema`, `-repository`, `-api`, `-adapter`, `-rules`, `-service`, see [Data layers](#data-layers)). The functions of a layer are grouped in one object at the end of the file (L4.3), so a call reads `scheduleRules.toAppDay`.
+How to read it: **`routine/` has two folders. `components/` is the UI (what draws the screen). `model/` is the data and the rules, with one folder per subject.** It is the View and Model split of MVC: components receive the model (L5.1). Every file name ends with its layer (`-types`, `-constants`, `-schema`, `-repository`, `-api`, `-adapter`, `-rules`, `-actions`, `-service`, see [Data layers](#data-layers)). The functions of a layer are grouped in one object at the end of the file (L4.3), so a call reads `scheduleRules.toAppDay`.
 
 ```
 src/features/routine/
@@ -101,7 +101,7 @@ src/features/routine/
     │   ├── occurrence-schema.ts
     │   ├── occurrence-repository.ts
     │   ├── occurrence-adapter.ts
-    │   ├── occurrence-rules.ts        → which past days to write, and today before a rule change
+    │   ├── occurrence-rules.ts        → which past days to write, which actions a card offers, the next day, postpone times
     │   ├── occurrence-actions.ts      → confirm, done early, postpone, edit this, reschedule, skip, undo, correct a past day
     │   └── occurrence-service.ts
     ├── schedule/                      → which occurrences exist on a day
@@ -161,6 +161,7 @@ screen → hook → service → repository → db client
 | **hook** | React Query | React Query with `queryKey: ["routine", type, params]` | call the repository |
 
 - **Why a rules layer:** in an HTTP app, the business rules run in the backend. Here the app is its own backend, so the rules need a place of their own. Keeping them pure (models in, answer out) lets every scenario be a unit test without SQLite. The pattern is known as *functional core, imperative shell*: rules are the core, services are the shell.
+- **Rules and actions:** the rules layer has two kinds of file, both pure. `<subject>-rules.ts` answers a question about the data: which past days to write, whether a card is late, which actions a card offers. It decides what is allowed, but changes nothing. `<subject>-actions.ts` applies one user intent to one record ("skip this one") and returns the record as it is after, or the reason it is blocked. It checks again before the change, because the data can change between drawing the button and the tap. A subject gets its `-actions.ts` file when it has several actions. Until then they stay in `-rules.ts` (`activityRules.end`).
 - **Row types** are inferred from the Drizzle schema (`typeof activities.$inferSelect`) and play the role of `...Response` (L3.3). They live next to their table in `<subject>-schema.ts`.
 - **Writes** are React Query mutations that call a service, then `invalidateQueries({ queryKey: ["routine"] })` (L2.4) and request a notification reconcile.
 - **Why not `useLiveQuery`:** it needs the Drizzle query inside the hook. The hook would then skip the service and repository (L2.1) and convert rows itself (L2.3). Every write happens inside the app (notifications have no action buttons), so invalidation after mutations is enough.
