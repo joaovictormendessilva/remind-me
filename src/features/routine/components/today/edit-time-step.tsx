@@ -9,17 +9,19 @@ import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import type { ClockTime } from "@/shared/utils/date-time";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
+import { dayTextContext } from "./day-text-context";
 import type { Activity } from "../../model/activities/activity-types";
 
 type EditTimeStepProps = {
   activity: Activity;
   time: ClockTime;
+  isToday: boolean;
   disabled: boolean;
   onBack: () => void;
   onSave: (time: ClockTime) => void;
 };
 
-export function EditTimeStep({ activity, time: currentTime, disabled, onBack, onSave }: EditTimeStepProps) {
+export function EditTimeStep({ activity, time: currentTime, isToday, disabled, onBack, onSave }: EditTimeStepProps) {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
   const [time, setTime] = useState(currentTime);
@@ -28,7 +30,7 @@ export function EditTimeStep({ activity, time: currentTime, disabled, onBack, on
 
   return (
     <View className="gap-4">
-      <StepHeader title={t("today.editTimeQuestion")} onBack={onBack} />
+      <StepHeader title={t("today.editTimeQuestion", { context: dayTextContext(isToday) })} onBack={onBack} />
       <TimePicker value={time} onChange={setTime} />
       <View className="gap-2">
         <Button

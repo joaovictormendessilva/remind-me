@@ -98,11 +98,12 @@ type DatePickerProps = {
   onChange: (date: CalendarDate) => void;
   minDate?: CalendarDate;
   maxDate?: CalendarDate;
+  excludedDate?: CalendarDate;
   /** Defaults to the device setting. */
   weekStartsOn?: WeekdayIndex;
 };
 
-export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: DatePickerProps) {
+export function DatePicker({ value, onChange, minDate, maxDate, excludedDate, weekStartsOn }: DatePickerProps) {
   const { t, i18n } = useTranslation();
   const device = useDeviceCalendar();
   const [visibleMonth, setVisibleMonth] = useState(() => yearMonthOf(value ?? minDate ?? todayCalendarDate()));
@@ -123,7 +124,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, weekStartsOn }: 
   const weeks = buildWeeks({ month: visibleMonth, firstWeekday });
 
   const getDayState = (date: CalendarDate): DayState => {
-    if ((minDate && date < minDate) || (maxDate && date > maxDate)) {
+    if ((minDate && date < minDate) || (maxDate && date > maxDate) || date === excludedDate) {
       return "disabled";
     }
 

@@ -1,4 +1,4 @@
-import { addDays, type ClockTime } from "@/shared/utils/date-time";
+import type { ClockTime } from "@/shared/utils/date-time";
 
 import { occurrenceRules } from "./occurrence-rules";
 import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
@@ -93,20 +93,12 @@ const confirm = <T extends AnyOccurrence>({ occurrence, doneAt, timezone, ...clo
   return done({ ...occurrence, ...doneFields(doneAt, timezone, clock.now) });
 };
 
-const nextDayOf = (activity: Activity, after: AppDay) => {
-  for (let day = addDays(after, 1), step = 0; step < 366; day = addDays(day, 1), step++) {
-    if (scheduleRules.happensOn({ activity, day })) return day;
-  }
-
-  return null;
-};
-
 const doneEarly = <T extends AnyOccurrence>({ occurrence, activity, timezone, ...clock }: DoneEarlyParams<T>): ActionResult<T> => {
   const today = todayOf(clock);
 
   if (occurrence.day <= today) return blocked("notFutureDay");
   if (occurrence.status !== "pending") return blocked("notPending");
-  if (occurrence.day !== nextDayOf(activity, today)) return blocked("notNextOccurrence");
+  if (occurrence.day !== occurrenceRules.nextDayOf(activity, today)) return blocked("notNextOccurrence");
 
   return done({ ...occurrence, ...doneFields(clock.now, timezone, clock.now), doneEarly: true });
 };

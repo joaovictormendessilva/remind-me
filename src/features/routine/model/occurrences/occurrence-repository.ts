@@ -1,4 +1,4 @@
-import { eq, gt, inArray, or } from "drizzle-orm";
+import { and, between, eq, gt, inArray, or } from "drizzle-orm";
 
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
@@ -14,6 +14,15 @@ type FindByDayParams = {
 };
 
 type FindShownOnDayParams = {
+  day: AppDay;
+};
+
+type FindShownBetweenParams = {
+  first: AppDay;
+  last: AppDay;
+};
+
+type FindDoneEarlyAfterParams = {
   day: AppDay;
 };
 
@@ -48,6 +57,18 @@ const findByDay = ({ day }: FindByDayParams) => db.select().from(occurrences).wh
 const findShownOnDay = ({ day }: FindShownOnDayParams) =>
   db.select().from(occurrences).where(or(eq(occurrences.day, day), eq(occurrences.originDay, day)));
 
+const findShownBetween = ({ first, last }: FindShownBetweenParams) =>
+  db
+    .select()
+    .from(occurrences)
+    .where(or(between(occurrences.day, first, last), between(occurrences.originDay, first, last)));
+
+const findDoneEarlyAfter = ({ day }: FindDoneEarlyAfterParams) =>
+  db
+    .select()
+    .from(occurrences)
+    .where(and(eq(occurrences.doneEarly, true), gt(occurrences.day, day)));
+
 const insert = (row: OccurrenceRow) => db.insert(occurrences).values(row);
 
 const update = (row: OccurrenceRow) => db.update(occurrences).set(row).where(eq(occurrences.id, row.id));
@@ -78,6 +99,8 @@ export const occurrenceRepository = {
   findById,
   findByDay,
   findShownOnDay,
+  findShownBetween,
+  findDoneEarlyAfter,
   findAfter,
   insert,
   update,

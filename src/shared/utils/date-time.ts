@@ -85,5 +85,11 @@ const sundayNovember1st2026 = { year: 2026, month: 11, day: 1 } as const satisfi
 export const anyDateOnWeekday = (weekday: WeekdayIndex) =>
   toLocalDate(toCalendarDate({ ...sundayNovember1st2026, day: sundayNovember1st2026.day + weekday }));
 
+export const weekOf = (date: CalendarDate, firstWeekday: WeekdayIndex) => {
+  const weekStart = addDays(date, -((weekdayOf(date) - firstWeekday + daysPerWeek) % daysPerWeek));
+
+  return Array.from({ length: daysPerWeek }, (_, offset) => addDays(weekStart, offset));
+};
+
 export const weekdaysStartingOn = (firstWeekday: WeekdayIndex) =>
   Array.from({ length: daysPerWeek }, (_, offset) => ((firstWeekday + offset) % daysPerWeek) as WeekdayIndex);

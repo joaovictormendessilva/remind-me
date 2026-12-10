@@ -53,6 +53,10 @@ export type DaySectionsParams = Omit<StatusOnParams, "timing"> & {
   frozenUntil: AppDay | null;
 };
 
+export type DaysWithEntriesParams = Omit<DaySectionsParams, "day"> & {
+  days: AppDay[];
+};
+
 export type DayEntry = {
   activity: Activity;
   occurrence: Occurrence | null;
@@ -227,6 +231,9 @@ const daySections = (params: DaySectionsParams): DaySection[] => {
     .filter((section) => section.entries.length > 0);
 };
 
+const daysWithEntries = ({ days, ...params }: DaysWithEntriesParams) =>
+  days.filter((day) => dayEntries({ ...params, day }).some(({ status }) => status !== "rescheduled"));
+
 export const scheduleRules = {
   toAppDay,
   momentOf,
@@ -237,4 +244,5 @@ export const scheduleRules = {
   minuteOfDay,
   statusOn,
   daySections,
+  daysWithEntries,
 };

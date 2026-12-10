@@ -19,6 +19,15 @@ type ListByDayParams = {
   day: AppDay;
 };
 
+type ListBetweenParams = {
+  first: AppDay;
+  last: AppDay;
+};
+
+type ListDoneEarlyOnParams = {
+  day: AppDay;
+};
+
 type WritePastDaysParams = {
   now: Date;
 };
@@ -32,6 +41,10 @@ type DayOccurrenceParams = {
 type ConfirmOccurrenceParams = DayOccurrenceParams & {
   now: Date;
   doneTime?: ClockTime;
+};
+
+type DoneEarlyParams = DayOccurrenceParams & {
+  now: Date;
 };
 
 type SkipOccurrenceParams = DayOccurrenceParams & {
@@ -115,6 +128,18 @@ const listByDay = async ({ day }: ListByDayParams) => {
   return rows.map(occurrenceAdapter.toOccurrence);
 };
 
+const listBetween = async (params: ListBetweenParams) => {
+  const rows = await occurrenceRepository.findShownBetween(params);
+  return rows.map(occurrenceAdapter.toOccurrence);
+};
+
+const listDoneEarlyOn = async ({ day }: ListDoneEarlyOnParams) => {
+  const { dayEnd } = await settingsService.get();
+  const rows = await occurrenceRepository.findDoneEarlyAfter({ day });
+
+  return occurrenceRules.doneEarlyOn({ occurrences: rows.map(occurrenceAdapter.toOccurrence), day, dayEnd });
+};
+
 const confirm = async ({ now, doneTime, ...params }: ConfirmOccurrenceParams) => {
   const { dayEnd } = await settingsService.get();
   const current = await currentOf(params);
@@ -122,6 +147,22 @@ const confirm = async ({ now, doneTime, ...params }: ConfirmOccurrenceParams) =>
   const result = occurrenceActions.confirm({
     occurrence: current,
     doneAt,
+    timezone: deviceTimezone(),
+    now,
+    dayEnd,
+  });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
+const doneEarly = async ({ now, ...params }: DoneEarlyParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await currentOf(params);
+  const result = occurrenceActions.doneEarly({
+    occurrence: current,
+    activity: params.activity,
     timezone: deviceTimezone(),
     now,
     dayEnd,
@@ -266,7 +307,10 @@ const writePastDays = async ({ now }: WritePastDaysParams) => {
 
 export const occurrenceService = {
   listByDay,
+  listBetween,
+  listDoneEarlyOn,
   confirm,
+  doneEarly,
   skip,
   postpone,
   undoPostpone,

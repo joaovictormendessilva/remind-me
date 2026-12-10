@@ -9,17 +9,23 @@ import type { AppDay } from "../../model/settings/settings-types";
 
 type RescheduleDayStepProps = {
   day: AppDay;
+  today: AppDay;
   onBack: () => void;
   onChoose: (toDay: AppDay) => void;
 };
 
-export function RescheduleDayStep({ day, onBack, onChoose }: RescheduleDayStepProps) {
+export function RescheduleDayStep({ day, today, onBack, onChoose }: RescheduleDayStepProps) {
   const { t } = useTranslation();
 
   return (
     <View className="gap-4">
       <StepHeader title={t("today.rescheduleDayQuestion")} onBack={onBack} />
-      <DatePicker value={null} onChange={onChoose} minDate={addDays(day, 1)} />
+      <DatePicker
+        value={null}
+        onChange={onChoose}
+        minDate={day === today ? addDays(today, 1) : today}
+        excludedDate={day}
+      />
     </View>
   );
 }

@@ -2,25 +2,22 @@ import { useTranslation } from "react-i18next";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/components/text";
-import { addDays, daysPerWeek, parseCalendarDate, toLocalDate, weekdayOf } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
+import { parseCalendarDate, toLocalDate } from "@/shared/utils/date-time";
 
 import type { AppDay } from "../../model/settings/settings-types";
 
 type WeekStripProps = {
+  week: AppDay[];
   day: AppDay;
   today: AppDay;
-  hasActivities: (day: AppDay) => boolean;
+  busyDays: AppDay[];
   onSelect: (day: AppDay) => void;
 };
 
-export function WeekStrip({ day, today, hasActivities, onSelect }: WeekStripProps) {
+export function WeekStrip({ week, day, today, busyDays, onSelect }: WeekStripProps) {
   const { i18n } = useTranslation();
-  const { firstWeekday } = useDeviceCalendar();
   const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
   const labelFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
-  const weekStart = addDays(day, -((weekdayOf(day) - firstWeekday + daysPerWeek) % daysPerWeek));
-  const week = Array.from({ length: daysPerWeek }, (_, offset) => addDays(weekStart, offset));
 
   return (
     <View className="flex-row gap-1.5">
@@ -29,7 +26,7 @@ export function WeekStrip({ day, today, hasActivities, onSelect }: WeekStripProp
         const date = toLocalDate(weekDay);
         const textColor = selected ? "on-accent" : weekDay === today ? "accent-ink" : "text";
         const dotColor = selected ? "bg-on-accent" : "bg-accent opacity-40";
-        const dot = hasActivities(weekDay) ? dotColor : "bg-transparent";
+        const dot = busyDays.includes(weekDay) ? dotColor : "bg-transparent";
 
         return (
           <Pressable

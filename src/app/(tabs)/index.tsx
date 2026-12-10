@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { DaySummary } from "@/features/routine/components/today/day-summary";
+import { DoneEarlyNote } from "@/features/routine/components/today/done-early-note";
 import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
@@ -11,6 +12,8 @@ import { WeekStrip } from "@/features/routine/components/today/week-strip";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useDayOccurrences } from "@/features/routine/model/occurrences/use-day-occurrences";
+import { useDoneEarlyOn } from "@/features/routine/model/occurrences/use-done-early-on";
+import { useWeekOccurrences } from "@/features/routine/model/occurrences/use-week-occurrences";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
@@ -20,6 +23,8 @@ import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
+import { weekOf } from "@/shared/utils/date-time";
+import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
 
 export default function TodayScreen() {
@@ -35,23 +40,29 @@ export default function TodayScreen() {
   const day = chosenDay ?? today;
   const { data: occurrences = [] } = useDayOccurrences({ day });
   const { data: frozenUntil = null } = useFrozenUntil();
-  const sections = scheduleRules.daySections({ activities, occurrences, frozenUntil, day, now, dayEnd, periodStarts });
+  const { firstWeekday } = useDeviceCalendar();
+  const week = weekOf(day, firstWeekday);
+  const { data: weekOccurrences = [] } = useWeekOccurrences({ first: week[0], last: week[week.length - 1] });
+  const { data: doneEarly = [] } = useDoneEarlyOn({ day });
+  const timeParams = { frozenUntil, now, dayEnd, periodStarts };
+  const sections = scheduleRules.daySections({ ...timeParams, activities, occurrences, day });
+  const busyDays = scheduleRules.daysWithEntries({ ...timeParams, activities, occurrences: weekOccurrences, days: week });
   const entries = sections.flatMap((section) => section.entries);
   const lateCount = entries.filter(({ status }) => status === "late").length;
   const doneCount = entries.filter(({ status }) => status === "done").length;
   const skippedCount = entries.filter(({ status }) => status === "skipped").length;
   const totalCount = entries.filter(({ status }) => status !== "rescheduled").length;
   const entryActions = useRef<EntryActionsHandle>(null);
-  const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
   return (
     <Screen hasTabBar className="gap-3.5">
       <BackgroundBubbles />
       <TodayHeader day={day} isToday={day === today} />
       <WeekStrip
+        week={week}
         day={day}
         today={today}
-        hasActivities={hasActivities}
+        busyDays={busyDays}
         onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
       />
       {entries.length > 0 && (
@@ -62,6 +73,11 @@ export default function TodayScreen() {
           totalCount={totalCount}
         />
       )}
+      {doneEarly.map((occurrence) => {
+        const activity = activities.find(({ id }) => id === occurrence.activityId);
+
+        return activity && <DoneEarlyNote key={occurrence.id} activity={activity} occurrence={occurrence} />;
+      })}
       {activitiesQuery.isSuccess && activities.length === 0 && (
         <View className="flex-1 justify-center">
           <EmptyState

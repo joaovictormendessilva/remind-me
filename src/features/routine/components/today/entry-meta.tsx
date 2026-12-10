@@ -5,7 +5,7 @@ import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 import { colors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
-import { clockTimeOf } from "@/shared/utils/date-time";
+import { calendarDateOf, clockTimeOf } from "@/shared/utils/date-time";
 import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
@@ -24,10 +24,12 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const formatTime = useFormatTime();
   const formatDay = useFormatDay();
   const { occurrence, status, movedTo } = entry;
-  const confirmedAt = occurrence?.confirmedAt;
-  const doneTime = confirmedAt ? formatTime(clockTimeOf(new Date(confirmedAt))) : undefined;
+  const confirmedAt = occurrence?.confirmedAt ? new Date(occurrence.confirmedAt) : null;
+  const isDoneEarly = status === "done" && Boolean(occurrence?.doneEarly);
+  const doneTime = confirmedAt ? formatTime(clockTimeOf(confirmedAt)) : undefined;
+  const doneEarlyTime = confirmedAt ? `${formatDay(calendarDateOf(confirmedAt))}, ${doneTime}` : undefined;
   const isMoved = status === "rescheduled";
-  const badgeStatus = status === "pending" || isMoved ? null : status;
+  const badgeStatus = status === "pending" || isMoved ? null : isDoneEarly ? "doneEarly" : status;
   const postponeCount = isMoved ? 0 : (occurrence?.postponeCount ?? 0);
   const plannedPeriod = occurrence?.plannedPeriod;
   const plannedTime = occurrence?.plannedTime;
@@ -49,7 +51,7 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
           </Text>
         </View>
       )}
-      {badgeStatus && <StatusBadge status={badgeStatus} time={doneTime} />}
+      {badgeStatus && <StatusBadge status={badgeStatus} time={isDoneEarly ? doneEarlyTime : doneTime} />}
       {movedTo && (
         <View className="shrink flex-row items-center gap-1">
           <Icon name="calendar-arrow-up" size="sm" color="text-muted" />

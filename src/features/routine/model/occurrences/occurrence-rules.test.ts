@@ -284,9 +284,69 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: today, today })).toEqual(["undo"]);
   });
 
-  it("offers nothing on Dec 4 or Dec 6, even for a pending card", () => {
+  it("offers nothing on Dec 4, which already passed", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: "2026-12-04", today })).toEqual([]);
-    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: "2026-12-06", today })).toEqual([]);
+  });
+
+  it("offers done early, change time, change day and skip on Dec 6, the next medicine", () => {
+    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: "2026-12-06", today })).toEqual(["doneEarly", "editThis", "reschedule", "skip"]);
+  });
+
+  it("offers no done early on Dec 7, because Dec 6 comes first", () => {
+    expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: "2026-12-07", today })).toEqual(["editThis", "reschedule", "skip"]);
+  });
+
+  it("offers undo for the Dec 6 medicine done early or skipped", () => {
+    const doneEarly = row({ day: "2026-12-06", originDay: "2026-12-06", status: "done", doneEarly: true });
+    const skipped = row({ day: "2026-12-06", originDay: "2026-12-06", status: "skipped" });
+
+    expect(occurrenceRules.actionsFor({ entry: entry("done", doneEarly), day: "2026-12-06", today })).toEqual(["undo"]);
+    expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: "2026-12-06", today })).toEqual(["undo"]);
+  });
+
+  it("offers nothing for the Dec 6 medicine moved to another day", () => {
+    const moved = row({ day: "2026-12-06", originDay: "2026-12-06", status: "rescheduled" });
+
+    expect(occurrenceRules.actionsFor({ entry: entry("rescheduled", moved), day: "2026-12-06", today })).toEqual([]);
+  });
+});
+
+describe("occurrenceRules.nextDayOf, after Saturday Dec 5", () => {
+  const everyMonday = { kind: "weekdays" as const, weekdays: [1 as const], startOn: "2026-12-01", endOn: null };
+
+  it("finds Monday Dec 7 for an activity every Monday", () => {
+    expect(occurrenceRules.nextDayOf(activity({ repeat: everyMonday }), "2026-12-05")).toBe("2026-12-07");
+  });
+
+  it("finds nothing for an activity that ends on Dec 5", () => {
+    expect(occurrenceRules.nextDayOf(activity({ endedOn: "2026-12-05" }), "2026-12-05")).toBeNull();
+  });
+});
+
+describe("occurrenceRules.doneEarlyOn, Saturday Dec 5, day ending at 04:00", () => {
+  const doneAt = (date: CalendarDate, time: ClockTime) => clock(date, time).toISOString();
+  const early = (id: string, confirmedAt: string) =>
+    row({ id, day: "2026-12-12", originDay: "2026-12-12", status: "done", doneEarly: true, confirmedAt });
+
+  it("keeps the Dec 12 cleaning done on Dec 5 at 10:00", () => {
+    const occurrences = [early("cleaning", doneAt("2026-12-05", "10:00"))];
+
+    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" }).map(({ id }) => id)).toEqual(["cleaning"]);
+  });
+
+  it("keeps one done on Dec 6 at 02:00, which still belongs to Dec 5", () => {
+    const occurrences = [early("cleaning", doneAt("2026-12-06", "02:00"))];
+
+    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toHaveLength(1);
+  });
+
+  it("leaves out one done on Dec 4, and one done on time", () => {
+    const occurrences = [
+      early("yesterday", doneAt("2026-12-04", "10:00")),
+      { ...early("onTime", doneAt("2026-12-05", "10:00")), doneEarly: false },
+    ];
+
+    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toEqual([]);
   });
 });
 

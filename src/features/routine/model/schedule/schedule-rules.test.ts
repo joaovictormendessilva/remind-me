@@ -378,3 +378,49 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     expect(ids(scheduleRules.daySections(params))).toEqual([["morning", ["medicine@08:00:notDone"]]]);
   });
 });
+
+describe("scheduleRules.daysWithEntries, the week from Sunday Nov 29 to Saturday Dec 5, on Wednesday Dec 2", () => {
+  const week = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"];
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, now: clock("2026-12-02", "10:30"), frozenUntil: "2026-12-01" };
+  const lesson: Activity = {
+    id: "lesson",
+    name: "lesson",
+    categoryId: "study",
+    timing: { kind: "time", time: "19:00", toleranceMinutes: 15 },
+    repeat: { kind: "once", date: "2026-12-03" },
+    createdAt: "2026-11-01T00:00:00.000Z",
+    endedOn: null,
+  };
+  const row = (changes: Partial<Occurrence>): Occurrence => ({
+    id: "row",
+    activityId: "lesson",
+    originDay: "2026-12-03",
+    day: "2026-12-03",
+    plannedTime: "19:00",
+    plannedPeriod: null,
+    time: "19:00",
+    period: null,
+    status: "pending",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+    ...changes,
+  });
+
+  it("marks Thursday Dec 3, the day of the lesson", () => {
+    expect(scheduleRules.daysWithEntries({ ...base, days: week, activities: [lesson], occurrences: [] })).toEqual(["2026-12-03"]);
+  });
+
+  it("marks Friday Dec 4 and not Dec 3 when the lesson moved to Friday", () => {
+    const occurrences = [
+      row({ id: "origin", status: "rescheduled" }),
+      row({ id: "moved", day: "2026-12-04", rescheduledFromId: "origin" }),
+    ];
+
+    expect(scheduleRules.daysWithEntries({ ...base, days: week, activities: [lesson], occurrences })).toEqual(["2026-12-04"]);
+  });
+});

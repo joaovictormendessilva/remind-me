@@ -20,7 +20,7 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "editThis" | "reschedule" | "skip" | "undo";
+export type EntryAction = "doneNow" | "doneAtTime" | "doneEarly" | "postpone" | "editThis" | "reschedule" | "skip" | "undo";
 
 export type ActionsForParams = {
   entry: DayEntry;
@@ -47,6 +47,12 @@ export type PostponeTimeParams = {
 
 export type EntryFieldsParams = {
   entry: DayEntry;
+};
+
+export type DoneEarlyOnParams = {
+  occurrences: Occurrence[];
+  day: AppDay;
+  dayEnd: ClockTime;
 };
 
 export type TodayBeforeChangeParams = {
@@ -119,19 +125,44 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
 
 const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "editThis", "reschedule", "skip"];
 
+const futureActions: EntryAction[] = ["doneEarly", "editThis", "reschedule", "skip"];
+
 const nextPeriodOf = (period: Period) => periods[periods.indexOf(period) + 1] ?? null;
 
 const canPostpone = (timing: ActivityTiming) => timing.kind === "time" || nextPeriodOf(timing.period) !== null;
 
-const actionsFor = ({ entry, day, today }: ActionsForParams): EntryAction[] => {
-  if (day !== today) return [];
-  if (entry.status === "pending" || entry.status === "late") {
+const nextDayOf = (activity: Activity, after: AppDay) => {
+  for (let day = addDays(after, 1), step = 0; step < 366; day = addDays(day, 1), step++) {
+    if (scheduleRules.happensOn({ activity, day })) return day;
+  }
+
+  return null;
+};
+
+const pendingActions = ({ entry, day, today }: ActionsForParams) => {
+  if (day === today) {
     return canPostpone(entry.timing) ? openActions : openActions.filter((action) => action !== "postpone");
   }
+  if (day === nextDayOf(entry.activity, today)) return futureActions;
+
+  return futureActions.filter((action) => action !== "doneEarly");
+};
+
+const actionsFor = (params: ActionsForParams): EntryAction[] => {
+  const { entry, day, today } = params;
+
+  if (day < today) return [];
+  if (entry.status === "pending" || entry.status === "late") return pendingActions(params);
   if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
 
   return [];
 };
+
+const doneEarlyOn = ({ occurrences, day, dayEnd }: DoneEarlyOnParams) =>
+  occurrences.filter(
+    ({ doneEarly, confirmedAt }) =>
+      doneEarly && confirmedAt !== null && scheduleRules.toAppDay({ moment: new Date(confirmedAt), dayEnd }) === day,
+  );
 
 const isFutureTime = ({ now, ...params }: IsFutureTimeParams) => scheduleRules.momentOf(params) > now;
 
@@ -168,9 +199,11 @@ const editFieldsOf = ({ entry }: EntryFieldsParams): EditFields => ({
 
 export const occurrenceRules = {
   actionsFor,
+  doneEarlyOn,
   editFieldsOf,
   firstDoneTime,
   isFutureTime,
+  nextDayOf,
   nextPeriodOf,
   pastDaysToWrite,
   postponeFieldsOf,

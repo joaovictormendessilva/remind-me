@@ -9,6 +9,7 @@ import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
+import { dayTextContext } from "./day-text-context";
 import { PeriodRows } from "./period-rows";
 import type { NewTiming } from "../../model/occurrences/occurrence-actions";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
@@ -18,6 +19,7 @@ type RescheduleTimeStepProps = {
   entry: DayEntry;
   toDay: AppDay;
   isTaken: boolean;
+  isToday: boolean;
   disabled: boolean;
   onBack: () => void;
   onTimeChange: () => void;
@@ -25,7 +27,7 @@ type RescheduleTimeStepProps = {
   onSkipInstead: () => void;
 };
 
-export function RescheduleTimeStep({ entry, toDay, isTaken, disabled, onBack, onTimeChange, onMove, onSkipInstead }: RescheduleTimeStepProps) {
+export function RescheduleTimeStep({ entry, toDay, isTaken, isToday, disabled, onBack, onTimeChange, onMove, onSkipInstead }: RescheduleTimeStepProps) {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
   const formatDay = useFormatDay();
@@ -67,7 +69,7 @@ export function RescheduleTimeStep({ entry, toDay, isTaken, disabled, onBack, on
           <Text variant="small-strong" color="late-ink" align="center">
             {takenMessage}
           </Text>
-          <Button label={t("today.skipInstead")} variant="secondary" disabled={disabled} onPress={onSkipInstead} />
+          <Button label={t("today.skipInstead", { context: dayTextContext(isToday) })} variant="secondary" disabled={disabled} onPress={onSkipInstead} />
         </View>
       )}
     </View>
