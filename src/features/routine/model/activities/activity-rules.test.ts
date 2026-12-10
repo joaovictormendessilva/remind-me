@@ -162,6 +162,33 @@ describe("activityRules.end, on Saturday Dec 5", () => {
   it("ending a one-off activity is blocked: it is deleted or skipped", () => {
     expect(reason(activityRules.end({ ...base, activity: once(saturday) }))).toBe("notRecurring");
   });
+  it("ending one that starts on Dec 8 is blocked: it is deleted instead", () => {
+    expect(reason(activityRules.end({ ...base, activity: notStarted }))).toBe("notStarted");
+  });
+
+  it("ending one planned to end on Dec 5 is blocked: it ends today anyway", () => {
+    const endsToday: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-12-01", endOn: saturday } };
+
+    expect(reason(activityRules.end({ ...base, activity: endsToday }))).toBe("plannedEnd");
+  });
+});
+
+describe("activityRules.actionsFor, on Saturday Dec 5 at 09:00", () => {
+  const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
+
+  it("offers end and delete for the medicine", () => {
+    expect(activityRules.actionsFor({ ...params, activity: medicine })).toEqual(["end", "delete"]);
+  });
+
+  it("offers only delete for one that starts on Dec 8, or one already ended", () => {
+    expect(activityRules.actionsFor({ ...params, activity: notStarted })).toEqual(["delete"]);
+    expect(activityRules.actionsFor({ ...params, activity: { ...medicine, endedOn: "2026-12-03" } })).toEqual(["delete"]);
+  });
+
+  it("offers delete for a one-off at 15:00, and nothing for one at 08:00", () => {
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["delete"]);
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual([]);
+  });
 });
 
 describe("activityRules.recordCount", () => {

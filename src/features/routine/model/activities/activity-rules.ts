@@ -13,6 +13,8 @@ export type ActivityBlockedReason =
   | "endBeforeToday"
   | "endBeforeStart"
   | "alreadyEnded"
+  | "notStarted"
+  | "plannedEnd"
   | "timePassed"
   | "resolved"
   | "dateInPast";
@@ -45,6 +47,8 @@ export type CanDeleteOnceParams = Clock & {
   occurrences: Occurrence[];
   periodStarts: PeriodStarts;
 };
+
+export type ActivityAction = "end" | "delete";
 
 export type CountInCategoryParams = {
   activities: Activity[];
@@ -92,7 +96,12 @@ const end = ({ activity, ...clock }: EndParams): EndResult => {
   if (activity.repeat.kind === "once") return blocked("notRecurring");
   if (activity.endedOn !== null) return blocked("alreadyEnded");
 
-  return { ok: true, activity: { ...activity, endedOn: todayOf(clock) } };
+  const today = todayOf(clock);
+
+  if (activity.repeat.startOn > today) return blocked("notStarted");
+  if (activity.repeat.endOn !== null && activity.repeat.endOn <= today) return blocked("plannedEnd");
+
+  return { ok: true, activity: { ...activity, endedOn: today } };
 };
 
 const recordCount = (activity: Activity, occurrences: Occurrence[]) =>
@@ -126,10 +135,17 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
   return startMinute <= nowMinute ? blocked("timePassed") : allowed;
 };
 
+const actionsFor = (params: CanDeleteOnceParams): ActivityAction[] => {
+  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? ["delete"] : [];
+
+  return end(params).ok ? ["end", "delete"] : ["delete"];
+};
+
 const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
   activities.filter((activity) => activity.categoryId === categoryId).length;
 
 export const activityRules = {
+  actionsFor,
   checkDates,
   checkOnceDate,
   end,

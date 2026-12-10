@@ -36,6 +36,15 @@ type RemoveInTransactionParams = {
   tx: DbTransaction;
 };
 
+type FindByActivityParams = {
+  activityId: string;
+};
+
+type RemoveByActivityParams = {
+  activityId: string;
+  tx: DbTransaction;
+};
+
 type FindAfterParams = {
   day: AppDay;
 };
@@ -69,6 +78,9 @@ const findDoneEarlyAfter = ({ day }: FindDoneEarlyAfterParams) =>
     .from(occurrences)
     .where(and(eq(occurrences.doneEarly, true), gt(occurrences.day, day)));
 
+const findByActivity = ({ activityId }: FindByActivityParams) =>
+  db.select().from(occurrences).where(eq(occurrences.activityId, activityId));
+
 const insert = (row: OccurrenceRow) => db.insert(occurrences).values(row);
 
 const update = (row: OccurrenceRow) => db.update(occurrences).set(row).where(eq(occurrences.id, row.id));
@@ -89,6 +101,9 @@ const updateInTransaction = ({ row, tx }: RowInTransactionParams) =>
 
 const removeInTransaction = ({ id, tx }: RemoveInTransactionParams) => tx.delete(occurrences).where(eq(occurrences.id, id)).run();
 
+const removeByActivity = ({ activityId, tx }: RemoveByActivityParams) =>
+  tx.delete(occurrences).where(eq(occurrences.activityId, activityId)).run();
+
 const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
   if (ids.length === 0) return;
 
@@ -102,11 +117,13 @@ export const occurrenceRepository = {
   findShownBetween,
   findDoneEarlyAfter,
   findAfter,
+  findByActivity,
   insert,
   update,
   insertMany,
   insertInTransaction,
   updateInTransaction,
   removeInTransaction,
+  removeByActivity,
   markNotDone,
 };

@@ -18,9 +18,14 @@ import { EditPeriodStep } from "./edit-period-step";
 import { EditTimeStep } from "./edit-time-step";
 import { EntryMeta } from "./entry-meta";
 import { PostponeStep } from "./postpone-step";
+import { RemoveActivityStep } from "./remove-activity-step";
 import { RescheduleDayStep } from "./reschedule-day-step";
 import { RescheduleTimeStep } from "./reschedule-time-step";
 import { TimeChip } from "./time-chip";
+import { activityRules } from "../../model/activities/activity-rules";
+import { useEndActivity } from "../../model/activities/use-end-activity";
+import { useRemoveActivity } from "../../model/activities/use-remove-activity";
+import { useUndoEndActivity } from "../../model/activities/use-undo-end-activity";
 import type { Category } from "../../model/categories/category-types";
 import type { NewTiming } from "../../model/occurrences/occurrence-actions";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
@@ -36,7 +41,9 @@ import { useUndoEdit } from "../../model/occurrences/use-undo-edit";
 import { useUndoPostpone } from "../../model/occurrences/use-undo-postpone";
 import { useUndoReschedule } from "../../model/occurrences/use-undo-reschedule";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
+import { defaultSettings } from "../../model/settings/settings-constants";
 import type { AppDay } from "../../model/settings/settings-types";
+import { useSettings } from "../../model/settings/use-settings";
 
 export type OpenEntryParams = {
   entry: DayEntry;
@@ -47,7 +54,7 @@ export type EntryActionsHandle = {
   open: (params: OpenEntryParams) => void;
 };
 
-type SheetStep = "actions" | "doneTime" | "postpone" | "editTiming" | "rescheduleDay" | "rescheduleTime";
+type SheetStep = "actions" | "doneTime" | "postpone" | "editTiming" | "rescheduleDay" | "rescheduleTime" | "removeActivity";
 
 type EntryParams = {
   entry: DayEntry;
@@ -104,6 +111,10 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const undoEdit = useUndoEdit();
   const rescheduleOccurrence = useRescheduleOccurrence();
   const undoReschedule = useUndoReschedule();
+  const endActivity = useEndActivity();
+  const undoEndActivity = useUndoEndActivity();
+  const removeActivity = useRemoveActivity();
+  const { data: settings = defaultSettings } = useSettings();
   const sheet = useRef<SheetHandle>(null);
   const [opened, setOpened] = useState<OpenEntryParams | null>(null);
   const [isClosing, setIsClosing] = useState(false);
@@ -235,6 +246,29 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
     );
   };
 
+  const end = ({ entry }: EntryParams) => {
+    closeSheet();
+    endActivity.mutate(
+      { activity: entry.activity, now: new Date() },
+      withUndo({
+        message: t("activityActions.endMessage", { name: entry.activity.name }),
+        icon: "circle-stop",
+        onUndo: (ended) => undoEndActivity.mutate({ activity: ended }, { onError: showSaveError }),
+      }),
+    );
+  };
+
+  const remove = ({ entry }: EntryParams) => {
+    closeSheet();
+    removeActivity.mutate(
+      { activity: entry.activity, now: new Date() },
+      {
+        onSuccess: () => snackbar.show({ message: t("activityActions.removedMessage", { name: entry.activity.name }), icon: "trash-2" }),
+        onError: showSaveError,
+      },
+    );
+  };
+
   const undoFromSheet = ({ occurrence }: UndoParams) => {
     closeSheet();
     undo({ occurrence });
@@ -244,6 +278,13 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
 
   const { entry, category } = opened;
   const actions = occurrenceRules.actionsFor({ entry, day, today });
+  const activityActions = activityRules.actionsFor({
+    activity: entry.activity,
+    occurrences: entry.occurrence ? [entry.occurrence] : [],
+    now,
+    dayEnd: settings.dayEnd,
+    periodStarts: settings.periodStarts,
+  });
   const { occurrence, timing } = entry;
   const name = entry.activity.name;
   const nextPeriod = timing.kind === "period" ? occurrenceRules.nextPeriodOf(timing.period) : null;
@@ -333,6 +374,14 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
           onTimeChange={() => setIsTaken(false)}
           onMove={(newTiming) => reschedule({ entry, toDay, timing: newTiming })}
           onSkipInstead={() => skipDay({ entry })}
+        />
+      )}
+      {step === "removeActivity" && (
+        <RemoveActivityStep
+          activity={entry.activity}
+          disabled={isClosing}
+          onBack={() => setStep("actions")}
+          onRemove={() => remove({ entry })}
         />
       )}
       {step === "actions" && (
@@ -427,6 +476,32 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
               hasChevron={false}
               disabled={isClosing}
               onPress={() => undoFromSheet({ occurrence })}
+            />
+          )}
+          {activityActions.length > 0 && (
+            <View className="mt-3 mb-1">
+              <Text variant="caption" color="text-muted">
+                {t("activityActions.group")}
+              </Text>
+            </View>
+          )}
+          {activityActions.includes("end") && (
+            <ListRow
+              icon="circle-stop"
+              title={t("activityActions.end")}
+              description={t("activityActions.endHint")}
+              hasChevron={false}
+              disabled={isClosing}
+              onPress={() => end({ entry })}
+            />
+          )}
+          {activityActions.includes("delete") && (
+            <ListRow
+              icon="trash-2"
+              title={t("activityActions.remove")}
+              description={entry.activity.repeat.kind === "once" ? t("activityActions.removeOnceHint") : t("activityActions.removeHint")}
+              disabled={isClosing}
+              onPress={() => setStep("removeActivity")}
             />
           )}
         </View>
