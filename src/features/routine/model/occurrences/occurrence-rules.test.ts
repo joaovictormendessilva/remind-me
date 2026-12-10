@@ -262,8 +262,8 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     status,
   });
 
-  it("offers done now, done at another time, postpone, change time and skip for a pending or late card today", () => {
-    const open = ["doneNow", "doneAtTime", "postpone", "editThis", "skip"];
+  it("offers done now, done at another time, postpone, change time, change day and skip for a pending or late card today", () => {
+    const open = ["doneNow", "doneAtTime", "postpone", "editThis", "reschedule", "skip"];
 
     expect(occurrenceRules.actionsFor({ entry: entry("pending"), day: today, today })).toEqual(open);
     expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(open);
@@ -273,7 +273,7 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     const inPeriod = (period: Period): DayEntry => ({ ...entry("pending"), timing: { kind: "period", period } });
 
     expect(occurrenceRules.actionsFor({ entry: inPeriod("morning"), day: today, today })).toContain("postpone");
-    expect(occurrenceRules.actionsFor({ entry: inPeriod("evening"), day: today, today })).toEqual(["doneNow", "doneAtTime", "editThis", "skip"]);
+    expect(occurrenceRules.actionsFor({ entry: inPeriod("evening"), day: today, today })).toEqual(["doneNow", "doneAtTime", "editThis", "reschedule", "skip"]);
   });
 
   it("offers undo for a card done or skipped today", () => {

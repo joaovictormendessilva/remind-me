@@ -1,1 +1,1 @@
-export type OccurrenceStatus = "pending" | "late" | "done" | "skipped" | "notDone";
+export type OccurrenceStatus = "pending" | "late" | "done" | "skipped" | "notDone" | "rescheduled";

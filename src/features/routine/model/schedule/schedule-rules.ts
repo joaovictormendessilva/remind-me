@@ -58,6 +58,7 @@ export type DayEntry = {
   occurrence: Occurrence | null;
   timing: ActivityTiming;
   status: OccurrenceStatus;
+  movedTo?: AppDay;
 };
 
 export type DaySection = {
@@ -162,16 +163,24 @@ const savedTiming = ({ activity, occurrence }: SavedTimingParams): ActivityTimin
 
 type DayParams = Omit<StatusOnParams, "timing">;
 
-type SavedEntryParams = DayParams & SavedTimingParams;
+type SavedEntryParams = DayParams & SavedTimingParams & {
+  occurrences: Occurrence[];
+};
 
 type CalculatedEntryParams = DayParams & {
   activity: Activity;
 };
 
-const toSavedEntry = ({ activity, occurrence, ...params }: SavedEntryParams): DayEntry => {
+const toSavedEntry = ({ activity, occurrence, occurrences, ...params }: SavedEntryParams): DayEntry => {
   const timing = savedTiming({ activity, occurrence });
   const { status } = occurrence;
   const isFinal = status === "done" || status === "skipped" || status === "notDone";
+
+  if (status === "rescheduled") {
+    const moved = occurrences.find(({ rescheduledFromId }) => rescheduledFromId === occurrence.id);
+
+    return { activity, occurrence, timing, status, movedTo: moved?.day };
+  }
 
   return { activity, occurrence, timing, status: isFinal ? status : statusOn({ ...params, timing }) };
 };
@@ -186,11 +195,11 @@ const toCalculatedEntry = ({ activity, ...params }: CalculatedEntryParams): DayE
 const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySectionsParams): DayEntry[] => {
   const { day } = params;
   const savedEntries = occurrences
-    .filter((occurrence) => occurrence.day === day && occurrence.status !== "rescheduled")
+    .filter((occurrence) => occurrence.day === day)
     .flatMap((occurrence) => {
       const activity = activities.find(({ id }) => id === occurrence.activityId);
 
-      return activity ? [toSavedEntry({ ...params, activity, occurrence })] : [];
+      return activity ? [toSavedEntry({ ...params, activity, occurrence, occurrences })] : [];
     });
 
   if (frozenUntil !== null && day <= frozenUntil) return savedEntries;

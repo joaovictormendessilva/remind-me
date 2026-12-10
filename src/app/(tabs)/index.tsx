@@ -40,6 +40,7 @@ export default function TodayScreen() {
   const lateCount = entries.filter(({ status }) => status === "late").length;
   const doneCount = entries.filter(({ status }) => status === "done").length;
   const skippedCount = entries.filter(({ status }) => status === "skipped").length;
+  const totalCount = entries.filter(({ status }) => status !== "rescheduled").length;
   const entryActions = useRef<EntryActionsHandle>(null);
   const hasActivities = (weekDay: AppDay) => activities.some((activity) => scheduleRules.happensOn({ activity, day: weekDay }));
 
@@ -58,7 +59,7 @@ export default function TodayScreen() {
           doneCount={doneCount}
           skippedCount={skippedCount}
           lateCount={lateCount}
-          totalCount={entries.length}
+          totalCount={totalCount}
         />
       )}
       {activitiesQuery.isSuccess && activities.length === 0 && (

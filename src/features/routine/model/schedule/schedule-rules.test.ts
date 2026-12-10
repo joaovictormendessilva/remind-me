@@ -319,6 +319,26 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     ]);
   });
 
+  it("keeps the medicine moved to Dec 4 on Dec 2 as rescheduled, with the day it went to", () => {
+    const occurrences = [
+      row({ id: "dec-2", status: "rescheduled" }),
+      row({ id: "moved", day: "2026-12-04", time: "15:00", rescheduledFromId: "dec-2" }),
+    ];
+    const sections = scheduleRules.daySections({ ...base, activities: [medicine], occurrences });
+
+    expect(ids(sections)).toEqual([["morning", ["medicine@08:00:rescheduled"]]]);
+    expect(sections[0].entries[0].movedTo).toBe("2026-12-04");
+  });
+
+  it("shows the medicine moved from Dec 2 on Dec 4 at 15:00, next to the 08:00 of the rule", () => {
+    const occurrences = [row({ id: "moved", day: "2026-12-04", time: "15:00", rescheduledFromId: "dec-2" })];
+
+    expect(ids(scheduleRules.daySections({ ...base, day: "2026-12-04", activities: [medicine], occurrences }))).toEqual([
+      ["morning", ["medicine@08:00:pending"]],
+      ["afternoon", ["medicine@15:00:pending"]],
+    ]);
+  });
+
   it("shows a skipped desk as skipped", () => {
     const occurrences = [row({ activityId: "desk", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning", status: "skipped" })];
 
@@ -356,17 +376,5 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     const params = { ...base, day: "2026-12-01", frozenUntil: "2026-11-30", activities: [medicine], occurrences: [] };
 
     expect(ids(scheduleRules.daySections(params))).toEqual([["morning", ["medicine@08:00:notDone"]]]);
-  });
-
-  it("leaves out the medicine moved to Dec 4, and shows it there next to the rule one", () => {
-    const origin = row({ id: "origin", status: "rescheduled" });
-    const moved = row({ id: "moved", day: "2026-12-04", time: "16:00", rescheduledFromId: "origin" });
-    const occurrences = [origin, moved];
-
-    expect(ids(scheduleRules.daySections({ ...base, activities: [medicine], occurrences }))).toEqual([]);
-    expect(ids(scheduleRules.daySections({ ...base, day: "2026-12-04", activities: [medicine], occurrences }))).toEqual([
-      ["morning", ["medicine@08:00:pending"]],
-      ["afternoon", ["medicine@16:00:pending"]],
-    ]);
   });
 });

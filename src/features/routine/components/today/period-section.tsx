@@ -28,6 +28,7 @@ export function PeriodSection({ section, categories, periodStarts, day, today, o
   const { period, entries } = section;
   const look = periodLooks[period];
   const range = periodRange(period);
+  const count = entries.filter(({ status }) => status !== "rescheduled").length;
 
   return (
     <View className="rounded-xl bg-surface shadow-card dark:shadow-none">
@@ -47,10 +48,10 @@ export function PeriodSection({ section, categories, periodStarts, day, today, o
             </Text>
           </View>
           <View
-            accessibilityLabel={t("today.activityCount", { count: entries.length })}
+            accessibilityLabel={t("today.activityCount", { count })}
             className={`min-h-6 min-w-6 items-center justify-center rounded-full px-1.5 ${look.badge}`}
           >
-            <Text variant="small-strong">{entries.length}</Text>
+            <Text variant="small-strong">{count}</Text>
           </View>
         </View>
         <View>

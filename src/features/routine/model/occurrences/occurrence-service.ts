@@ -60,6 +60,18 @@ type UndoEditThisParams = {
   now: Date;
 };
 
+type RescheduleOccurrenceParams = DayOccurrenceParams & {
+  now: Date;
+  toDay: AppDay;
+  timing: NewTiming;
+};
+
+type UndoRescheduleParams = {
+  origin: Occurrence;
+  moved: Occurrence;
+  now: Date;
+};
+
 type BackToPendingParams = {
   occurrence: Occurrence;
   now: Date;
@@ -99,7 +111,7 @@ const save = async ({ occurrence }: SaveParams): Promise<Occurrence> => {
 };
 
 const listByDay = async ({ day }: ListByDayParams) => {
-  const rows = await occurrenceRepository.findByDay({ day });
+  const rows = await occurrenceRepository.findShownOnDay({ day });
   return rows.map(occurrenceAdapter.toOccurrence);
 };
 
@@ -181,6 +193,52 @@ const undoEditThis = async ({ occurrence, previous, now }: UndoEditThisParams) =
   return save({ occurrence: result.occurrence });
 };
 
+const reschedule = async ({ now, toDay, timing, ...params }: RescheduleOccurrenceParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await currentOf(params);
+  const isNew = !("id" in current);
+  const occurrence = "id" in current ? current : { ...current, id: createId() };
+  const toDayRows = await occurrenceRepository.findByDay({ day: toDay });
+  const result = occurrenceActions.reschedule({
+    occurrence,
+    activity: params.activity,
+    toDay,
+    timing,
+    toDayOccurrences: toDayRows.map(occurrenceAdapter.toOccurrence),
+    now,
+    dayEnd,
+  });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  const origin = occurrenceAdapter.toOccurrenceRow(result.origin);
+  const moved = { ...result.moved, id: createId() };
+
+  db.transaction((tx) => {
+    if (isNew) occurrenceRepository.insertInTransaction({ row: origin, tx });
+    else occurrenceRepository.updateInTransaction({ row: origin, tx });
+    occurrenceRepository.insertInTransaction({ row: occurrenceAdapter.toOccurrenceRow(moved), tx });
+  });
+
+  return { origin: result.origin, moved };
+};
+
+const undoReschedule = async ({ origin, moved, now }: UndoRescheduleParams) => {
+  const { dayEnd } = await settingsService.get();
+  const currentOrigin = await readCurrent({ occurrence: origin });
+  const currentMoved = await readCurrent({ occurrence: moved });
+  const result = occurrenceActions.undoReschedule({ origin: currentOrigin, moved: currentMoved, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  db.transaction((tx) => {
+    occurrenceRepository.updateInTransaction({ row: occurrenceAdapter.toOccurrenceRow(result.occurrence), tx });
+    occurrenceRepository.removeInTransaction({ id: moved.id, tx });
+  });
+
+  return result.occurrence;
+};
+
 const writePastDays = async ({ now }: WritePastDaysParams) => {
   const { dayEnd } = await settingsService.get();
   const frozenUntil = await settingsService.getFrozenUntil();
@@ -214,6 +272,8 @@ export const occurrenceService = {
   undoPostpone,
   editThis,
   undoEditThis,
+  reschedule,
+  undoReschedule,
   backToPending,
   writePastDays,
 };

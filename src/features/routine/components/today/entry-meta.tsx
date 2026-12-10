@@ -6,6 +6,7 @@ import { Text } from "@/shared/components/text";
 import { colors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import { clockTimeOf } from "@/shared/utils/date-time";
+import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import { StatusBadge } from "./status-badge";
@@ -21,19 +22,22 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const { t } = useTranslation();
   const palette = colors[useAppColorScheme()];
   const formatTime = useFormatTime();
-  const { occurrence, status } = entry;
+  const formatDay = useFormatDay();
+  const { occurrence, status, movedTo } = entry;
   const confirmedAt = occurrence?.confirmedAt;
   const doneTime = confirmedAt ? formatTime(clockTimeOf(new Date(confirmedAt))) : undefined;
-  const badgeStatus = status === "pending" ? null : status;
-  const postponeCount = occurrence?.postponeCount ?? 0;
+  const isMoved = status === "rescheduled";
+  const badgeStatus = status === "pending" || isMoved ? null : status;
+  const postponeCount = isMoved ? 0 : (occurrence?.postponeCount ?? 0);
   const plannedPeriod = occurrence?.plannedPeriod;
   const plannedTime = occurrence?.plannedTime;
   const plannedTimeName = plannedTime ? formatTime(plannedTime) : "";
   const plannedName = plannedPeriod ? t(`periodNames.${plannedPeriod}`) : plannedTimeName;
-  const isEdited = Boolean(occurrence?.timeEditedAt) && postponeCount === 0;
+  const isEdited = !isMoved && Boolean(occurrence?.timeEditedAt) && postponeCount === 0;
   const editedInfo = plannedPeriod ? "today.periodEditedInfo" : "today.timeEditedInfo";
+  const movedFrom = occurrence?.rescheduledFromId ? occurrence.originDay : null;
 
-  if (!category && !badgeStatus && postponeCount === 0 && !isEdited) return null;
+  if (!category && !badgeStatus && postponeCount === 0 && !isEdited && !movedTo && !movedFrom) return null;
 
   return (
     <View className="min-h-4.5 flex-row flex-wrap items-center gap-x-3 gap-y-1">
@@ -46,6 +50,22 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
         </View>
       )}
       {badgeStatus && <StatusBadge status={badgeStatus} time={doneTime} />}
+      {movedTo && (
+        <View className="shrink flex-row items-center gap-1">
+          <Icon name="calendar-arrow-up" size="sm" color="text-muted" />
+          <Text variant="small-strong" color="text-muted">
+            {t("today.movedTo", { day: formatDay(movedTo) })}
+          </Text>
+        </View>
+      )}
+      {movedFrom && (
+        <View className="shrink flex-row items-center gap-1">
+          <Icon name="calendar-arrow-down" size="sm" color="text-muted" />
+          <Text variant="caption" color="text-muted">
+            {t("today.movedFrom", { day: formatDay(movedFrom) })}
+          </Text>
+        </View>
+      )}
       {postponeCount > 0 && (
         <View className="shrink flex-row items-center gap-1">
           <Icon name="alarm-clock" size="sm" color="text-muted" />

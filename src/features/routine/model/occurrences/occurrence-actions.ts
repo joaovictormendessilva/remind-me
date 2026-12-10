@@ -21,6 +21,7 @@ export type BlockedReason =
   | "noNextPeriod"
   | "notLastPostpone"
   | "notLastEdit"
+  | "notRescheduled"
   | "sameTimeTaken";
 
 export type ActionResult<T> = { ok: true; occurrence: T } | { ok: false; reason: BlockedReason };
@@ -57,6 +58,8 @@ export type RescheduleParams = Clock & {
 export type RescheduleResult =
   | { ok: true; origin: Occurrence; moved: NewOccurrence }
   | { ok: false; reason: BlockedReason };
+
+export type UndoRescheduleParams = Clock & { origin: Occurrence; moved: Occurrence };
 
 export type SimpleActionParams<T> = Clock & { occurrence: T };
 
@@ -186,6 +189,14 @@ const reschedule = (params: RescheduleParams): RescheduleResult => {
   };
 };
 
+const undoReschedule = ({ origin, moved, ...clock }: UndoRescheduleParams): ActionResult<Occurrence> => {
+  if (origin.status !== "rescheduled") return blocked("notRescheduled");
+  if (moved.status !== "pending") return blocked("notPending");
+  if (origin.day < todayOf(clock)) return blocked("pastDay");
+
+  return done({ ...origin, status: "pending" });
+};
+
 const skip = <T extends AnyOccurrence>({ occurrence, ...clock }: SimpleActionParams<T>): ActionResult<T> => {
   if (occurrence.status !== "pending") return blocked("notPending");
   if (occurrence.day < todayOf(clock)) return blocked("pastDay");
@@ -226,6 +237,7 @@ export const occurrenceActions = {
   editThis,
   undoEditThis,
   reschedule,
+  undoReschedule,
   skip,
   backToPending,
   correctPastDay,

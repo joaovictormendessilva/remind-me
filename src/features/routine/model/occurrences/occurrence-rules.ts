@@ -20,7 +20,7 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "editThis" | "skip" | "undo";
+export type EntryAction = "doneNow" | "doneAtTime" | "postpone" | "editThis" | "reschedule" | "skip" | "undo";
 
 export type ActionsForParams = {
   entry: DayEntry;
@@ -117,7 +117,7 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
-const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "editThis", "skip"];
+const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "editThis", "reschedule", "skip"];
 
 const nextPeriodOf = (period: Period) => periods[periods.indexOf(period) + 1] ?? null;
 

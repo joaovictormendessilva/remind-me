@@ -309,6 +309,27 @@ describe("occurrenceActions.reschedule, on Saturday Dec 5 at 09:00", () => {
   });
 });
 
+describe("occurrenceActions.undoReschedule, on Saturday Dec 5 at 09:00", () => {
+  const origin = saved({ id: "sat", status: "rescheduled" });
+  const moved = saved({ id: "wed", day: "2026-12-09", time: "15:00", rescheduledFromId: "sat" });
+
+  it("today's moved to Wednesday goes back to pending today", () => {
+    expect(occurrenceActions.undoReschedule({ ...base, origin, moved })).toEqual({ ok: true, occurrence: saved({ id: "sat" }) });
+  });
+
+  it("is blocked when Wednesday's was already done", () => {
+    expect(reason(occurrenceActions.undoReschedule({ ...base, origin, moved: { ...moved, status: "done" } }))).toBe("notPending");
+  });
+
+  it("is blocked when today's is not rescheduled anymore", () => {
+    expect(reason(occurrenceActions.undoReschedule({ ...base, origin: saved({ id: "sat" }), moved }))).toBe("notRescheduled");
+  });
+
+  it("is blocked on Sunday Dec 6, when Saturday has passed", () => {
+    expect(reason(occurrenceActions.undoReschedule({ ...base, now: clock("2026-12-06", "09:00"), origin, moved }))).toBe("pastDay");
+  });
+});
+
 describe("occurrenceActions.skip, on Saturday Dec 5 at 09:00", () => {
   it("today's becomes skipped, with the tap moment", () => {
     expect(occurrenceActions.skip({ ...base, occurrence: today() })).toEqual({

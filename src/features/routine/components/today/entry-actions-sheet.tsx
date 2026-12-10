@@ -8,6 +8,7 @@ import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { useSnackbar } from "@/shared/components/snackbar";
 import { Text } from "@/shared/components/text";
 import { clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
+import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 import { useNow } from "@/shared/utils/use-now";
 
@@ -16,6 +17,8 @@ import { EditPeriodStep } from "./edit-period-step";
 import { EditTimeStep } from "./edit-time-step";
 import { EntryMeta } from "./entry-meta";
 import { PostponeStep } from "./postpone-step";
+import { RescheduleDayStep } from "./reschedule-day-step";
+import { RescheduleTimeStep } from "./reschedule-time-step";
 import { TimeChip } from "./time-chip";
 import type { Category } from "../../model/categories/category-types";
 import type { NewTiming } from "../../model/occurrences/occurrence-actions";
@@ -25,9 +28,11 @@ import { useBackToPending } from "../../model/occurrences/use-back-to-pending";
 import { useConfirmOccurrence } from "../../model/occurrences/use-confirm-occurrence";
 import { useEditOccurrence } from "../../model/occurrences/use-edit-occurrence";
 import { usePostponeOccurrence } from "../../model/occurrences/use-postpone-occurrence";
+import { useRescheduleOccurrence } from "../../model/occurrences/use-reschedule-occurrence";
 import { useSkipOccurrence } from "../../model/occurrences/use-skip-occurrence";
 import { useUndoEdit } from "../../model/occurrences/use-undo-edit";
 import { useUndoPostpone } from "../../model/occurrences/use-undo-postpone";
+import { useUndoReschedule } from "../../model/occurrences/use-undo-reschedule";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import type { AppDay } from "../../model/settings/settings-types";
 
@@ -40,7 +45,7 @@ export type EntryActionsHandle = {
   open: (params: OpenEntryParams) => void;
 };
 
-type SheetStep = "actions" | "doneTime" | "postpone" | "editTiming";
+type SheetStep = "actions" | "doneTime" | "postpone" | "editTiming" | "rescheduleDay" | "rescheduleTime";
 
 type EntryParams = {
   entry: DayEntry;
@@ -60,14 +65,19 @@ type EditTimingParams = EntryParams & {
   message: string;
 };
 
+type RescheduleParams = EntryParams & {
+  toDay: AppDay;
+  timing: NewTiming;
+};
+
 type UndoParams = {
   occurrence: Occurrence;
 };
 
-type WithUndoParams = {
+type WithUndoParams<T> = {
   message: string;
   icon: IconName;
-  onUndo: (saved: Occurrence) => void;
+  onUndo: (saved: T) => void;
 };
 
 type EntryActionsSheetProps = {
@@ -79,6 +89,7 @@ type EntryActionsSheetProps = {
 export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
+  const formatDay = useFormatDay();
   const now = useNow();
   const snackbar = useSnackbar();
   const confirmOccurrence = useConfirmOccurrence();
@@ -88,10 +99,14 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const undoPostpone = useUndoPostpone();
   const editOccurrence = useEditOccurrence();
   const undoEdit = useUndoEdit();
+  const rescheduleOccurrence = useRescheduleOccurrence();
+  const undoReschedule = useUndoReschedule();
   const sheet = useRef<SheetHandle>(null);
   const [opened, setOpened] = useState<OpenEntryParams | null>(null);
   const [isClosing, setIsClosing] = useState(false);
   const [step, setStep] = useState<SheetStep>("actions");
+  const [toDay, setToDay] = useState<AppDay | null>(null);
+  const [isTaken, setIsTaken] = useState(false);
 
   useImperativeHandle(ref, () => ({
     open: (params) => {
@@ -99,6 +114,8 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
       setOpened(params);
       setIsClosing(false);
       setStep("actions");
+      setToDay(null);
+      setIsTaken(false);
       sheet.current?.open();
     },
   }));
@@ -113,8 +130,8 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
   const undo = ({ occurrence }: UndoParams) =>
     backToPending.mutate({ occurrence, now: new Date() }, { onError: showSaveError });
 
-  const withUndo = ({ message, icon, onUndo }: WithUndoParams) => ({
-    onSuccess: (saved: Occurrence) =>
+  const withUndo = <T,>({ message, icon, onUndo }: WithUndoParams<T>) => ({
+    onSuccess: (saved: T) =>
       snackbar.show({ message, icon, action: { label: t("today.undo"), onPress: () => onUndo(saved) } }),
     onError: showSaveError,
   });
@@ -169,6 +186,34 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
         icon: "clock",
         onUndo: (saved) => undoEdit.mutate({ occurrence: saved, previous, now: new Date() }, { onError: showSaveError }),
       }),
+    );
+  };
+
+  const reschedule = ({ entry, toDay: chosenDay, timing }: RescheduleParams) => {
+    setIsTaken(false);
+    rescheduleOccurrence.mutate(
+      { activity: entry.activity, occurrence: entry.occurrence, day, now: new Date(), toDay: chosenDay, timing },
+      {
+        onSuccess: (saved) => {
+          closeSheet();
+          snackbar.show({
+            message: t("today.rescheduleMessage", { name: entry.activity.name, day: formatDay(chosenDay) }),
+            icon: "calendar-sync",
+            action: {
+              label: t("today.undo"),
+              onPress: () => undoReschedule.mutate({ ...saved, now: new Date() }, { onError: showSaveError }),
+            },
+          });
+        },
+        onError: (error) => {
+          if (error.message === "sameTimeTaken") {
+            setIsTaken(true);
+            return;
+          }
+          closeSheet();
+          showSaveError();
+        },
+      },
     );
   };
 
@@ -245,6 +290,29 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
           }
         />
       )}
+      {step === "rescheduleDay" && (
+        <RescheduleDayStep
+          day={day}
+          onBack={() => setStep("actions")}
+          onChoose={(chosenDay) => {
+            setToDay(chosenDay);
+            setIsTaken(false);
+            setStep("rescheduleTime");
+          }}
+        />
+      )}
+      {step === "rescheduleTime" && toDay && (
+        <RescheduleTimeStep
+          entry={entry}
+          toDay={toDay}
+          isTaken={isTaken}
+          disabled={isClosing || rescheduleOccurrence.isPending}
+          onBack={() => setStep("rescheduleDay")}
+          onTimeChange={() => setIsTaken(false)}
+          onMove={(newTiming) => reschedule({ entry, toDay, timing: newTiming })}
+          onSkipInstead={() => skipToday({ entry })}
+        />
+      )}
       {step === "actions" && (
         <View>
           {actions.includes("doneNow") && (
@@ -298,6 +366,15 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
               description={t("today.onlyToday")}
               disabled={isClosing}
               onPress={() => setStep("editTiming")}
+            />
+          )}
+          {actions.includes("reschedule") && (
+            <ListRow
+              icon="calendar-sync"
+              title={t("today.reschedule")}
+              description={t("today.rescheduleHint")}
+              disabled={isClosing}
+              onPress={() => setStep("rescheduleDay")}
             />
           )}
           {actions.includes("skip") && (
