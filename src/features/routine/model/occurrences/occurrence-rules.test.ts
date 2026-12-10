@@ -143,10 +143,10 @@ describe("occurrenceRules.pastDaysToWrite, on Saturday Dec 5", () => {
     expect(days(result)).toEqual(["2026-12-02", "2026-12-03"]);
   });
 
-  it("ended on Dec 2, written up to Nov 30, writes only Dec 1: the day it ended no longer counts", () => {
+  it("ended on Dec 2, written up to Nov 30, writes Dec 1 and Dec 2: the day it ended still counts", () => {
     const result = occurrenceRules.pastDaysToWrite({ ...base, activities: [activity({ endedOn: "2026-12-02" })], frozenUntil: "2026-11-30" });
 
-    expect(days(result)).toEqual(["2026-12-01"]);
+    expect(days(result)).toEqual(["2026-12-01", "2026-12-02"]);
   });
 
   it("an afternoon activity is written with its period and no time", () => {

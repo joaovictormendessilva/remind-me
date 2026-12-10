@@ -14,7 +14,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 - **Notificações:** sem botões. Tocar abre a tela Hoje. Badge no ícone com o número de atrasadas. No Android, a notificação fica fixa até a atividade ser resolvida.
 - **Confirmar:** a qualquer hora do dia, inclusive antes do horário. O horário informado é editável (mesmo dia, nunca no futuro). Se ele for diferente do momento do toque, os detalhes mostram "registrado às 10:00".
 - **Adiar:** só no app, de 5 a 30 min, nunca passando do fim do dia. Uma atividade de período vai para o período seguinte. O dashboard mede contra o horário original.
-- **Editar só esta ocorrência:** enquanto o horário dela não passou.
+- **Editar só esta ocorrência:** enquanto ela estiver pendente, mesmo depois do horário.
 - **Editar a regra (fato):** vale daqui para frente. A ocorrência de hoje usa o valor novo só se estiver pendente e o horário dela ainda não tiver passado.
 - **Recorrente:** dá para encerrar (mantém o histórico) ou excluir (apaga tudo, com confirmação mostrando quantos registros).
 - **Avulsa atrasada:** não pode ser excluída, só pulada.

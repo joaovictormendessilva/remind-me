@@ -103,7 +103,7 @@ const occursOn = ({ repeat, day }: OccursOnParams) => {
 };
 
 const happensOn = ({ activity, day }: HappensOnParams) =>
-  occursOn({ repeat: activity.repeat, day }) && (activity.endedOn === null || day < activity.endedOn);
+  occursOn({ repeat: activity.repeat, day }) && (activity.endedOn === null || day <= activity.endedOn);
 
 const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
   if (timing.kind === "period") return timing.period;

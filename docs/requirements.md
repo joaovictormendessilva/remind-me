@@ -137,7 +137,7 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 
 ## Encerrar e excluir atividades
 
-- **Encerrar** (recorrente): para as ocorrências futuras e mantém todo o histórico. É a opção principal para parar uma atividade.
+- **Encerrar** (recorrente): para as ocorrências a partir de amanhã e mantém todo o histórico. A ocorrência de hoje continua no dia. É a opção principal para parar uma atividade.
 - **Excluir** (recorrente): apaga a atividade e todo o histórico dela, com uma confirmação clara ("Isso apaga a atividade e os 34 registros dela"). Registros são os dias que já aconteceram: feitos, pulados e não realizados.
 - **Excluir** (avulsa): só enquanto o horário dela não passou. Depois disso, ela pode ser pulada.
 
