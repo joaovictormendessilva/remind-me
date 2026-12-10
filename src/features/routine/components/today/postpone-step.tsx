@@ -2,11 +2,11 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Chip } from "@/shared/components/chip";
+import { StepHeader } from "@/shared/components/step-header";
 import { Text } from "@/shared/components/text";
 import type { ClockTime } from "@/shared/utils/date-time";
 import { useNow } from "@/shared/utils/use-now";
 
-import { StepHeader } from "./step-header";
 import { postponeMinutes } from "../../model/occurrences/occurrence-constants";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";

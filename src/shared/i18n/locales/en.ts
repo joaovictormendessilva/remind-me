@@ -10,6 +10,7 @@ export const en = {
   },
   sheet: {
     close: "Close",
+    back: "Back",
   },
   startup: {
     databaseError: "Could not open your data",
@@ -126,7 +127,6 @@ export const en = {
     doneTimeQuestion: "What time did you do it?",
     confirmAt: "Confirm · {{time}}",
     chooseUntil: "Pick a time until {{time}}",
-    back: "Back",
     postpone: "Postpone",
     postponeHint: "From 5 to 30 min",
     postponeToPeriod: "Postpone to the {{period}}",

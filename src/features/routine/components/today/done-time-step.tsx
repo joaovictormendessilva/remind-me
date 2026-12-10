@@ -3,13 +3,13 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Button } from "@/shared/components/button";
+import { StepHeader } from "@/shared/components/step-header";
 import { Text } from "@/shared/components/text";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { clockTimeOf, type ClockTime } from "@/shared/utils/date-time";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 import { useNow } from "@/shared/utils/use-now";
 
-import { StepHeader } from "./step-header";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";

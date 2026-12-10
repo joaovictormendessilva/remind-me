@@ -8,6 +8,7 @@ export const ptBR = {
   },
   sheet: {
     close: "Fechar",
+    back: "Voltar",
   },
   startup: {
     databaseError: "Não foi possível abrir seus dados",
@@ -124,7 +125,6 @@ export const ptBR = {
     doneTimeQuestion: "Que horas você fez?",
     confirmAt: "Confirmar · {{time}}",
     chooseUntil: "Escolha até {{time}}",
-    back: "Voltar",
     postpone: "Adiar",
     postponeHint: "De 5 a 30 min",
     postponeToPeriod: "Adiar para a {{period}}",
