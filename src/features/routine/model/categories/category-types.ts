@@ -15,6 +15,11 @@ export type Category = {
 
 export type NewCategoryParams = Omit<Category, "id">;
 
+export type RemoveCategoryParams = {
+  id: string;
+  moveToId: string | null;
+};
+
 export type CreateDefaultCategoriesParams = {
   t: TFunction;
 };

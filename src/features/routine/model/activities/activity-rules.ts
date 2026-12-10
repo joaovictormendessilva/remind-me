@@ -46,6 +46,11 @@ export type CanDeleteOnceParams = Clock & {
   periodStarts: PeriodStarts;
 };
 
+export type CountInCategoryParams = {
+  activities: Activity[];
+  categoryId: string;
+};
+
 const recordStatuses: Occurrence["status"][] = ["done", "skipped", "notDone"];
 
 const allowed: ActivityCheck = { ok: true };
@@ -121,10 +126,14 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
   return startMinute <= nowMinute ? blocked("timePassed") : allowed;
 };
 
+const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
+  activities.filter((activity) => activity.categoryId === categoryId).length;
+
 export const activityRules = {
   checkDates,
   checkOnceDate,
   end,
   recordCount,
   canDeleteOnce,
+  countInCategory,
 };

@@ -7,6 +7,8 @@ const variants = {
   primary: { container: "bg-accent", content: "on-accent" },
   secondary: { container: "bg-accent-soft", content: "accent-ink" },
   plain: { container: "bg-transparent", content: "accent-ink" },
+  danger: { container: "bg-danger", content: "on-accent" },
+  "danger-plain": { container: "bg-transparent", content: "danger" },
 } as const;
 
 const sizes = {

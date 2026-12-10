@@ -1,11 +1,16 @@
 import { asc, count, eq, max } from "drizzle-orm";
 
-import { db } from "@/shared/db/db-client";
+import { db, type DbTransaction } from "@/shared/db/db-client";
 
 import { categories, type CategoryRow } from "./category-schema";
 
 type FindByIdParams = {
   id: string;
+};
+
+type RemoveParams = {
+  id: string;
+  tx: DbTransaction;
 };
 
 const findAll = () => db.select().from(categories).orderBy(asc(categories.sortOrder));
@@ -28,6 +33,8 @@ const update = (row: CategoryRow) => db.update(categories).set(row).where(eq(cat
 
 const insertMany = (rows: CategoryRow[]) => db.insert(categories).values(rows).onConflictDoNothing();
 
+const remove = ({ id, tx }: RemoveParams) => tx.delete(categories).where(eq(categories.id, id)).run();
+
 export const categoryRepository = {
   findAll,
   findById,
@@ -36,4 +43,5 @@ export const categoryRepository = {
   insert,
   update,
   insertMany,
+  remove,
 };

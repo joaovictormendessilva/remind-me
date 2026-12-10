@@ -1,9 +1,11 @@
+import { db } from "@/shared/db/db-client";
 import { createId } from "@/shared/utils/create-id";
 
 import { categoryAdapter } from "./category-adapter";
 import { createDefaultCategories } from "./category-constants";
 import { categoryRepository } from "./category-repository";
-import type { Category, CreateDefaultCategoriesParams, NewCategoryParams } from "./category-types";
+import type { Category, CreateDefaultCategoriesParams, NewCategoryParams, RemoveCategoryParams } from "./category-types";
+import { activityRepository } from "../activities/activity-repository";
 
 const list = async () => {
   const rows = await categoryRepository.findAll();
@@ -36,9 +38,23 @@ const update = async (category: Category) => {
   return saved;
 };
 
+const remove = async ({ id, moveToId }: RemoveCategoryParams) => {
+  const row = await categoryRepository.findById({ id });
+
+  if (!row) throw new Error("notFound");
+
+  if (moveToId !== null && !(await categoryRepository.findById({ id: moveToId }))) throw new Error("notFound");
+
+  db.transaction((tx) => {
+    activityRepository.moveCategory({ fromId: id, toId: moveToId, tx });
+    categoryRepository.remove({ id, tx });
+  });
+};
+
 export const categoryService = {
   list,
   createDefaults,
   create,
   update,
+  remove,
 };

@@ -9,11 +9,13 @@ import { HeaderButton } from "@/shared/components/header-button";
 import { ListRow } from "@/shared/components/list-row";
 import { PageHeader } from "@/shared/components/page-header";
 import { Screen } from "@/shared/components/screen";
+import { useSnackbar } from "@/shared/components/snackbar";
 import { SummaryPill } from "@/shared/components/summary-pill";
 import { Text } from "@/shared/components/text";
 
-import { CategorySheet, CategorySheetHandle } from "./category-sheet/category-sheet";
+import { CategorySheet, CategorySheetHandle, RemovedCategoryParams } from "./category-sheet/category-sheet";
 import { CategoryTile } from "./category-tile";
+import { activityRules } from "../model/activities/activity-rules";
 import { useActivities } from "../model/activities/use-activities";
 import { useCategories } from "../model/categories/use-categories";
 
@@ -26,6 +28,17 @@ export function CategoryList({ onBack }: CategoryListProps) {
   const { data: categories = [] } = useCategories();
   const { data: activities = [] } = useActivities();
   const categorySheet = useRef<CategorySheetHandle>(null);
+  const snackbar = useSnackbar();
+
+  const removedMessage = ({ removed, activityCount, category }: RemovedCategoryParams) => {
+    const params = { name: removed.name, count: activityCount };
+
+    if (activityCount === 0) return t("categorySheet.removedMessage", params);
+    if (category) return t("categorySheet.movedMessage", { ...params, target: category.name });
+    return t("categorySheet.leftWithoutMessage", params);
+  };
+
+  const showRemoved = (params: RemovedCategoryParams) => snackbar.show({ message: removedMessage(params), icon: "trash-2" });
 
   return (
     <Screen className="gap-4">
@@ -57,7 +70,7 @@ export function CategoryList({ onBack }: CategoryListProps) {
                 leading={<CategoryTile category={category} />}
                 title={category.name}
                 description={t("categoryList.activityCount", {
-                  count: activities.filter((activity) => activity.categoryId === category.id).length,
+                  count: activityRules.countInCategory({ activities, categoryId: category.id }),
                 })}
                 onPress={() => categorySheet.current?.open({ category })}
               />
@@ -66,7 +79,7 @@ export function CategoryList({ onBack }: CategoryListProps) {
         </View>
       </Card>
 
-      <CategorySheet ref={categorySheet} />
+      <CategorySheet ref={categorySheet} onRemoved={showRemoved} />
     </Screen>
   );
 }

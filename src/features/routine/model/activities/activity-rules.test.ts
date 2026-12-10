@@ -237,3 +237,21 @@ describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
     expect(canDelete(medicine)).toBe("recurring");
   });
 });
+
+describe("activityRules.countInCategory", () => {
+  const water: Activity = { ...medicine, id: "water" };
+  const study: Activity = { ...medicine, id: "study", categoryId: "studies" };
+  const noCategory: Activity = { ...medicine, id: "free", categoryId: null };
+
+  it("medicine and water in Health, study in Studies: Health has 2", () => {
+    expect(activityRules.countInCategory({ activities: [medicine, water, study], categoryId: "health" })).toBe(2);
+  });
+
+  it("an activity with no category does not count in any category", () => {
+    expect(activityRules.countInCategory({ activities: [noCategory], categoryId: "health" })).toBe(0);
+  });
+
+  it("a category nobody uses has 0", () => {
+    expect(activityRules.countInCategory({ activities: [medicine, study], categoryId: "home" })).toBe(0);
+  });
+});
