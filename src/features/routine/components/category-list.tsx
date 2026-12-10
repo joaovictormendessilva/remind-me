@@ -67,7 +67,7 @@ export function CategoryList({ onBack }: CategoryListProps) {
             <Fragment key={category.id}>
               {index > 0 && <View className="my-1 h-px bg-background" />}
               <ListRow
-                leading={<CategoryTile category={category} />}
+                leading={<CategoryTile category={category} size="sm" />}
                 title={category.name}
                 description={t("categoryList.activityCount", {
                   count: activityRules.countInCategory({ activities, categoryId: category.id }),

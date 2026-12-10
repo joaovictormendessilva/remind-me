@@ -23,7 +23,7 @@ export function MoveToStep({ categories, onBack, onChoose }: MoveToStepProps) {
         {categories.map((category) => (
           <ListRow
             key={category.id}
-            leading={<CategoryTile category={category} />}
+            leading={<CategoryTile category={category} size="sm" />}
             title={category.name}
             hasChevron={false}
             onPress={() => onChoose(category)}
@@ -31,7 +31,7 @@ export function MoveToStep({ categories, onBack, onChoose }: MoveToStepProps) {
         ))}
         {categories.length > 0 && <View className="my-1 h-px bg-background" />}
         <ListRow
-          leading={<CategoryTile />}
+          leading={<CategoryTile size="sm" />}
           title={t("categorySheet.noCategory")}
           hasChevron={false}
           onPress={() => onChoose(null)}

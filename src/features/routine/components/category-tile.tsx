@@ -7,8 +7,9 @@ import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import type { Category } from "../model/categories/category-types";
 
 const sizes = {
-  md: "size-13 rounded-lg",
-  lg: "size-19 rounded-xl",
+  sm: { box: "size-10 rounded-icon", icon: "md" },
+  md: { box: "size-13 rounded-lg", icon: "lg" },
+  lg: { box: "size-19 rounded-xl", icon: "lg" },
 } as const;
 
 type CategoryTileProps = {
@@ -24,12 +25,12 @@ export function CategoryTile({ category, size = "md", selected = false }: Catego
 
   return (
     <View
-      className={`items-center justify-center border-2 ${sizes[size]}`}
+      className={`items-center justify-center border-2 ${sizes[size].box}`}
       style={{ backgroundColor: tileColor, borderColor }}
     >
       <Icon
         name={category?.icon ?? "tag"}
-        size="lg"
+        size={sizes[size].icon}
         color={category ? `category-${category.color}-tone` : "text-muted"}
       />
     </View>
