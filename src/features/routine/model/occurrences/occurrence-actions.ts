@@ -22,7 +22,8 @@ export type BlockedReason =
   | "notLastPostpone"
   | "notLastEdit"
   | "notRescheduled"
-  | "sameTimeTaken";
+  | "sameTimeTaken"
+  | "afterEnd";
 
 export type ActionResult<T> = { ok: true; occurrence: T } | { ok: false; reason: BlockedReason };
 
@@ -162,6 +163,7 @@ const reschedule = (params: RescheduleParams): RescheduleResult => {
 
   if (occurrence.status !== "pending") return blocked("notPending");
   if (toDay < todayOf(params)) return blocked("pastDay");
+  if (params.activity.endedOn !== null && toDay > params.activity.endedOn) return blocked("afterEnd");
   if (isTaken(params)) return blocked("sameTimeTaken");
 
   const { id, ...fields } = occurrence;

@@ -95,9 +95,10 @@ type EntryActionsSheetProps = {
   ref?: Ref<EntryActionsHandle>;
   day: AppDay;
   today: AppDay;
+  onGoToDay: (day: AppDay) => void;
 };
 
-export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
+export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSheetProps) {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
   const formatDay = useFormatDay();
@@ -260,7 +261,7 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
       withUndo({
         message: t("activityActions.endMessage", { name: entry.activity.name }),
         icon: "circle-stop",
-        onUndo: (ended) => undoEndActivity.mutate({ activity: ended }, { onError: showSaveError }),
+        onUndo: (ended) => undoEndActivity.mutate(ended, { onError: showSaveError }),
       }),
     );
   };
@@ -271,6 +272,23 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
       { activity: entry.activity, now: new Date() },
       {
         onSuccess: () => snackbar.show({ message: t("activityActions.removedMessage", { name: entry.activity.name }), icon: "trash-2" }),
+        onError: showSaveError,
+      },
+    );
+  };
+
+  const goToMoved = (moved: Occurrence) => {
+    closeSheet();
+    onGoToDay(moved.day);
+  };
+
+  const undoMove = ({ entry, moved }: EntryParams & { moved: Occurrence }) => {
+    if (!entry.occurrence) return;
+    closeSheet();
+    undoReschedule.mutate(
+      { origin: entry.occurrence, moved, now: new Date() },
+      {
+        onSuccess: () => snackbar.show({ message: t("today.moveUndoneMessage", { name: entry.activity.name, day: dayName }), icon: "undo-2" }),
         onError: showSaveError,
       },
     );
@@ -292,7 +310,7 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
     dayEnd: settings.dayEnd,
     periodStarts: settings.periodStarts,
   });
-  const { occurrence, timing } = entry;
+  const { occurrence, timing, moved } = entry;
   const name = entry.activity.name;
   const nextPeriod = timing.kind === "period" ? occurrenceRules.nextPeriodOf(timing.period) : null;
   const nextPeriodName = nextPeriod ? t(`periodNames.${nextPeriod}`) : null;
@@ -483,6 +501,25 @@ export function EntryActionsSheet({ ref, day, today }: EntryActionsSheetProps) {
               hasChevron={false}
               disabled={isClosing}
               onPress={() => undoFromSheet({ occurrence })}
+            />
+          )}
+          {actions.includes("goToMoved") && moved && (
+            <ListRow
+              icon="calendar-arrow-up"
+              title={t("today.goToMoved", { day: formatDay(moved.day) })}
+              description={t("today.goToMovedHint")}
+              disabled={isClosing}
+              onPress={() => goToMoved(moved)}
+            />
+          )}
+          {actions.includes("undoReschedule") && moved && (
+            <ListRow
+              icon="undo-2"
+              title={t("today.undoReschedule")}
+              description={t("today.undoRescheduleHint")}
+              hasChevron={false}
+              disabled={isClosing}
+              onPress={() => undoMove({ entry, moved })}
             />
           )}
           {activityActions.length > 0 && (

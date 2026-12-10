@@ -327,7 +327,7 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     const sections = scheduleRules.daySections({ ...base, activities: [medicine], occurrences });
 
     expect(ids(sections)).toEqual([["morning", ["medicine@08:00:rescheduled"]]]);
-    expect(sections[0].entries[0].movedTo).toBe("2026-12-04");
+    expect(sections[0].entries[0].moved?.day).toBe("2026-12-04");
   });
 
   it("shows the medicine moved from Dec 2 on Dec 4 at 15:00, next to the 08:00 of the rule", () => {
@@ -376,6 +376,50 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     const params = { ...base, day: "2026-12-01", frozenUntil: "2026-11-30", activities: [medicine], occurrences: [] };
 
     expect(ids(scheduleRules.daySections(params))).toEqual([["morning", ["medicine@08:00:notDone"]]]);
+  });
+});
+
+describe("scheduleRules.daySections on Thursday Dec 3, for a medicine ended on Wednesday Dec 2", () => {
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, day: "2026-12-03", now: clock("2026-12-02", "10:30"), frozenUntil: "2026-12-01" };
+  const medicine: Activity = {
+    id: "medicine",
+    name: "medicine",
+    categoryId: "health",
+    timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
+    repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    createdAt: "2026-11-01T00:00:00.000Z",
+    endedOn: "2026-12-02",
+  };
+  const row = (changes: Partial<Occurrence>): Occurrence => ({
+    id: "row",
+    activityId: "medicine",
+    originDay: "2026-12-03",
+    day: "2026-12-03",
+    plannedTime: "08:00",
+    plannedPeriod: null,
+    time: "08:00",
+    period: null,
+    status: "pending",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+    ...changes,
+  });
+  const shown = (occurrences: Occurrence[]) =>
+    scheduleRules.daySections({ ...base, activities: [medicine], occurrences }).flatMap(({ entries }) => entries.map(({ status }) => status));
+
+  it("hides Dec 3 cards that were only plans: time changed, skipped or moved in", () => {
+    expect(shown([row({ time: "09:00", timeEditedAt: "x" })])).toEqual([]);
+    expect(shown([row({ status: "skipped" })])).toEqual([]);
+    expect(shown([row({ originDay: "2026-12-01", rescheduledFromId: "dec-1" })])).toEqual([]);
+  });
+
+  it("keeps the Dec 3 medicine done early on Dec 2: it was really done", () => {
+    expect(shown([row({ status: "done", doneEarly: true, confirmedAt: "2026-12-02T12:00:00.000Z" })])).toEqual(["done"]);
   });
 });
 

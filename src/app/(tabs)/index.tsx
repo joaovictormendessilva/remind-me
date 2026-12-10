@@ -65,7 +65,7 @@ export default function TodayScreen() {
         busyDays={busyDays}
         onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
       />
-      {entries.length > 0 && (
+      {totalCount > 0 && (
         <DaySummary
           doneCount={doneCount}
           skippedCount={skippedCount}
@@ -104,7 +104,12 @@ export default function TodayScreen() {
           onOpenEntry={(params) => entryActions.current?.open(params)}
         />
       ))}
-      <EntryActionsSheet ref={entryActions} day={day} today={today} />
+      <EntryActionsSheet
+        ref={entryActions}
+        day={day}
+        today={today}
+        onGoToDay={(movedDay) => setChosenDay(movedDay === today ? null : movedDay)}
+      />
     </Screen>
   );
 }

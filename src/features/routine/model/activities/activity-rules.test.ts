@@ -213,6 +213,32 @@ describe("activityRules.recordCount", () => {
   it("an activity created today with nothing marked has 0 records", () => {
     expect(activityRules.recordCount(medicine, [])).toBe(0);
   });
+
+  it("a skip on Dec 4 planned before ending on Dec 3 is not a record", () => {
+    expect(activityRules.recordCount({ ...medicine, endedOn: "2026-12-03" }, history)).toBe(2);
+  });
+});
+
+describe("activityRules.movesAfterEnd, medicine ended on Saturday Dec 5", () => {
+  const ended: Activity = { ...medicine, endedOn: saturday };
+  const origin = (day: string) => row({ id: day, originDay: day, day, status: "rescheduled" });
+  const moved = (from: string, day: string, status: Occurrence["status"] = "pending") =>
+    row({ id: `moved-${from}`, originDay: from, day, status, rescheduledFromId: from });
+
+  it("finds today's medicine moved to Monday Dec 7", () => {
+    const occurrences = [origin(saturday), moved(saturday, "2026-12-07")];
+
+    expect(activityRules.movesAfterEnd(ended, occurrences)).toEqual([{ origin: occurrences[0], moved: occurrences[1] }]);
+  });
+
+  it("leaves out a move from Dec 3 to Dec 4, and one to Dec 7 already done early", () => {
+    const occurrences = [origin("2026-12-03"), moved("2026-12-03", "2026-12-04"), origin(saturday), moved(saturday, "2026-12-07", "done")];
+
+    expect(activityRules.movesAfterEnd(ended, occurrences)).toEqual([]);
+  });
+  it("leaves out a move from Thursday Dec 3 to Dec 7: Dec 3 is already written", () => {
+    expect(activityRules.movesAfterEnd(ended, [origin("2026-12-03"), moved("2026-12-03", "2026-12-07")])).toEqual([]);
+  });
 });
 
 describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {

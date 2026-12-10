@@ -47,12 +47,14 @@ export function PeriodSection({ section, categories, periodStarts, day, today, o
               {range}
             </Text>
           </View>
-          <View
-            accessibilityLabel={t("today.activityCount", { count })}
-            className={`min-h-6 min-w-6 items-center justify-center rounded-full px-1.5 ${look.badge}`}
-          >
-            <Text variant="small-strong">{count}</Text>
-          </View>
+          {count > 0 && (
+            <View
+              accessibilityLabel={t("today.activityCount", { count })}
+              className={`min-h-6 min-w-6 items-center justify-center rounded-full px-1.5 ${look.badge}`}
+            >
+              <Text variant="small-strong">{count}</Text>
+            </View>
+          )}
         </View>
         <View>
           {entries.map((entry, index) => {

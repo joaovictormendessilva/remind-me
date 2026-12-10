@@ -3,7 +3,7 @@ import { createId } from "@/shared/utils/create-id";
 
 import { activityAdapter } from "./activity-adapter";
 import { activityRepository } from "./activity-repository";
-import { activityRules } from "./activity-rules";
+import { activityRules, type MovePastEnd } from "./activity-rules";
 import type { Activity, NewActivityParams } from "./activity-types";
 import { occurrenceAdapter } from "../occurrences/occurrence-adapter";
 import { occurrenceRepository } from "../occurrences/occurrence-repository";
@@ -15,6 +15,10 @@ type ActivityParams = {
 
 type ActivityAtParams = ActivityParams & {
   now: Date;
+};
+
+type UndoEndParams = ActivityParams & {
+  moves: MovePastEnd[];
 };
 
 const list = async () => {
@@ -48,18 +52,33 @@ const end = async ({ activity, now }: ActivityAtParams) => {
 
   if (!result.ok) throw new Error(result.reason);
 
-  await activityRepository.update(activityAdapter.toActivityRow(result.activity));
+  const moves = activityRules.movesAfterEnd(result.activity, await occurrencesOf({ activity }));
 
-  return result.activity;
+  db.transaction((tx) => {
+    activityRepository.updateInTransaction({ row: activityAdapter.toActivityRow(result.activity), tx });
+    moves.forEach(({ origin, moved }) => {
+      occurrenceRepository.updateInTransaction({ row: occurrenceAdapter.toOccurrenceRow({ ...origin, status: "pending" }), tx });
+      occurrenceRepository.removeInTransaction({ id: moved.id, tx });
+    });
+  });
+
+  return { activity: result.activity, moves };
 };
 
-const undoEnd = async ({ activity }: ActivityParams) => {
+const undoEnd = async ({ activity, moves }: UndoEndParams) => {
   const current = await readCurrent({ activity });
 
   if (current.endedOn !== activity.endedOn) throw new Error("notLastEnd");
 
   const reopened = { ...current, endedOn: null };
-  await activityRepository.update(activityAdapter.toActivityRow(reopened));
+
+  db.transaction((tx) => {
+    activityRepository.updateInTransaction({ row: activityAdapter.toActivityRow(reopened), tx });
+    moves.forEach(({ origin, moved }) => {
+      occurrenceRepository.updateInTransaction({ row: occurrenceAdapter.toOccurrenceRow(origin), tx });
+      occurrenceRepository.insertInTransaction({ row: occurrenceAdapter.toOccurrenceRow(moved), tx });
+    });
+  });
 
   return reopened;
 };

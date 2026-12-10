@@ -36,6 +36,11 @@ export type HappensOnParams = {
   day: AppDay;
 };
 
+export type IsAfterEndParams = {
+  activity: Activity;
+  occurrence: Occurrence;
+};
+
 export type DayClockParams = {
   timing: ActivityTiming;
   dayEnd: ClockTime;
@@ -62,7 +67,7 @@ export type DayEntry = {
   occurrence: Occurrence | null;
   timing: ActivityTiming;
   status: OccurrenceStatus;
-  movedTo?: AppDay;
+  moved?: Occurrence;
 };
 
 export type DaySection = {
@@ -109,6 +114,9 @@ const occursOn = ({ repeat, day }: OccursOnParams) => {
 
 const happensOn = ({ activity, day }: HappensOnParams) =>
   occursOn({ repeat: activity.repeat, day }) && (activity.endedOn === null || day <= activity.endedOn);
+
+const isAfterEnd = ({ activity, occurrence }: IsAfterEndParams) =>
+  activity.endedOn !== null && occurrence.day > activity.endedOn && occurrence.status !== "done";
 
 const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
   if (timing.kind === "period") return timing.period;
@@ -183,7 +191,7 @@ const toSavedEntry = ({ activity, occurrence, occurrences, ...params }: SavedEnt
   if (status === "rescheduled") {
     const moved = occurrences.find(({ rescheduledFromId }) => rescheduledFromId === occurrence.id);
 
-    return { activity, occurrence, timing, status, movedTo: moved?.day };
+    return { activity, occurrence, timing, status, moved };
   }
 
   return { activity, occurrence, timing, status: isFinal ? status : statusOn({ ...params, timing }) };
@@ -203,7 +211,7 @@ const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySect
     .flatMap((occurrence) => {
       const activity = activities.find(({ id }) => id === occurrence.activityId);
 
-      return activity ? [toSavedEntry({ ...params, activity, occurrence, occurrences })] : [];
+      return activity && !isAfterEnd({ activity, occurrence }) ? [toSavedEntry({ ...params, activity, occurrence, occurrences })] : [];
     });
 
   if (frozenUntil !== null && day <= frozenUntil) return savedEntries;
@@ -239,6 +247,7 @@ export const scheduleRules = {
   momentOf,
   occursOn,
   happensOn,
+  isAfterEnd,
   periodOf,
   startMinute,
   minuteOfDay,

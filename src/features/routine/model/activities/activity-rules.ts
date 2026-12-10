@@ -48,6 +48,11 @@ export type CanDeleteOnceParams = Clock & {
   periodStarts: PeriodStarts;
 };
 
+export type MovePastEnd = {
+  origin: Occurrence;
+  moved: Occurrence;
+};
+
 export type ActivityAction = "duplicate" | "end" | "delete";
 
 export type CountInCategoryParams = {
@@ -105,7 +110,25 @@ const end = ({ activity, ...clock }: EndParams): EndResult => {
 };
 
 const recordCount = (activity: Activity, occurrences: Occurrence[]) =>
-  occurrences.filter((row) => row.activityId === activity.id && recordStatuses.includes(row.status)).length;
+  occurrences.filter(
+    (occurrence) =>
+      occurrence.activityId === activity.id &&
+      recordStatuses.includes(occurrence.status) &&
+      !scheduleRules.isAfterEnd({ activity, occurrence }),
+  ).length;
+
+const movesAfterEnd = (activity: Activity, occurrences: Occurrence[]): MovePastEnd[] =>
+  occurrences.flatMap((origin) => {
+    const moved = occurrences.find(({ rescheduledFromId }) => rescheduledFromId === origin.id);
+    const isMovedPastEnd =
+      origin.activityId === activity.id &&
+      origin.status === "rescheduled" &&
+      origin.day === activity.endedOn &&
+      moved?.status === "pending" &&
+      scheduleRules.isAfterEnd({ activity, occurrence: moved });
+
+    return isMovedPastEnd && moved ? [{ origin, moved }] : [];
+  });
 
 const currentTiming = (activity: Activity, row: Occurrence | undefined): ActivityTiming => {
   if (row?.time) return { kind: "time", time: row.time, toleranceMinutes: 0 };
@@ -149,6 +172,7 @@ export const activityRules = {
   checkDates,
   checkOnceDate,
   end,
+  movesAfterEnd,
   recordCount,
   canDeleteOnce,
   countInCategory,

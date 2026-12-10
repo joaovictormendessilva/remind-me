@@ -20,7 +20,17 @@ export type PastDaysResult = {
   frozenUntil: AppDay;
 };
 
-export type EntryAction = "doneNow" | "doneAtTime" | "doneEarly" | "postpone" | "editThis" | "reschedule" | "skip" | "undo";
+export type EntryAction =
+  | "doneNow"
+  | "doneAtTime"
+  | "doneEarly"
+  | "postpone"
+  | "editThis"
+  | "reschedule"
+  | "skip"
+  | "undo"
+  | "goToMoved"
+  | "undoReschedule";
 
 export type ActionsForParams = {
   entry: DayEntry;
@@ -108,7 +118,14 @@ const pastDaysToWrite = ({ activities, occurrences, frozenUntil, now, dayEnd }: 
       .filter((activity) => scheduleRules.happensOn({ activity, day }) && !hasRow(occurrences, activity.id, day))
       .map((activity) => toNewOccurrence(activity, day, "notDone")),
   );
-  const notDoneIds = occurrences.filter((row) => row.status === "pending" && row.day <= yesterday).map(({ id }) => id);
+  const isAfterEnd = (occurrence: Occurrence) => {
+    const activity = activities.find(({ id }) => id === occurrence.activityId);
+
+    return activity !== undefined && scheduleRules.isAfterEnd({ activity, occurrence });
+  };
+  const notDoneIds = occurrences
+    .filter((row) => row.status === "pending" && row.day <= yesterday && !isAfterEnd(row))
+    .map(({ id }) => id);
 
   return { newOccurrences, notDoneIds, frozenUntil: yesterday };
 };
@@ -139,7 +156,7 @@ const nextDayOf = (activity: Activity, after: AppDay) => {
   return null;
 };
 
-const pendingActions = ({ entry, day, today }: ActionsForParams) => {
+const dayActions = ({ entry, day, today }: ActionsForParams) => {
   if (day === today) {
     return canPostpone(entry.timing) ? openActions : openActions.filter((action) => action !== "postpone");
   }
@@ -148,12 +165,19 @@ const pendingActions = ({ entry, day, today }: ActionsForParams) => {
   return futureActions.filter((action) => action !== "doneEarly");
 };
 
+const pendingActions = (params: ActionsForParams) => {
+  const actions = dayActions(params);
+
+  return params.entry.activity.endedOn === null ? actions : actions.filter((action) => action !== "reschedule");
+};
+
 const actionsFor = (params: ActionsForParams): EntryAction[] => {
   const { entry, day, today } = params;
 
   if (day < today) return [];
   if (entry.status === "pending" || entry.status === "late") return pendingActions(params);
   if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
+  if (entry.moved) return entry.moved.status === "pending" ? ["goToMoved", "undoReschedule"] : ["goToMoved"];
 
   return [];
 };

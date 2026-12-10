@@ -302,6 +302,12 @@ describe("occurrenceActions.reschedule, on Saturday Dec 5 at 09:00", () => {
     expect(reason(occurrenceActions.reschedule({ ...params, toDay: "2026-12-03", timing: { kind: "time", time: "15:00" } }))).toBe("pastDay");
   });
 
+  it("moving to Wednesday is blocked when the medicine ended on Dec 5", () => {
+    const ended = { ...medicine, endedOn: "2026-12-05" };
+
+    expect(reason(occurrenceActions.reschedule({ ...params, activity: ended, toDay: wednesday, timing: { kind: "time", time: "15:00" } }))).toBe("afterEnd");
+  });
+
   it("one that is already done is blocked", () => {
     const occurrence = saved({ status: "done" });
 

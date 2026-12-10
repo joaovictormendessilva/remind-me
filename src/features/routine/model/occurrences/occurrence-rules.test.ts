@@ -115,6 +115,13 @@ describe("occurrenceRules.pastDaysToWrite, on Saturday Dec 5", () => {
     expect(days(result)).toEqual(["2026-12-03", "2026-12-04"]);
   });
 
+  it("a pending row on Dec 3 of a medicine ended on Dec 2 does not become not done", () => {
+    const occurrences = [row({ id: "dec-3", originDay: "2026-12-03", day: "2026-12-03", status: "pending" })];
+    const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [activity({ endedOn: "2026-12-02" })], frozenUntil: "2026-12-01" });
+
+    expect(result.notDoneIds).toEqual([]);
+  });
+
   it("a row moved to Monday Dec 7 stays pending", () => {
     const occurrences = [row({ id: "next-week", originDay: "2026-12-02", day: "2026-12-07", status: "pending", rescheduledFromId: "dec-2" })];
     const result = occurrenceRules.pastDaysToWrite({ ...base, occurrences, activities: [], frozenUntil: "2026-12-01" });
@@ -269,6 +276,12 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("late"), day: today, today })).toEqual(open);
   });
 
+  it("offers no change of day for a medicine ended today, which has no day after it", () => {
+    const ended = { ...entry("pending"), activity: activity({ endedOn: today }) };
+
+    expect(occurrenceRules.actionsFor({ entry: ended, day: today, today })).not.toContain("reschedule");
+  });
+
   it("offers postpone in the morning, but not in the evening, which has no period after it", () => {
     const inPeriod = (period: Period): DayEntry => ({ ...entry("pending"), timing: { kind: "period", period } });
 
@@ -284,8 +297,11 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: today, today })).toEqual(["undo"]);
   });
 
-  it("offers nothing on Dec 4, which already passed", () => {
+  it("offers nothing on Dec 4, which already passed, even for a card done that day", () => {
+    const done = row({ day: "2026-12-04", originDay: "2026-12-04", status: "done" });
+
     expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: "2026-12-04", today })).toEqual([]);
+    expect(occurrenceRules.actionsFor({ entry: entry("done", done), day: "2026-12-04", today })).toEqual([]);
   });
 
   it("offers done early, change time, change day and skip on Dec 6, the next medicine", () => {
@@ -304,10 +320,23 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: "2026-12-06", today })).toEqual(["undo"]);
   });
 
-  it("offers nothing for the Dec 6 medicine moved to another day", () => {
-    const moved = row({ day: "2026-12-06", originDay: "2026-12-06", status: "rescheduled" });
+  describe("for a card moved to another day", () => {
+    const moved = (day: string, status: Occurrence["status"] = "pending"): DayEntry => ({
+      ...entry("rescheduled", row({ id: day, day, originDay: day, status: "rescheduled" })),
+      moved: row({ id: "moved", day: "2026-12-09", originDay: day, rescheduledFromId: day, status }),
+    });
 
-    expect(occurrenceRules.actionsFor({ entry: entry("rescheduled", moved), day: "2026-12-06", today })).toEqual([]);
+    it("offers go to the new day and undo the move for today's medicine moved to Dec 9", () => {
+      expect(occurrenceRules.actionsFor({ entry: moved(today), day: today, today })).toEqual(["goToMoved", "undoReschedule"]);
+    });
+
+    it("offers only go to the new day when the Dec 9 one was already skipped", () => {
+      expect(occurrenceRules.actionsFor({ entry: moved("2026-12-06", "skipped"), day: "2026-12-06", today })).toEqual(["goToMoved"]);
+    });
+
+    it("offers nothing on Dec 4, which already passed", () => {
+      expect(occurrenceRules.actionsFor({ entry: moved("2026-12-04"), day: "2026-12-04", today })).toEqual([]);
+    });
   });
 });
 

@@ -23,7 +23,8 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const palette = colors[useAppColorScheme()];
   const formatTime = useFormatTime();
   const formatDay = useFormatDay();
-  const { occurrence, status, movedTo } = entry;
+  const { occurrence, status } = entry;
+  const movedTo = entry.moved?.day;
   const confirmedAt = occurrence?.confirmedAt ? new Date(occurrence.confirmedAt) : null;
   const isDoneEarly = status === "done" && Boolean(occurrence?.doneEarly);
   const doneTime = confirmedAt ? formatTime(clockTimeOf(confirmedAt)) : undefined;

@@ -14,6 +14,11 @@ type MoveCategoryParams = {
   tx: DbTransaction;
 };
 
+type UpdateInTransactionParams = {
+  row: ActivityRow;
+  tx: DbTransaction;
+};
+
 type RemoveParams = {
   id: string;
   tx: DbTransaction;
@@ -27,6 +32,9 @@ const insert = (row: ActivityRow) => db.insert(activities).values(row);
 
 const update = (row: ActivityRow) => db.update(activities).set(row).where(eq(activities.id, row.id));
 
+const updateInTransaction = ({ row, tx }: UpdateInTransactionParams) =>
+  tx.update(activities).set(row).where(eq(activities.id, row.id)).run();
+
 const moveCategory = ({ fromId, toId, tx }: MoveCategoryParams) =>
   tx.update(activities).set({ categoryId: toId }).where(eq(activities.categoryId, fromId)).run();
 
@@ -37,6 +45,7 @@ export const activityRepository = {
   findById,
   insert,
   update,
+  updateInTransaction,
   moveCategory,
   remove,
 };
