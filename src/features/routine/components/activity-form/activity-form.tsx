@@ -1,10 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef } from "react";
-import { FieldErrors, FormProvider, useForm, useWatch } from "react-hook-form";
+import { usePreventRemove } from "expo-router";
+import { useRef, useState } from "react";
+import { FieldErrors, FormProvider, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, Pressable, ScrollViewInstance, View } from "react-native";
 
 import { Button } from "@/shared/components/button";
+import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { Icon } from "@/shared/components/icon";
 import { Screen } from "@/shared/components/screen";
 import { Text } from "@/shared/components/text";
@@ -57,6 +59,20 @@ export function ActivityForm({ title, initialValues, onCancel, onSave }: Activit
   const scrollView = useRef<ScrollViewInstance>(null);
   const sectionsTop = useRef(0);
   const sectionTops = useRef<Partial<Record<SectionName, number>>>({});
+  const { isDirty, isSubmitSuccessful } = useFormState({ control: form.control });
+  const [isAskingToDiscard, setIsAskingToDiscard] = useState(false);
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  const leave = useRef(() => {});
+  const hasDiscarded = useRef(false);
+
+  usePreventRemove(isDirty && !isSubmitSuccessful && !isDiscarding, ({ repeat }) => {
+    if (hasDiscarded.current) {
+      repeat();
+      return;
+    }
+    leave.current = repeat;
+    setIsAskingToDiscard(true);
+  });
 
   const scrollToFirstError = (errors: FieldErrors<ActivityFormValues>) => {
     const section = sectionOrder.find((item) => sectionFields[item].some((field) => errors[field]));
@@ -74,6 +90,13 @@ export function ActivityForm({ title, initialValues, onCancel, onSave }: Activit
   };
 
   const save = () => form.handleSubmit(onSave, scrollToFirstError)();
+
+  const discard = () => {
+    hasDiscarded.current = true;
+    setIsDiscarding(true);
+    setIsAskingToDiscard(false);
+    leave.current();
+  };
 
   return (
     <FormProvider {...form}>
@@ -131,6 +154,16 @@ export function ActivityForm({ title, initialValues, onCancel, onSave }: Activit
           {timingKind === "time" && <MoreOptions />}
         </View>
       </Screen>
+      <ConfirmDialog
+        visible={isAskingToDiscard}
+        icon="trash-2"
+        title={t("activityForm.discardTitle")}
+        message={t("activityForm.discardMessage")}
+        cancelLabel={t("activityForm.keepEditing")}
+        confirmLabel={t("activityForm.discard")}
+        onCancel={() => setIsAskingToDiscard(false)}
+        onConfirm={discard}
+      />
     </FormProvider>
   );
 }
