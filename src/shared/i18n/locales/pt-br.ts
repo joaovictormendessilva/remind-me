@@ -158,6 +158,7 @@ export const ptBR = {
     postponeMessage: "{{name}} adiada para {{time}}",
     postponePeriodMessage: "{{name}} adiada para a {{period}}",
     postponedInfo: "era {{was}} · adiada {{count}}x",
+    postponedOnlyInfo: "adiada {{count}}x",
     editTime: "Mudar horário",
     editPeriod: "Mudar período",
     editTimeQuestion: "Novo horário só para hoje",

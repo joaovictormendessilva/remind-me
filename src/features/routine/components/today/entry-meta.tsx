@@ -36,7 +36,9 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const plannedTime = occurrence?.plannedTime;
   const plannedTimeName = plannedTime ? formatTime(plannedTime) : "";
   const plannedName = plannedPeriod ? t(`periodNames.${plannedPeriod}`) : plannedTimeName;
-  const isEdited = !isMoved && Boolean(occurrence?.timeEditedAt) && postponeCount === 0;
+  const hasEdit = !isMoved && Boolean(occurrence?.timeEditedAt);
+  const isEdited = hasEdit && postponeCount === 0;
+  const postponedInfo = hasEdit ? "today.postponedOnlyInfo" : "today.postponedInfo";
   const editedInfo = plannedPeriod ? "today.periodEditedInfo" : "today.timeEditedInfo";
   const movedFrom = occurrence?.rescheduledFromId ? occurrence.originDay : null;
 
@@ -73,7 +75,7 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
         <View className="shrink flex-row items-center gap-1">
           <Icon name="alarm-clock" size="sm" color="text-muted" />
           <Text variant="caption" color="text-muted">
-            {t("today.postponedInfo", { was: plannedName, count: postponeCount })}
+            {t(postponedInfo, { was: plannedName, count: postponeCount })}
           </Text>
         </View>
       )}

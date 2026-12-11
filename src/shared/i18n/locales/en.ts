@@ -160,6 +160,7 @@ export const en = {
     postponeMessage: "{{name}} postponed to {{time}}",
     postponePeriodMessage: "{{name}} postponed to the {{period}}",
     postponedInfo: "was {{was}} · postponed {{count}}x",
+    postponedOnlyInfo: "postponed {{count}}x",
     editTime: "Change time",
     editPeriod: "Change period",
     editTimeQuestion: "New time for today only",
