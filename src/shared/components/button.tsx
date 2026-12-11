@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { Icon, IconName } from "./icon";
 import { Text } from "./text";
@@ -46,9 +46,11 @@ export function Button({
       className={`flex-row items-center justify-center gap-2 ${sizes[size]} ${container} ${expand ? "flex-1" : ""} active:opacity-70 ${disabled ? "opacity-50" : ""}`}
     >
       {icon && <Icon name={icon} size="md" color={content} />}
-      <Text variant="body-strong" color={content}>
-        {label}
-      </Text>
+      <View className="shrink">
+        <Text variant="body-strong" color={content} align="center">
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }

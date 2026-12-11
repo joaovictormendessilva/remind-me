@@ -13,7 +13,7 @@ import { Text } from "./text";
 
 const openTiming = { duration: 260, easing: Easing.out(Easing.cubic) };
 const closeTiming = { duration: 200, easing: Easing.in(Easing.cubic) };
-const scrimOpacity = 0.4;
+export const scrimOpacity = 0.4;
 const dismissDistanceRatio = 0.3;
 const dismissVelocity = 800;
 

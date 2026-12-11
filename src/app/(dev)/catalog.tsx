@@ -7,6 +7,7 @@ import { Appearance, View } from "react-native";
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
 import { Chip } from "@/shared/components/chip";
+import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { DatePicker } from "@/shared/components/date-picker";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
@@ -79,6 +80,12 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
   const snackbar = useSnackbar();
   const postponeSheet = useRef<SheetHandle>(null);
   const menuSheet = useRef<SheetHandle>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  const discard = () => {
+    setIsDialogOpen(false);
+    snackbar.show({ message: "Alterações descartadas", icon: "trash-2" });
+  };
 
   const postpone = (label: string) => {
     postponeSheet.current?.close();
@@ -372,6 +379,25 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
               <ListRow title="Pular" icon="skip-forward" onPress={() => menuSheet.current?.close()} />
             </View>
           </Sheet>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            ConfirmDialog · toque fora ou use o voltar para continuar
+          </Text>
+          <View className="flex-row gap-2">
+            <Button label="Descartar" variant="danger-plain" onPress={() => setIsDialogOpen(true)} />
+          </View>
+          <ConfirmDialog
+            visible={isDialogOpen}
+            icon="trash-2"
+            title="Descartar alterações?"
+            message="O que você preencheu será perdido."
+            cancelLabel="Continuar editando"
+            confirmLabel="Descartar"
+            onCancel={() => setIsDialogOpen(false)}
+            onConfirm={discard}
+          />
         </View>
 
         <PickersDemo />
