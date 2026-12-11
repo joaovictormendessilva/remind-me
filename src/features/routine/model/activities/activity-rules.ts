@@ -142,14 +142,15 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
 
   if (repeat.kind !== "once") return blocked("recurring");
 
-  const rows = occurrences.filter((row) => row.activityId === activity.id);
+  const rows = occurrences.filter((row) => row.activityId === activity.id && row.status !== "rescheduled");
 
   if (rows.some((row) => row.status !== "pending")) return blocked("resolved");
 
   const today = todayOf(clock);
+  const day = rows[0]?.day ?? repeat.date;
 
-  if (repeat.date > today) return allowed;
-  if (repeat.date < today) return blocked("timePassed");
+  if (day > today) return allowed;
+  if (day < today) return blocked("timePassed");
 
   const timing = currentTiming(activity, rows[0]);
   const startMinute = scheduleRules.startMinute({ timing, dayEnd: clock.dayEnd, periodStarts });

@@ -286,6 +286,35 @@ describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
     expect(canDelete(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }), { occurrences })).toBe("ok");
   });
 
+  describe("once today at 15:00, moved", () => {
+    const origin = row({ id: "origin", activityId: "once", time: "15:00", status: "rescheduled" });
+    const moved = (day: CalendarDate, time: ClockTime) =>
+      row({ id: "moved", activityId: "once", day, time, rescheduledFromId: "origin" });
+
+    it("to tomorrow at 08:00, at 09:00: can be deleted", () => {
+      expect(canDelete(once(saturday), { occurrences: [origin, moved("2026-12-06", "08:00")] })).toBe("ok");
+    });
+
+    it("to today at 08:30, at 09:00: blocked, the new time has passed", () => {
+      expect(canDelete(once(saturday), { occurrences: [origin, moved(saturday, "08:30")] })).toBe("timePassed");
+    });
+
+    it("to tomorrow and already done early: blocked, it is a record now", () => {
+      const occurrences = [origin, { ...moved("2026-12-06", "08:00"), status: "done" as const }];
+
+      expect(canDelete(once(saturday), { occurrences })).toBe("resolved");
+    });
+  });
+
+  it("once on Thursday Dec 3, moved to Monday Dec 7: can be deleted", () => {
+    const occurrences = [
+      row({ id: "origin", activityId: "once", originDay: "2026-12-03", day: "2026-12-03", status: "rescheduled" }),
+      row({ id: "moved", activityId: "once", originDay: "2026-12-03", day: "2026-12-07", rescheduledFromId: "origin" }),
+    ];
+
+    expect(canDelete(once("2026-12-03"), { occurrences })).toBe("ok");
+  });
+
   it("a recurring activity is blocked: it is ended or deleted with its records", () => {
     expect(canDelete(medicine)).toBe("recurring");
   });
