@@ -55,8 +55,8 @@ The rules found while using the screens, as pure functions with tests.
 
 ## Phase 4 — Saved data and categories
 
-- Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database.
-- The screens from Phase 2 read and write the database.
+- Libraries that enter here: React Query (`@tanstack/react-query`), with the first hooks that read the database. ✅
+- The screens from Phase 2 read and write the database. ✅
 - Card actions: confirm, postpone, skip, back to pending, with the undo snackbar and the completed card state, built on the database from the start. ✅
 - Create and edit categories (palette, icon grid). ✅
 - Duplicate, end, delete with confirmation, early-done line, edit this, reschedule. ✅
@@ -66,7 +66,7 @@ The rules found while using the screens, as pure functions with tests.
 
 ## Phase 5 — Notifications
 
-- Android development build: `expo-dev-client` and the EAS profiles (acervo note), the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`).
+- Android development build, compiled locally: `expo-dev-client`, `npx expo run:android`, and the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`).
 - `expo-background-task` for the best-effort refresh.
 - `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go).
 - Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only).
@@ -97,7 +97,8 @@ The rules found while using the screens, as pure functions with tests.
 
 ## Phase 10 — Release
 
-- App icon and splash, store metadata, Android preview and production builds, backup check (Android Auto Backup).
+- App icon and splash, store metadata, backup check (Android Auto Backup).
+- EAS: `eas.json` with the preview and production profiles (acervo note), and the Android preview and production builds.
 - iOS build, Time Sensitive and iCloud backup check wait for access to a Mac and an Apple Developer account.
 
 ## Later

@@ -30,7 +30,7 @@ This table is the target stack, not a shopping list. Each library is installed o
 
 ### Devices and builds
 
-- **Android:** development and preview builds through EAS (free plan).
+- **Android:** the development build is compiled locally (`npx expo run:android`). Preview and production builds go through EAS (free plan) in Phase 10.
 - **iOS (iPhone and iPad 9):** there is no Apple Developer account and no Mac, so iOS is tested only in **Expo Go**. Every library must work in Expo Go, or the iOS experience cannot be checked. Native iOS builds (and features that need them, such as Time Sensitive) wait until there is access to a Mac and an account.
 
 ## Folder structure
