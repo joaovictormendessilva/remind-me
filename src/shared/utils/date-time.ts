@@ -19,6 +19,8 @@ export type AddMonthsParams = { month: YearMonth; amount: number };
 
 export type ClockTimeParams = { hours: number; minutes: number };
 
+export type FormatTimeParams = { time: ClockTime; language: string; uses24HourClock: boolean };
+
 export const padTwoDigits = (value: number) => String(value).padStart(2, "0");
 
 export const toCalendarDate = ({ year, month, day }: CalendarDateParams): CalendarDate =>
@@ -74,6 +76,14 @@ export const parseClockTime = (time: ClockTime) => {
   const [hours, minutes] = time.split(":").map(Number);
 
   return { hours, minutes };
+};
+
+export const formatTime = ({ time, language, uses24HourClock }: FormatTimeParams) => {
+  const { hours, minutes } = parseClockTime(time);
+  const moment = new Date();
+  moment.setHours(hours, minutes, 0, 0);
+
+  return new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", hour12: !uses24HourClock }).format(moment);
 };
 
 export const daysPerWeek = 7;
