@@ -1,7 +1,7 @@
 import { addDays } from "@/shared/utils/date-time";
 
 import { planDays, safetyDelayMinutes } from "./notification-constants";
-import type { PlannedNotification } from "./notification-types";
+import type { PlannedNotification, ScheduledNotification } from "./notification-types";
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { scheduleRules, type DayEntry } from "../schedule/schedule-rules";
@@ -15,6 +15,16 @@ export type PlanParams = {
   settings: Settings;
   frozenUntil: AppDay | null;
   limit: number;
+};
+
+export type ChangesParams = {
+  wanted: ScheduledNotification[];
+  scheduled: ScheduledNotification[];
+};
+
+export type ChangesResult = {
+  cancelIds: string[];
+  toSchedule: ScheduledNotification[];
 };
 
 type DayPlanParams = Omit<PlanParams, "limit"> & {
@@ -98,6 +108,24 @@ const plan = ({ limit, ...params }: PlanParams): PlannedNotification[] => {
   return [...notifications, safety];
 };
 
+const isSame = (a: ScheduledNotification, b: ScheduledNotification) =>
+  a.at.getTime() === b.at.getTime() && a.badge === b.badge && a.title === b.title && a.body === b.body;
+
+const changes = ({ wanted, scheduled }: ChangesParams): ChangesResult => {
+  const wantedIds = new Set(wanted.map(({ id }) => id));
+  const scheduledById = new Map(scheduled.map((notification) => [notification.id, notification]));
+
+  return {
+    cancelIds: scheduled.filter(({ id }) => !wantedIds.has(id)).map(({ id }) => id),
+    toSchedule: wanted.filter((notification) => {
+      const current = scheduledById.get(notification.id);
+
+      return !current || !isSame(current, notification);
+    }),
+  };
+};
+
 export const notificationRules = {
   plan,
+  changes,
 };

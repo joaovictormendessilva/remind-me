@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 import type { ClockTime } from "@/shared/utils/date-time";
 
 import type { Period } from "../settings/settings-types";
@@ -12,4 +14,18 @@ export type PlannedNotification = {
   at: Date;
   badge: number;
   content: NotificationContent;
+};
+
+export type ScheduledNotification = {
+  id: string;
+  at: Date;
+  badge: number;
+  title: string;
+  body: string;
+};
+
+export type NotificationTextParams = {
+  t: TFunction;
+  language: string;
+  uses24HourClock: boolean;
 };

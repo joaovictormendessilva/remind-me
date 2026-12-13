@@ -1,7 +1,7 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
 import { notificationRules, type PlanParams } from "./notification-rules";
-import type { PlannedNotification } from "./notification-types";
+import type { PlannedNotification, ScheduledNotification } from "./notification-types";
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { defaultSettings } from "../settings/settings-constants";
@@ -240,5 +240,74 @@ describe("notificationRules.plan, with the day ending at 03:00", () => {
     const late = activity("late", atTime("01:30"));
 
     expect(summary(plan({ activities: [late], settings })).slice(0, 2)).toEqual(["16/12 01:30 late (1)", "17/12 01:30 late (1)"]);
+  });
+});
+
+describe("notificationRules.changes, comparing the wanted list with what is scheduled", () => {
+  const medicineToday: ScheduledNotification = {
+    id: "activity:medicine:2026-12-15:2026-12-15",
+    at: clock("2026-12-15", "08:00"),
+    badge: 1,
+    title: "medicine",
+    body: "08:00",
+  };
+  const medicineTomorrow = { ...medicineToday, id: "activity:medicine:2026-12-16:2026-12-16", at: clock("2026-12-16", "08:00") };
+
+  it("changes nothing when both lists are the same", () => {
+    expect(notificationRules.changes({ wanted: [medicineToday], scheduled: [{ ...medicineToday, at: clock("2026-12-15", "08:00") }] })).toEqual({
+      cancelIds: [],
+      toSchedule: [],
+    });
+  });
+
+  it("schedules what is missing", () => {
+    expect(notificationRules.changes({ wanted: [medicineToday, medicineTomorrow], scheduled: [medicineToday] })).toEqual({
+      cancelIds: [],
+      toSchedule: [medicineTomorrow],
+    });
+  });
+
+  it("cancels what is no longer wanted, like today's medicine after it was done", () => {
+    expect(notificationRules.changes({ wanted: [medicineTomorrow], scheduled: [medicineToday, medicineTomorrow] })).toEqual({
+      cancelIds: [medicineToday.id],
+      toSchedule: [],
+    });
+  });
+
+  it("schedules again when the time moved from 08:00 to 08:30", () => {
+    const postponed = { ...medicineToday, at: clock("2026-12-15", "08:30"), body: "08:30" };
+
+    expect(notificationRules.changes({ wanted: [postponed], scheduled: [medicineToday] }).toSchedule).toEqual([postponed]);
+  });
+
+  it("schedules again when only the badge changed", () => {
+    const withBadge = { ...medicineToday, badge: 2 };
+
+    expect(notificationRules.changes({ wanted: [withBadge], scheduled: [medicineToday] }).toSchedule).toEqual([withBadge]);
+  });
+
+  it("schedules again when the title changed, like after renaming", () => {
+    const renamed = { ...medicineToday, title: "vitamin" };
+
+    expect(notificationRules.changes({ wanted: [renamed], scheduled: [medicineToday] }).toSchedule).toEqual([renamed]);
+  });
+
+  it("schedules again when only the body changed, like 08:00 shown as 8:00 AM", () => {
+    const twelveHour = { ...medicineToday, body: "8:00 AM" };
+
+    expect(notificationRules.changes({ wanted: [twelveHour], scheduled: [medicineToday] }).toSchedule).toEqual([twelveHour]);
+  });
+
+  it("schedules again a notification saved without a valid time", () => {
+    const broken = { ...medicineToday, at: new Date(Number.NaN) };
+
+    expect(notificationRules.changes({ wanted: [medicineToday], scheduled: [broken] }).toSchedule).toEqual([medicineToday]);
+  });
+
+  it("cancels everything when nothing is wanted", () => {
+    expect(notificationRules.changes({ wanted: [], scheduled: [medicineToday, medicineTomorrow] }).cancelIds).toEqual([
+      medicineToday.id,
+      medicineTomorrow.id,
+    ]);
   });
 });
