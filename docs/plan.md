@@ -73,7 +73,8 @@ The rules found while using the screens, as pure functions with tests.
 - The planner and the reconciler, with tests. ✅
 - Permission flow on the first save, the "Lembretes desativados" banner. ✅
 - Shown reminders leave the notification bar when resolved, Android sticky, period text kept up to date. ✅
-- Badge, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
+- App icon badge, updated on every sync. ✅
+- iOS Time Sensitive, safety notice, background refresh, timezone change notice.
 
 ## Phase 6 — Calendar
 

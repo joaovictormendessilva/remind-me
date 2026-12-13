@@ -198,3 +198,18 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the reminder has `flags=ONGOING_EVENT` and stays after the tap. After postponing it is gone, and it shows again at the new time. After "done" it is gone. In step 5 the text loses the done activity. In step 6 the text follows the new clock, with `flags=ONGOING_EVENT|SILENT`, so it does not ring again.
 
 **Last result:** 2026-12-13, emulator Android 17: as expected. Postponed from 18:45, the reminder came back at 18:51 and left right after "Feita agora". The evening reminder went from "03 Ler, Jantar" to "03 Ler". Before the text update was made silent, `mInterruptionTimeMs` moved and the reminder rang again.
+
+## App icon badge
+
+**Checks:** each reminder carries the number of open activities whose time already came today, and the app sends the same number to the icon when it syncs.
+
+1. With some activities of today already late, create an activity with a time a few minutes ahead and leave the app.
+2. When the reminder shows, read its number:
+   ```
+   adb shell dumpsys notification --noredact | grep -A40 "pkg=com.joaovictor.planner" | grep -E "android.title=|number="
+   ```
+3. Open the app and look for the icon update in the log: `adb logcat -d | grep -i shortcutbadger`.
+
+**Expected:** `number` is the count of late activities plus the new one. On launchers without number support (Pixel), step 3 shows `ShortcutBadgeException: unable to resolve intent`, the sync goes on, and the icon shows a dot while a reminder is in the bar.
+
+**Last result:** 2026-12-13, emulator Android 17 (Pixel launcher): as expected, 7 late activities and the new one gave `number=8`. The number on the icon itself needs a launcher with badge numbers (Samsung) or an iPhone.

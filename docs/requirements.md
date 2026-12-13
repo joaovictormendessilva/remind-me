@@ -59,7 +59,7 @@ O iOS permite até 64 notificações locais agendadas por app, então o app mant
 
 - **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
 - **Um aviso por ocorrência.** Não há repetição. Para a atividade atrasada não passar despercebida:
-  - **Badge no ícone do app**, com o número de ocorrências atrasadas. Ele não some ao limpar as notificações, só quando as atividades são resolvidas no app. Cada notificação agendada já leva o número que o badge deve mostrar quando ela chegar.
+  - **Badge no ícone do app**, com o número de atividades de hoje cujo horário já chegou e que ainda não foram resolvidas. No iPhone ele não some ao limpar as notificações, só quando as atividades são resolvidas no app. No Android depende do celular: a maioria mostra um ponto enquanto há lembrete na barra, e alguns (como Samsung) mostram o número. Cada notificação agendada já leva o número que o badge deve mostrar quando ela chegar.
   - **Android:** a notificação fica fixa (não pode ser dispensada com um toque) e o app a remove quando a ocorrência é resolvida. A partir do Android 14, o sistema deixa o usuário dispensar mesmo assim.
   - **iOS:** as notificações usam o nível "Time Sensitive", que passa pelo modo Foco. O usuário pode desligar isso nos ajustes.
 - **Fuso horário:** os horários seguem o relógio local (08:00 é 08:00 onde a pessoa estiver). Quando o fuso muda, a tela Hoje mostra um aviso discreto: "Você está em outro fuso. Seus lembretes seguem o horário local." Os registros guardam o instante exato e o fuso, então o histórico não se corrompe.
