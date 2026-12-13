@@ -72,7 +72,8 @@ The rules found while using the screens, as pure functions with tests.
 - Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only). ✅
 - The planner and the reconciler, with tests. ✅
 - Permission flow on the first save, the "Lembretes desativados" banner. ✅
-- Badge, Android sticky, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
+- Shown reminders leave the notification bar when resolved, Android sticky, period text kept up to date. ✅
+- Badge, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
 
 ## Phase 6 — Calendar
 

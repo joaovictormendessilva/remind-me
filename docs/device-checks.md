@@ -180,3 +180,21 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the app screen shows the saved time. After step 2 every alarm is exact. After the first refusal the Today screen shows "Lembretes desativados · Ativar", and "Ativar" opens the app screen; after the second refusal it opens the app info screen. After step 5 the banner is gone. After step 6 the banner is back.
 
 **Last result:** 2026-12-13, emulator Android 17: as expected, 64 of 64 alarms exact after step 2. The app info screen is one tap away from the notification switch.
+
+## Reminders leave the notification bar when resolved
+
+**Checks:** a shown reminder stays fixed on Android while the activity is open, goes away when it is done or postponed, and a period reminder changes its text without ringing again.
+
+1. Create an activity with a time a few minutes ahead and leave the app. When the reminder shows, read it:
+   ```
+   adb shell dumpsys notification --noredact | grep -A40 "pkg=com.joaovictor.planner" | grep -E "flags=|android.text=|mInterruptionTimeMs"
+   ```
+2. Tap the reminder. The app opens. Read it again.
+3. Postpone the activity 5 minutes, read again, and wait for the new reminder.
+4. Mark it as done and read again.
+5. Create two activities in the same period and wait for the period alert. Mark one as done and read again.
+6. Turn the device clock to 12 hours while a reminder with a time is shown (`adb shell settings put system time_12_24 12`), stop the app with `adb shell am kill com.joaovictor.planner` from the home screen, open it and read again. `am force-stop` is not the same: it removes every shown notification of the app.
+
+**Expected:** the reminder has `flags=ONGOING_EVENT` and stays after the tap. After postponing it is gone, and it shows again at the new time. After "done" it is gone. In step 5 the text loses the done activity. In step 6 the text follows the new clock, with `flags=ONGOING_EVENT|SILENT`, so it does not ring again.
+
+**Last result:** 2026-12-13, emulator Android 17: as expected. Postponed from 18:45, the reminder came back at 18:51 and left right after "Feita agora". The evening reminder went from "03 Ler, Jantar" to "03 Ler". Before the text update was made silent, `mInterruptionTimeMs` moved and the reminder rang again.
