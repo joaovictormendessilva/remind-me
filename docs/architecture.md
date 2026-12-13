@@ -257,11 +257,26 @@ A `date` trigger was scheduled 3 minutes ahead (17:05 in São Paulo) and the dev
 - **Also learned:** local notifications work in Expo Go on Android. Creating a custom notification channel (`setNotificationChannelAsync`) fails in Expo Go with a native `NullPointerException`, so the test used the default channel.
 - **Decision:** keep `expo-notifications` (Notifee does not run in Expo Go, which is the only way to run on iOS). The queue is recalculated on every timezone change regardless of the result.
 
+### Notification tests (Android development build, Android 17 emulator, 2026-12-12)
+
+A temporary test screen scheduled `date` triggers 2 minutes ahead and compared the planned time with the time the notification was shown. `expo-notifications` 58.1 uses `setExactAndAllowWhileIdle()` when the app can schedule exact alarms, and an inexact alarm when it cannot.
+
+| Test | Planned | Shown | Result |
+| --- | --- | --- | --- |
+| Custom channel (`setNotificationChannelAsync`) | — | — | Works on the development build |
+| No exact alarm permission, device in Doze | 22:33:23 | 22:34:53 | 90 s late |
+| Exact alarm permission, device in Doze | 22:38:02 | 22:38:02 | On time |
+| Timezone switched from São Paulo to Manaus after scheduling | 22:40:38 São Paulo | 21:40:38 Manaus | Same instant, on time |
+| `delivery: 'alarmClock'` | 22:43:05 | 22:43:05 | On time, registered as the device's next alarm clock |
+
+- **Channel:** reminders use their own channel, so the user can change their sound and importance in the system settings.
+- **Exact alarms:** use `SCHEDULE_EXACT_ALARM`. It starts denied on Android 17, and `requestExactAlarmPermissionsAsync` opens the "Alarms & reminders" screen of the app. `USE_EXACT_ALARM` is not used, because Google Play allows it only for alarm, timer and calendar apps. Without the permission, reminders can arrive late (90 s on the emulator, more on real devices).
+- **Timezone:** Android keeps the scheduled instant, not the local clock time. An 08:00 reminder scheduled in São Paulo shows at 07:00 in Manaus. This confirms that the queue must be recalculated on every timezone change. While the app is closed, reminders keep the old instant until the app opens or the background task runs.
+- **`alarmClock` delivery:** not used. It is on time too, but the system shows the reminder as the next alarm clock (lock screen clock and alarm icon on many devices), which mixes it with the user's real alarm.
+
 ### Open technical spikes
 
-- **Timezone, conclusive run (Phase 5):** repeat on an Android development build with exact alarms, with a test screen that logs the received time and states the result by itself. On iOS (Expo Go), test the non-repeating `calendar` trigger without a timezone.
-- **Notification channels:** confirm that `setNotificationChannelAsync` works on the development build.
-- **Android exact alarms:** decide between `SCHEDULE_EXACT_ALARM` (denied by default on Android 14+, user grants it) and `USE_EXACT_ALARM` (restricted by Google Play policy to alarm, timer and calendar apps).
+- **Timezone on iOS (Expo Go):** test the non-repeating `calendar` trigger without a timezone.
 - **iOS Time Sensitive:** check whether it needs the capability in the Apple Developer account. Deferred until there is an iOS build.
 - **Expo Go on iOS:** confirm that local notifications (scheduling, badge) work in Expo Go, since it is the only way to test on iOS for now.
 
