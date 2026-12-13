@@ -1,0 +1,244 @@
+import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
+
+import { notificationRules, type PlanParams } from "./notification-rules";
+import type { PlannedNotification } from "./notification-types";
+import type { Activity } from "../activities/activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
+import { defaultSettings } from "../settings/settings-constants";
+
+const clock = (date: CalendarDate, time: ClockTime) => {
+  const moment = toLocalDate(date);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes, 0, 0);
+
+  return moment;
+};
+
+const everyDay = { kind: "daily", startOn: "2026-12-01", endOn: null } as const;
+
+const activity = (id: string, timing: Activity["timing"], repeat: Activity["repeat"] = everyDay): Activity => ({
+  id,
+  name: id,
+  categoryId: null,
+  timing,
+  repeat,
+  createdAt: "2026-12-01T00:00:00.000Z",
+  endedOn: null,
+});
+
+const atTime = (time: ClockTime): Activity["timing"] => ({ kind: "time", time, toleranceMinutes: 15 });
+
+const row = (changes: Partial<Occurrence>): Occurrence => ({
+  id: "row",
+  activityId: "medicine",
+  originDay: "2026-12-15",
+  day: "2026-12-15",
+  plannedTime: "08:00",
+  plannedPeriod: null,
+  time: "08:00",
+  period: null,
+  status: "pending",
+  confirmedAt: null,
+  confirmedTz: null,
+  recordedAt: null,
+  postponeCount: 0,
+  rescheduledFromId: null,
+  timeEditedAt: null,
+  doneEarly: false,
+  ...changes,
+});
+
+const plan = (changes: Partial<PlanParams>) =>
+  notificationRules.plan({
+    now: clock("2026-12-15", "07:30"),
+    activities: [],
+    occurrences: [],
+    settings: defaultSettings,
+    frozenUntil: null,
+    limit: 64,
+    ...changes,
+  });
+
+const summary = (notifications: PlannedNotification[]) =>
+  notifications.map(({ at: moment, badge, content }) => {
+    const when = `${moment.getDate()}/${moment.getMonth() + 1} ${String(moment.getHours()).padStart(2, "0")}:${String(moment.getMinutes()).padStart(2, "0")}`;
+
+    if (content.kind === "activity") return `${when} ${content.activityName} (${badge})`;
+    if (content.kind === "period") return `${when} ${content.period}: ${content.activityNames.join(", ")} (${badge})`;
+
+    return `${when} safety (${badge})`;
+  });
+
+const medicine = activity("medicine", atTime("08:00"));
+
+describe("notificationRules.plan, on Tuesday Dec 15 at 07:30", () => {
+  it("plans nothing when there are no activities", () => {
+    expect(plan({})).toEqual([]);
+  });
+
+  it("plans one reminder per day for a daily 08:00 activity, starting today", () => {
+    expect(summary(plan({ activities: [medicine] })).slice(0, 3)).toEqual([
+      "15/12 08:00 medicine (1)",
+      "16/12 08:00 medicine (1)",
+      "17/12 08:00 medicine (1)",
+    ]);
+  });
+
+  it("gives each reminder an id with the activity and the day", () => {
+    expect(plan({ activities: [medicine] })[0]?.id).toBe("activity:medicine:2026-12-15:2026-12-15");
+  });
+
+  it("skips today when the 08:00 activity is already done", () => {
+    const occurrences = [row({ status: "done", confirmedAt: "2026-12-15T10:10:00.000Z" })];
+
+    expect(summary(plan({ activities: [medicine], occurrences }))[0]).toBe("16/12 08:00 medicine (1)");
+  });
+
+  it("skips Dec 17 when it was skipped in advance", () => {
+    const occurrences = [row({ originDay: "2026-12-17", day: "2026-12-17", status: "skipped" })];
+
+    expect(summary(plan({ activities: [medicine], occurrences })).slice(0, 3)).toEqual([
+      "15/12 08:00 medicine (1)",
+      "16/12 08:00 medicine (1)",
+      "18/12 08:00 medicine (1)",
+    ]);
+  });
+
+  it("uses the new time when today's 08:00 was postponed to 08:30", () => {
+    const occurrences = [row({ time: "08:30", postponeCount: 1 })];
+
+    expect(summary(plan({ activities: [medicine], occurrences }))[0]).toBe("15/12 08:30 medicine (1)");
+  });
+
+  it("plans nothing today at 09:00 for an 08:00 activity, because its time passed", () => {
+    expect(summary(plan({ activities: [medicine], now: clock("2026-12-15", "09:00") }))[0]).toBe("16/12 08:00 medicine (1)");
+  });
+
+  it("stops after the day the activity was ended", () => {
+    const ended = { ...medicine, endedOn: "2026-12-16" };
+
+    expect(summary(plan({ activities: [ended] }))).toEqual([
+      "15/12 08:00 medicine (1)",
+      "16/12 08:00 medicine (1)",
+      "16/12 09:00 safety (1)",
+    ]);
+  });
+
+  it("plans a one-time activity only on its day", () => {
+    const bill = activity("bill", atTime("10:00"), { kind: "once", date: "2026-12-17" });
+
+    expect(summary(plan({ activities: [bill] }))).toEqual(["17/12 10:00 bill (1)", "17/12 11:00 safety (1)"]);
+  });
+});
+
+describe("notificationRules.plan, period reminders on Tuesday Dec 15", () => {
+  const desk = activity("desk", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+  const papers = activity("papers", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+  const deskRow = row({ activityId: "desk", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning" });
+
+  it("sends one 08:00 reminder listing every pending morning activity", () => {
+    expect(summary(plan({ activities: [desk, papers] }))[0]).toBe("15/12 08:00 morning: desk, papers (2)");
+  });
+
+  it("leaves out a morning activity that is already done", () => {
+    const occurrences = [{ ...deskRow, status: "done" as const }];
+
+    expect(summary(plan({ activities: [desk, papers], occurrences }))[0]).toBe("15/12 08:00 morning: papers (1)");
+  });
+
+  it("plans no morning reminder when every morning activity is done", () => {
+    const occurrences = [{ ...deskRow, status: "done" as const }, { ...deskRow, id: "row-2", activityId: "papers", status: "done" as const }];
+
+    expect(plan({ activities: [desk, papers], occurrences })).toEqual([]);
+  });
+
+  it("plans no morning reminder at 08:30, because 08:00 passed", () => {
+    expect(plan({ activities: [desk, papers], now: clock("2026-12-15", "08:30") })).toEqual([]);
+  });
+
+  it("uses the evening alert time from the settings", () => {
+    const cleaning = activity("cleaning", { kind: "period", period: "evening" }, { kind: "once", date: "2026-12-15" });
+    const settings = { ...defaultSettings, periodAlerts: { ...defaultSettings.periodAlerts, evening: "20:30" } };
+
+    expect(summary(plan({ activities: [cleaning], settings }))[0]).toBe("15/12 20:30 evening: cleaning (1)");
+  });
+
+  it("puts the period reminder before an activity at the same time", () => {
+    expect(summary(plan({ activities: [medicine, desk] })).slice(0, 2)).toEqual([
+      "15/12 08:00 morning: desk (2)",
+      "15/12 08:00 medicine (2)",
+    ]);
+  });
+});
+
+describe("notificationRules.plan, badge numbers", () => {
+  const vitamin = activity("vitamin", atTime("09:00"));
+
+  it("counts every open reminder of the day up to that moment", () => {
+    expect(summary(plan({ activities: [medicine, vitamin] })).slice(0, 2)).toEqual([
+      "15/12 08:00 medicine (1)",
+      "15/12 09:00 vitamin (2)",
+    ]);
+  });
+
+  it("counts a late 08:00 activity in the 09:00 reminder when planned at 08:30", () => {
+    expect(summary(plan({ activities: [medicine, vitamin], now: clock("2026-12-15", "08:30") }))[0]).toBe("15/12 09:00 vitamin (2)");
+  });
+
+  it("does not count an 08:00 activity that is already done", () => {
+    const occurrences = [row({ status: "done" })];
+
+    expect(summary(plan({ activities: [medicine, vitamin], occurrences }))[0]).toBe("15/12 09:00 vitamin (1)");
+  });
+
+  it("starts again from zero on the next day", () => {
+    expect(summary(plan({ activities: [medicine, vitamin] })).slice(2, 4)).toEqual([
+      "16/12 08:00 medicine (1)",
+      "16/12 09:00 vitamin (2)",
+    ]);
+  });
+});
+
+describe("notificationRules.plan, limit and safety notice", () => {
+  const vitamin = activity("vitamin", atTime("09:00"));
+  const walk = activity("walk", atTime("18:00"));
+
+  it("keeps the last place for the safety notice, 60 minutes after the last reminder", () => {
+    const notifications = plan({ activities: [medicine, vitamin, walk], limit: 5 });
+
+    expect(summary(notifications)).toEqual([
+      "15/12 08:00 medicine (1)",
+      "15/12 09:00 vitamin (2)",
+      "15/12 18:00 walk (3)",
+      "16/12 08:00 medicine (1)",
+      "16/12 09:00 safety (1)",
+    ]);
+    expect(notifications.at(-1)?.id).toBe("safety");
+  });
+
+  it("never plans more than the limit", () => {
+    expect(plan({ activities: [medicine, vitamin, walk], limit: 64 })).toHaveLength(64);
+  });
+
+  it("looks at most 30 days ahead for a weekly activity", () => {
+    const tuesdays = activity("class", atTime("19:00"), { kind: "weekdays", weekdays: [2], startOn: "2026-12-01", endOn: null });
+
+    expect(summary(plan({ activities: [tuesdays] }))).toEqual([
+      "15/12 19:00 class (1)",
+      "22/12 19:00 class (1)",
+      "29/12 19:00 class (1)",
+      "5/1 19:00 class (1)",
+      "12/1 19:00 class (1)",
+      "12/1 20:00 safety (1)",
+    ]);
+  });
+});
+
+describe("notificationRules.plan, with the day ending at 03:00", () => {
+  it("plans a 01:30 activity on the night after its day", () => {
+    const settings = { ...defaultSettings, dayEnd: "03:00" };
+    const late = activity("late", atTime("01:30"));
+
+    expect(summary(plan({ activities: [late], settings })).slice(0, 2)).toEqual(["16/12 01:30 late (1)", "17/12 01:30 late (1)"]);
+  });
+});

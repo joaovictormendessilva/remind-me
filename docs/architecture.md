@@ -240,9 +240,9 @@ settings                                    → periods, day end, week start, fr
 The queue is split into a pure **planner** and an impure **reconciler**:
 
 1. **Planner** (pure, unit tested):
-   - **Input:** `now`, timezone, activities, occurrences, settings and the limit (64 on iOS).
-   - **Output:** a sorted list of desired notifications, each with a deterministic id (`occ:<activityId>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, title, body, badge number and platform options.
-   - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice.
+   - **Input:** `now`, activities, occurrences, settings (day end, period starts, period alert times), the frozen day and the limit (64 on both platforms).
+   - **Output:** a sorted list of desired notifications for the next 30 days, each with a deterministic id (`activity:<activityId>:<originDay>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, badge number and content (activity, period or safety). Titles and bodies are built from the content when scheduling.
+   - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice, 60 minutes after the last reminder.
 2. **Reconciler:** reads what is scheduled, cancels what is no longer desired, schedules what is missing, and dismisses presented notifications of resolved occurrences (Android sticky).
 3. **Triggers:** app start and foreground, every mutation, timezone change, and the background task (best effort).
 
