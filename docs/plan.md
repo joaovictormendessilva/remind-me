@@ -68,8 +68,8 @@ The rules found while using the screens, as pure functions with tests.
 
 - Android development build, compiled locally: `expo-dev-client`, `npx expo run:android`, and the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`).
 - `expo-background-task` for the best-effort refresh.
-- `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go).
-- Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only).
+- `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go). ✅
+- Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only). ✅
 - The planner and the reconciler, with tests.
 - Permission flow on the first save, the "Lembretes desativados" banner.
 - Badge, Android sticky, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
