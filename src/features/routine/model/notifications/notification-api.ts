@@ -2,7 +2,10 @@ import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
   getAllScheduledNotificationsAsync,
+  getExactAlarmPermissionsAsync,
   getPermissionsAsync,
+  requestExactAlarmPermissionsAsync,
+  requestPermissionsAsync,
   scheduleNotificationAsync,
   setNotificationChannelAsync,
   setNotificationHandler,
@@ -31,10 +34,13 @@ const showWhileOpen = () =>
 const createChannel = ({ name }: CreateChannelParams) =>
   setNotificationChannelAsync(reminderChannelId, { name, importance: AndroidImportance.HIGH });
 
-const isAllowed = async () => {
-  const { granted } = await getPermissionsAsync();
-  return granted;
-};
+const readPermission = () => getPermissionsAsync();
+
+const askPermission = () => requestPermissionsAsync();
+
+const readExactAlarmPermission = () => getExactAlarmPermissionsAsync();
+
+const askExactAlarmPermission = () => requestExactAlarmPermissionsAsync();
 
 const listScheduled = () => getAllScheduledNotificationsAsync();
 
@@ -45,7 +51,10 @@ const schedule = ({ requests }: ScheduleParams) => Promise.all(requests.map((req
 export const notificationApi = {
   showWhileOpen,
   createChannel,
-  isAllowed,
+  readPermission,
+  askPermission,
+  readExactAlarmPermission,
+  askExactAlarmPermission,
   listScheduled,
   cancel,
   schedule,

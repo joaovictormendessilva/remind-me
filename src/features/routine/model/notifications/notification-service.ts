@@ -14,8 +14,20 @@ export type SyncParams = NotificationTextParams & {
   now: Date;
 };
 
+const getPermission = async () => notificationAdapter.toNotificationPermission(await notificationApi.readPermission());
+
+const askPermission = async () => {
+  const permission = notificationAdapter.toNotificationPermission(await notificationApi.askPermission());
+
+  if (permission !== "allowed") return permission;
+
+  await notificationApi.askExactAlarmPermission();
+
+  return permission;
+};
+
 const syncOnce = async ({ now, ...texts }: SyncParams) => {
-  if (!(await notificationApi.isAllowed())) return;
+  if ((await getPermission()) !== "allowed") return;
 
   await notificationApi.createChannel({ name: texts.t("notifications.channel") });
 
@@ -24,10 +36,11 @@ const syncOnce = async ({ now, ...texts }: SyncParams) => {
   const today = scheduleRules.toAppDay({ moment: now, dayEnd: settings.dayEnd });
   const activities = await activityService.list();
   const occurrences = await occurrenceService.listBetween({ first: today, last: addDays(today, planDays - 1) });
+  const { granted: exact } = await notificationApi.readExactAlarmPermission();
 
   const wanted = notificationRules
     .plan({ now, activities, occurrences, settings, frozenUntil, limit: notificationLimit })
-    .map((notification) => notificationAdapter.toScheduledNotification({ notification, ...texts }));
+    .map((notification) => notificationAdapter.toScheduledNotification({ notification, exact, ...texts }));
   const scheduled = (await notificationApi.listScheduled()).map(notificationAdapter.requestToScheduledNotification);
   const { cancelIds, toSchedule } = notificationRules.changes({ wanted, scheduled });
 
@@ -59,5 +72,7 @@ const sync = (params: SyncParams): Promise<void> => {
 
 export const notificationService = {
   showWhileOpen: notificationApi.showWhileOpen,
+  getPermission,
+  askPermission,
   sync,
 };

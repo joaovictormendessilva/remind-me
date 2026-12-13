@@ -22,6 +22,7 @@ export type ScheduledNotification = {
   badge: number;
   title: string;
   body: string;
+  exact: boolean;
 };
 
 export type NotificationTextParams = {
@@ -29,3 +30,5 @@ export type NotificationTextParams = {
   language: string;
   uses24HourClock: boolean;
 };
+
+export type NotificationPermission = "allowed" | "canAsk" | "blocked";

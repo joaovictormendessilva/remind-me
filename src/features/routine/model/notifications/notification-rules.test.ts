@@ -250,6 +250,7 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
     badge: 1,
     title: "medicine",
     body: "08:00",
+    exact: true,
   };
   const medicineTomorrow = { ...medicineToday, id: "activity:medicine:2026-12-16:2026-12-16", at: clock("2026-12-16", "08:00") };
 
@@ -296,6 +297,12 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
     const twelveHour = { ...medicineToday, body: "8:00 AM" };
 
     expect(notificationRules.changes({ wanted: [twelveHour], scheduled: [medicineToday] }).toSchedule).toEqual([twelveHour]);
+  });
+
+  it("schedules again when exact alarms were turned on after scheduling", () => {
+    const inexact = { ...medicineToday, exact: false };
+
+    expect(notificationRules.changes({ wanted: [medicineToday], scheduled: [inexact] }).toSchedule).toEqual([medicineToday]);
   });
 
   it("schedules again a notification saved without a valid time", () => {
