@@ -47,6 +47,7 @@ const syncOnce = async ({ now, ...texts }: SyncParams) => {
 
   await notificationApi.dismiss({ ids: dismissIds });
   await notificationApi.schedule({ requests: toUpdate.map(notificationAdapter.toShowNowRequest) });
+  await notificationApi.setBadge({ count: notificationRules.badge(dayParams) });
 
   const wanted = notificationRules.plan({ ...dayParams, limit: notificationLimit }).map(toScheduled);
   const scheduled = (await notificationApi.listScheduled()).map(notificationAdapter.requestToScheduledNotification);

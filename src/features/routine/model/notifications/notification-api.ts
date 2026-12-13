@@ -9,6 +9,7 @@ import {
   requestExactAlarmPermissionsAsync,
   requestPermissionsAsync,
   scheduleNotificationAsync,
+  setBadgeCountAsync,
   setNotificationChannelAsync,
   setNotificationHandler,
   type NotificationRequestInput,
@@ -26,6 +27,10 @@ type CancelParams = {
 
 type DismissParams = {
   ids: string[];
+};
+
+type SetBadgeParams = {
+  count: number;
 };
 
 type ScheduleParams = {
@@ -58,6 +63,8 @@ const dismiss = ({ ids }: DismissParams) => Promise.all(ids.map((id) => dismissN
 
 const schedule = ({ requests }: ScheduleParams) => Promise.all(requests.map((request) => scheduleNotificationAsync(request)));
 
+const setBadge = ({ count }: SetBadgeParams) => setBadgeCountAsync(count);
+
 export const notificationApi = {
   showWhileOpen,
   createChannel,
@@ -70,4 +77,5 @@ export const notificationApi = {
   listShown,
   dismiss,
   schedule,
+  setBadge,
 };

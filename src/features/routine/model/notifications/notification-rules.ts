@@ -110,12 +110,19 @@ const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
   return notificationsOf({ day, reminders: reminders.filter(({ at }) => at > now), badgeAt: countUpTo(reminders) });
 };
 
-const due = (params: DueParams): PlannedNotification[] => {
+const todayReminders = (params: DueParams) => {
   const day = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.settings.dayEnd });
-  const reminders = dayReminders({ ...params, day });
+
+  return { day, reminders: dayReminders({ ...params, day }) };
+};
+
+const due = (params: DueParams): PlannedNotification[] => {
+  const { day, reminders } = todayReminders(params);
 
   return notificationsOf({ day, reminders: reminders.filter(({ at }) => at <= params.now), badgeAt: countUpTo(reminders) });
 };
+
+const badge = (params: DueParams) => countUpTo(todayReminders(params).reminders)(params.now);
 
 const plan = ({ limit, ...params }: PlanParams): PlannedNotification[] => {
   const today = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.settings.dayEnd });
@@ -170,6 +177,7 @@ const shownChanges = ({ due, shown }: ShownChangesParams): ShownChangesResult =>
 export const notificationRules = {
   plan,
   due,
+  badge,
   changes,
   shownChanges,
 };

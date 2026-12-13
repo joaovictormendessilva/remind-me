@@ -410,3 +410,42 @@ describe("notificationRules.shownChanges, comparing what is on screen with what 
     expect(notificationRules.shownChanges({ due: [medicineToday], shown: [] })).toEqual({ dismissIds: [], toUpdate: [] });
   });
 });
+
+describe("notificationRules.badge, the number on the app icon on Tuesday Dec 15", () => {
+  const badge = (changes: Partial<PlanParams>) =>
+    notificationRules.badge({
+      now: clock("2026-12-15", "09:10"),
+      activities: [],
+      occurrences: [],
+      settings: defaultSettings,
+      frozenUntil: null,
+      ...changes,
+    });
+  const walk = activity("walk", atTime("09:00"));
+  const desk = activity("desk", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+  const papers = activity("papers", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+
+  it("is 0 when there are no activities", () => {
+    expect(badge({})).toBe(0);
+  });
+
+  it("counts the 08:00 medicine and the 09:00 walk at 09:10", () => {
+    expect(badge({ activities: [medicine, walk] })).toBe(2);
+  });
+
+  it("goes down to 1 after the medicine is done", () => {
+    expect(badge({ activities: [medicine, walk], occurrences: [row({ status: "done" })] })).toBe(1);
+  });
+
+  it("does not count the 09:00 walk at 08:30", () => {
+    expect(badge({ activities: [medicine, walk], now: clock("2026-12-15", "08:30") })).toBe(1);
+  });
+
+  it("counts each activity of the morning reminder", () => {
+    expect(badge({ activities: [desk, papers] })).toBe(2);
+  });
+
+  it("does not count yesterday's open activities on Wednesday morning", () => {
+    expect(badge({ activities: [medicine], now: clock("2026-12-16", "07:00") })).toBe(0);
+  });
+});
