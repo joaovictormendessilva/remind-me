@@ -31,7 +31,8 @@
       "expo-splash-screen",
       "expo-sqlite",
       ["expo-navigation-bar", { "enforceContrast": false }],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-background-task"
     ],
     "experiments": {
       "typedRoutes": true,
