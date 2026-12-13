@@ -3,6 +3,7 @@ import "@/shared/i18n/i18n";
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -77,6 +78,7 @@ export default function RootLayout() {
             />
           </Stack>
           <StatusBar style="auto" />
+          <NavigationBar style="auto" />
         </ThemeProvider>
       </GestureHandlerRootView>
     </QueryClientProvider>
