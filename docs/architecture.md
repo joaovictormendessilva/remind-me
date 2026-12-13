@@ -259,7 +259,7 @@ A `date` trigger was scheduled 3 minutes ahead (17:05 in São Paulo) and the dev
 
 ### Notification tests (Android development build, Android 17 emulator, 2026-12-12)
 
-A temporary test screen scheduled `date` triggers 2 minutes ahead and compared the planned time with the time the notification was shown. `expo-notifications` 58.1 uses `setExactAndAllowWhileIdle()` when the app can schedule exact alarms, and an inexact alarm when it cannot.
+A temporary test screen scheduled `date` triggers 2 minutes ahead and compared the planned time with the time the notification was shown. The steps to repeat these tests are in [device-checks.md](device-checks.md). `expo-notifications` 58.1 uses `setExactAndAllowWhileIdle()` when the app can schedule exact alarms, and an inexact alarm when it cannot.
 
 | Test | Planned | Shown | Result |
 | --- | --- | --- | --- |
