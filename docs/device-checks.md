@@ -103,3 +103,58 @@ To see how Android scheduled the alarm: `adb shell dumpsys alarm | grep -A8 com.
 **Expected:** the reminder shows at the same instant (2 minutes after scheduling), one hour earlier on the Manaus clock. The app must recalculate the queue after a timezone change.
 
 **Last result:** 2026-12-12, emulator Android 17: planned 22:40:38 São Paulo, shown 21:40:38 Manaus (same instant).
+
+## Reminders follow the app data
+
+**Checks:** the app keeps the scheduled reminders in step with the activities: at most 64, exact alarms, and only the changed ones are replaced.
+
+1. Allow notifications and exact alarms without the permission screens:
+   ```
+   adb shell pm grant com.joaovictor.planner android.permission.POST_NOTIFICATIONS
+   adb shell appops set com.joaovictor.planner SCHEDULE_EXACT_ALARM allow
+   ```
+2. Open the scenarios screen (`adb shell am start -a android.intent.action.VIEW -d "remindme://scenarios" com.joaovictor.planner`) and create the scenarios.
+3. Save the scheduled alarms: `adb shell dumpsys alarm > before.txt`. Count them with `grep -c "RTC_WAKEUP.*com.joaovictor.planner" before.txt`, and list their times with `grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" before.txt | grep -o "origWhen=[0-9-]* [0-9:]*" | sort`.
+4. Mark an activity that still has a reminder today as done, and save the alarms again in `after.txt`.
+5. Compare the `Alarm{...}` ids of the two files.
+
+**Expected:** 64 alarms with `exactAllowReason=permission`. After step 4, the reminder of the done activity is gone, the list is still 64 long, and only the changed alarms have new ids (the done one, the badge changes of the same day, the new last reminder and the safety notice).
+
+**Last result:** 2026-12-12, emulator Android 17: 64 exact alarms. After marking "Remédio" done: 60 alarms kept their ids, 4 were replaced, and the safety notice moved to 60 minutes after the new last reminder.
+
+## Reminder text and badge
+
+**Checks:** a reminder shows the activity name as the title, the time as the body, the "Lembretes" channel and the badge number.
+
+1. Change the time of an activity for today to a few minutes ahead (Today → the activity → Change time).
+2. Check that its alarm moved: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" | grep -o "origWhen=[0-9-]* [0-9:]*" | sort | head -3`.
+3. Go to the home screen and wait for the reminder.
+4. Read it: `adb shell dumpsys notification --noredact | grep -A60 "pkg=com.joaovictor.planner" | grep -E "android.title=|android.text=|channel=|number="`.
+
+**Expected:** the title is the activity name, the body is the time in the app format, the channel is `reminders`, and the number counts the open activities of the day up to that time.
+
+**Last result:** 2026-12-13, emulator Android 17: "05 Yoga" moved to 14:55 showed at 14:55:00 with the body "14:55", channel `reminders` and number 4 (the two "Caminhar" entries, "Água" and "Yoga" were open).
+
+## Reminders after a restart
+
+**Checks:** scheduled reminders come back after the device restarts, without opening the app.
+
+1. With reminders scheduled, turn the device off and on.
+2. Wait about a minute after the boot and count the alarms: `adb shell dumpsys alarm | grep -c "RTC_WAKEUP.*com.joaovictor.planner"`.
+
+**Expected:** the alarms are back. Reminders whose time passed while the device was off are not shown.
+
+**Last result:** 2026-12-13, emulator Android 17, cold boot: 60 of the 64 alarms came back right after the boot (the other 4 had passed while the emulator was off), and no missed reminder was shown. Opening the app filled the list back to 64.
+
+## Reminders move with the timezone when the app opens
+
+**Checks:** after a timezone change, opening the app moves the reminders to the local clock time of the new timezone.
+
+1. With reminders scheduled in São Paulo, list the first ones: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" | grep -o "origWhen=[0-9-]* [0-9:]*" | sort | head -3`.
+2. Switch to Manaus (`adb shell settings put global auto_time_zone 0`, then `adb shell cmd alarm set-timezone America/Manaus`) and list them again.
+3. Open the app and list them again.
+4. Restore São Paulo (`adb shell cmd alarm set-timezone America/Sao_Paulo`, then `adb shell settings put global auto_time_zone 1`) and open the app.
+
+**Expected:** in step 2 the reminders keep the instant (19:00 becomes 18:00 on the Manaus clock). In step 3 they go back to the planned clock time (19:00 in Manaus). Reminders of today that are in the future again on the new clock are scheduled again.
+
+**Last result:** 2026-12-13, emulator Android 17: 19:00 → 18:00 with the app closed, back to 19:00 after opening it. At 13:55 in Manaus, the 14:00 afternoon notice and the 14:55 "Yoga" were scheduled again. Back in São Paulo, the list returned to the São Paulo times, 64 alarms.
