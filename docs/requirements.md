@@ -55,7 +55,7 @@ O iOS permite até 64 notificações locais agendadas por app, então o app mant
 
 1. **Janela deslizante:** agenda as próximas notificações até o limite, das mais próximas para as mais distantes, e recalcula a fila a cada abertura do app, a cada ação e a cada mudança de fuso.
 2. **Aviso de segurança:** o último espaço da fila fica reservado para "Abra o Remind.me para continuar recebendo seus lembretes", programado depois da última notificação.
-3. **Background refresh:** usado como reforço para reagendar a fila. Não é garantido pelo sistema, então não é a base.
+3. **Background refresh:** usado como reforço para reagendar a fila, o badge e os lembretes que estão na barra, mesmo sem abrir o app. Roda no máximo a cada 15 minutos, na hora que o sistema escolher (economia de bateria pode atrasar), então não é a base.
 
 - **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
 - **Um aviso por ocorrência.** Não há repetição. Para a atividade atrasada não passar despercebida:

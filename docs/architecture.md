@@ -16,7 +16,7 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Data access | `@tanstack/react-query` over the local DB | Invalidate after every write (see [Data layers](#data-layers)) |
 | Dates | `date-fns` | Local-day arithmetic, formatting with the device locale (pt-BR or en) |
 | Notifications | `expo-notifications` | Date triggers, badge, Android `sticky`, iOS `interruptionLevel` |
-| Background | `expo-background-task` | Best-effort queue refresh only. To verify against SDK 58 docs |
+| Background | `expo-background-task` + `expo-task-manager` | Best-effort queue refresh only: every 15 minutes at the earliest, the system picks the time |
 | Locale | `expo-localization` | Device language, 12 or 24 hour clock, first day of week, timezone |
 | Translations | `i18next` + `react-i18next` + `intl-pluralrules` | pt-BR and English, plural rules per language (the polyfill adds `Intl.PluralRules`, missing in Hermes), typed keys. Language preference: Automatic (device), Português or English |
 | Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
@@ -244,7 +244,7 @@ The queue is split into a pure **planner** and an impure **reconciler**:
    - **Output:** a sorted list of desired notifications for the next 30 days, each with a deterministic id (`activity:<activityId>:<originDay>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, badge number and content (activity, period or safety). Titles and bodies are built from the content when scheduling.
    - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice, 60 minutes after the last reminder.
 2. **Reconciler:** reads what is scheduled, cancels what is no longer desired, schedules what is missing, and dismisses presented notifications of resolved occurrences (Android sticky).
-3. **Triggers:** app start and foreground, every mutation, timezone change, and the background task (best effort).
+3. **Triggers:** app start and foreground, every mutation, timezone change, and the background task (best effort). The task runs the same steps as the app start (migrations, past days, sync). It is defined in `index.ts`, the app entry, because with the app closed no route loads.
 
 The scenarios in [scenarios.md](scenarios.md) become test cases for the schedule engine and the planner.
 

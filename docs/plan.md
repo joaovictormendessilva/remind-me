@@ -67,14 +67,14 @@ The rules found while using the screens, as pure functions with tests.
 ## Phase 5 — Notifications
 
 - Android development build, compiled locally: `expo-dev-client`, `npx expo run:android`, and the app identifier (`android.package`, which never changes after publishing). Android exact alarm spike and the conclusive timezone test (see `architecture.md`). ✅
-- `expo-background-task` for the best-effort refresh.
+- `expo-background-task` for the best-effort refresh: the same sync as opening the app, every 15 minutes at the earliest, at a time the system picks. ✅
 - `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go). ✅
 - Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only). ✅
 - The planner and the reconciler, with tests. ✅
 - Permission flow on the first save, the "Lembretes desativados" banner. ✅
 - Shown reminders leave the notification bar when resolved, Android sticky, period text kept up to date. ✅
 - App icon badge, updated on every sync. ✅
-- iOS Time Sensitive, safety notice, background refresh, timezone change notice.
+- iOS Time Sensitive, safety notice, timezone change notice.
 
 ## Phase 6 — Calendar
 

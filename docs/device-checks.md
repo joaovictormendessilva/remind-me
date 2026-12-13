@@ -213,3 +213,25 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** `number` is the count of late activities plus the new one. On launchers without number support (Pixel), step 3 shows `ShortcutBadgeException: unable to resolve intent`, the sync goes on, and the icon shows a dot while a reminder is in the bar.
 
 **Last result:** 2026-12-13, emulator Android 17 (Pixel launcher): as expected, 7 late activities and the new one gave `number=8`. The number on the icon itself needs a launcher with badge numbers (Samsung) or an iPhone.
+
+## Background refresh
+
+**Checks:** with the app closed, the system wakes the background task and it runs the same sync as opening the app.
+
+1. Open the app once, so the task is registered. Find its job id:
+   ```
+   adb shell dumpsys jobscheduler | grep -oE "androidx.work.systemjobscheduler:u0a[0-9]+/[0-9]+ #BackgroundTaskWork" | sort -u
+   ```
+2. Leave the app with Home and close its process: `adb shell am kill com.joaovictor.planner`. The job id changes after each run, so read it again before repeating step 4.
+3. Change something that only the sync applies, such as the clock format: `adb shell settings put system time_12_24 12`.
+4. Run the job now, with the id from step 1:
+   ```
+   adb shell cmd jobscheduler run -f -u 0 -n androidx.work.systemjobscheduler com.joaovictor.planner <id>
+   ```
+5. Read the log: `adb logcat -d | grep -E "Executing task|Worker result"`.
+6. Read the stored alarms (debug build only): `adb shell run-as com.joaovictor.planner cat shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml`. Each value is base64; decoded, it holds the title and the body.
+7. Put the clock back with `time_12_24 24` and repeat steps 4 to 6.
+
+**Expected:** step 5 shows `Executing task 'routine-refresh'` and `Worker result SUCCESS`, and the process starts even though it was closed. The alarm bodies change from `18:30` to `6:30 PM` (Android puts a narrow no-break space before PM), and back in step 7.
+
+**Last result:** 2026-12-13, emulator Android 17: as expected, the 54 alarms with a time changed to the 12-hour format with the app closed and back to 24 hours in a second run. The first forced run after the install only made WorkManager schedule the job again (`Application was force-stopped, rescheduling`), and the next forced run executed the task.
