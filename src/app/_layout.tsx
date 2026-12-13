@@ -58,6 +58,8 @@ export default function RootLayout() {
         <View className="flex-1 justify-center bg-background">
           <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={startupError.message} />
         </View>
+        <StatusBar style="auto" />
+        <NavigationBar style="auto" />
       </ThemeProvider>
     );
   }
