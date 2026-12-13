@@ -71,7 +71,7 @@ The rules found while using the screens, as pure functions with tests.
 - `expo-navigation-bar` with `enforceContrast: false`, so the tab bar color reaches the bottom edge with 3-button navigation (the option only works in a build, not in Expo Go). ✅
 - Per-app language in the system settings: `supportedLocales` in the `expo-localization` plugin (Android 13+ and iOS, builds only). ✅
 - The planner and the reconciler, with tests. ✅
-- Permission flow on the first save, the "Lembretes desativados" banner.
+- Permission flow on the first save, the "Lembretes desativados" banner. ✅
 - Badge, Android sticky, iOS Time Sensitive, safety notice, background refresh, timezone change notice.
 
 ## Phase 6 — Calendar

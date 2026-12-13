@@ -211,7 +211,7 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 - **Sem telas de apresentação:** a tela Hoje vazia mostra "Seu dia está livre. Cadastre sua primeira atividade.", com o botão de cadastro em destaque.
 - **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Remind.me precisa enviar notificações."). O pedido inclui o badge.
 - **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
-- **Se a pessoa recusar no sistema:** o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar", que leva aos ajustes do celular. Sem pop-ups repetidos.
+- **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar as notificações depois nos ajustes do celular, o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
 
 ## Idioma e formatos

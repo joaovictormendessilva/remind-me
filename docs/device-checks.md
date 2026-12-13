@@ -158,3 +158,25 @@ To see how Android scheduled the alarm: `adb shell dumpsys alarm | grep -A8 com.
 **Expected:** in step 2 the reminders keep the instant (19:00 becomes 18:00 on the Manaus clock). In step 3 they go back to the planned clock time (19:00 in Manaus). Reminders of today that are in the future again on the new clock are scheduled again.
 
 **Last result:** 2026-12-13, emulator Android 17: 19:00 → 18:00 with the app closed, back to 19:00 after opening it. At 13:55 in Manaus, the 14:00 afternoon notice and the 14:55 "Yoga" were scheduled again. Back in São Paulo, the list returned to the São Paulo times, 64 alarms.
+
+## Permission request on the first save
+
+**Checks:** after saving an activity, the app asks for notifications with its own screen, then for exact alarms, and shows "Lembretes desativados" while notifications are off.
+
+1. Start from a fresh permission state:
+   ```
+   adb shell pm revoke com.joaovictor.planner android.permission.POST_NOTIFICATIONS
+   adb shell pm clear-permission-flags com.joaovictor.planner android.permission.POST_NOTIFICATIONS user-set user-fixed
+   adb shell appops set --uid com.joaovictor.planner SCHEDULE_EXACT_ALARM default
+   ```
+2. Save an activity with a time. Tap "Permitir lembretes", then "Allow" in the Android dialog, then turn on the switch in "Alarms & reminders" and go back.
+3. Count the exact alarms: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" | grep -c exactAllowReason=permission`.
+4. Repeat step 1 without the last command. Save an activity, tap "Permitir lembretes" and "Don't allow". Save another one and refuse again.
+5. Tap "Ativar" on the Today banner, turn notifications on and go back.
+6. Turn notifications off with the first two commands of step 1 and open the app.
+
+The app only knows the Android dialog cannot show again after a refusal in that dialog. Until then "Ativar" opens the app screen; after it, the app info screen. To forget past refusals: `adb shell run-as com.joaovictor.planner rm shared_prefs/expo.modules.permissions.asked.xml`.
+
+**Expected:** the app screen shows the saved time. After step 2 every alarm is exact. After the first refusal the Today screen shows "Lembretes desativados · Ativar", and "Ativar" opens the app screen; after the second refusal it opens the app info screen. After step 5 the banner is gone. After step 6 the banner is back.
+
+**Last result:** 2026-12-13, emulator Android 17: as expected, 64 of 64 alarms exact after step 2. The app info screen is one tap away from the notification switch.
