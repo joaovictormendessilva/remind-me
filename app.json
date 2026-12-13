@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.joaovictor.planner",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +30,8 @@
       "expo-font",
       "expo-splash-screen",
       "expo-sqlite",
-      ["expo-navigation-bar", { "enforceContrast": false }]
+      ["expo-navigation-bar", { "enforceContrast": false }],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
