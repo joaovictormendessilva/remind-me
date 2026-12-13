@@ -10,6 +10,10 @@ export const ptBR = {
     close: "Fechar",
     back: "Voltar",
   },
+  notifications: {
+    channel: "Lembretes",
+    safety: "Abra o app para continuar recebendo seus lembretes",
+  },
   startup: {
     databaseError: "Não foi possível abrir seus dados",
   },

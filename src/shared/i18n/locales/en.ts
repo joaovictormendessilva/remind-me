@@ -12,6 +12,10 @@ export const en = {
     close: "Close",
     back: "Back",
   },
+  notifications: {
+    channel: "Reminders",
+    safety: "Open the app to keep getting your reminders",
+  },
   startup: {
     databaseError: "Could not open your data",
   },
