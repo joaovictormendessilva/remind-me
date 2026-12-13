@@ -10,6 +10,16 @@ export const ptBR = {
     close: "Fechar",
     back: "Voltar",
   },
+  permission: {
+    title: "Receber lembretes",
+    timeDescription: "Para lembrar você às {{time}}, o app precisa enviar notificações.",
+    description: "Para lembrar você das suas atividades, o app precisa enviar notificações.",
+    exactAlarm: "Depois, ligue \"Alarmes e lembretes\" para os lembretes chegarem na hora certa.",
+    allow: "Permitir lembretes",
+    later: "Agora não",
+    off: "Lembretes desativados",
+    turnOn: "Ativar",
+  },
   notifications: {
     channel: "Lembretes",
     safety: "Abra o app para continuar recebendo seus lembretes",

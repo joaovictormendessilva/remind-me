@@ -7,10 +7,12 @@ import { DaySummary } from "@/features/routine/components/today/day-summary";
 import { DoneEarlyNote } from "@/features/routine/components/today/done-early-note";
 import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
+import { RemindersOffBanner } from "@/features/routine/components/today/reminders-off-banner";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/today/week-strip";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
+import { useNotificationPermission } from "@/features/routine/model/notifications/use-notification-permission";
 import { useDayOccurrences } from "@/features/routine/model/occurrences/use-day-occurrences";
 import { useDoneEarlyOn } from "@/features/routine/model/occurrences/use-done-early-on";
 import { useWeekOccurrences } from "@/features/routine/model/occurrences/use-week-occurrences";
@@ -53,6 +55,7 @@ export default function TodayScreen() {
   const skippedCount = entries.filter(({ status }) => status === "skipped").length;
   const totalCount = entries.filter(({ status }) => status !== "rescheduled").length;
   const entryActions = useRef<EntryActionsHandle>(null);
+  const { data: permission } = useNotificationPermission();
 
   return (
     <Screen hasTabBar className="gap-3.5">
@@ -65,6 +68,7 @@ export default function TodayScreen() {
         busyDays={busyDays}
         onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
       />
+      {permission && permission !== "allowed" && activities.length > 0 && <RemindersOffBanner permission={permission} />}
       {totalCount > 0 && (
         <DaySummary
           doneCount={doneCount}

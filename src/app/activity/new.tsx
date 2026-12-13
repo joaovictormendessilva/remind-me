@@ -6,9 +6,11 @@ import { copyValuesOf } from "@/features/routine/components/activity-form/activi
 import type { NewActivityParams } from "@/features/routine/model/activities/activity-types";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCreateActivity } from "@/features/routine/model/activities/use-create-activity";
+import { useNotificationPermission } from "@/features/routine/model/notifications/use-notification-permission";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
+import { routes } from "@/shared/constants/routes";
 
 export default function NewActivityScreen() {
   const { t } = useTranslation();
@@ -16,11 +18,19 @@ export default function NewActivityScreen() {
   const { data: activities = [] } = useActivities();
   const { data: settings = defaultSettings } = useSettings();
   const createActivity = useCreateActivity();
+  const { data: permission } = useNotificationPermission();
   const original = copyOf ? activities.find(({ id }) => id === copyOf) : undefined;
   const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd: settings.dayEnd });
 
   const save = (params: NewActivityParams) => {
-    createActivity.mutate(params, { onSuccess: () => router.back() });
+    createActivity.mutate(params, {
+      onSuccess: ({ timing }) => {
+        if (permission !== "canAsk") return router.back();
+
+        const time = timing.kind === "time" ? timing.time : undefined;
+        router.replace({ pathname: routes.notificationPermission, params: { time } });
+      },
+    });
   };
 
   return (

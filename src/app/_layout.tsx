@@ -80,6 +80,10 @@ export default function RootLayout() {
               name="activity/new"
               options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
             />
+            <Stack.Screen
+              name="notification-permission"
+              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            />
           </Stack>
           <StatusBar style="auto" />
           <NavigationBar style="auto" />

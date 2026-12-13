@@ -6,6 +6,7 @@ export const routes = {
   dashboard: "/dashboard",
   settings: "/settings",
   newActivity: "/activity/new",
+  notificationPermission: "/notification-permission",
   categories: "/settings/categories",
   catalog: "/catalog",
   scenarios: "/scenarios",

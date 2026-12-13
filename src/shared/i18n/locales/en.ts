@@ -12,6 +12,16 @@ export const en = {
     close: "Close",
     back: "Back",
   },
+  permission: {
+    title: "Get reminders",
+    timeDescription: "To remind you at {{time}}, the app needs to send notifications.",
+    description: "To remind you of your activities, the app needs to send notifications.",
+    exactAlarm: "Then turn on \"Alarms & reminders\" so reminders arrive on time.",
+    allow: "Allow reminders",
+    later: "Not now",
+    off: "Reminders are off",
+    turnOn: "Turn on",
+  },
   notifications: {
     channel: "Reminders",
     safety: "Open the app to keep getting your reminders",
