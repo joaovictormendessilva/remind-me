@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { useNotificationSync } from "@/features/routine/model/notifications/use-notification-sync";
 import { useRoutineStartup } from "@/features/routine/model/use-routine-startup";
 import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
@@ -31,6 +32,7 @@ export default function RootLayout() {
   const database = useDatabaseReady();
   const startup = useRoutineStartup({ databaseReady: database.ready });
   const startupError = database.error ?? startup.error;
+  useNotificationSync({ ready: startup.ready });
 
   const [fontsLoaded, fontsError] = useFonts({
     [fonts.regular]: require("@/shared/assets/fonts/manrope/Manrope-Regular.ttf"),
