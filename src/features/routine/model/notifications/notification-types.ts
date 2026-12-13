@@ -33,8 +33,4 @@ export type NotificationTextParams = {
 
 export type NotificationPermission = "allowed" | "canAsk" | "blocked";
 
-export type ShownNotification = {
-  id: string;
-  title: string;
-  body: string;
-};
+export type ShownNotification = Pick<ScheduledNotification, "id" | "title" | "body">;

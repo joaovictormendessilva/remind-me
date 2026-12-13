@@ -21,11 +21,7 @@ type CreateChannelParams = {
   name: string;
 };
 
-type CancelParams = {
-  ids: string[];
-};
-
-type DismissParams = {
+type NotificationIdsParams = {
   ids: string[];
 };
 
@@ -55,11 +51,11 @@ const askExactAlarmPermission = () => requestExactAlarmPermissionsAsync();
 
 const listScheduled = () => getAllScheduledNotificationsAsync();
 
-const cancel = ({ ids }: CancelParams) => Promise.all(ids.map((id) => cancelScheduledNotificationAsync(id)));
+const cancel = ({ ids }: NotificationIdsParams) => Promise.all(ids.map((id) => cancelScheduledNotificationAsync(id)));
 
 const listShown = () => getPresentedNotificationsAsync();
 
-const dismiss = ({ ids }: DismissParams) => Promise.all(ids.map((id) => dismissNotificationAsync(id)));
+const dismiss = ({ ids }: NotificationIdsParams) => Promise.all(ids.map((id) => dismissNotificationAsync(id)));
 
 const schedule = ({ requests }: ScheduleParams) => Promise.all(requests.map((request) => scheduleNotificationAsync(request)));
 
