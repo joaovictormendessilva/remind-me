@@ -4,7 +4,7 @@ import { notificationAdapter } from "./notification-adapter";
 import { notificationApi } from "./notification-api";
 import { notificationLimit, planDays } from "./notification-constants";
 import { notificationRules } from "./notification-rules";
-import type { NotificationTextParams } from "./notification-types";
+import type { NotificationTextParams, PlannedNotification } from "./notification-types";
 import { activityService } from "../activities/activity-service";
 import { occurrenceService } from "../occurrences/occurrence-service";
 import { scheduleRules } from "../schedule/schedule-rules";
@@ -38,9 +38,17 @@ const syncOnce = async ({ now, ...texts }: SyncParams) => {
   const occurrences = await occurrenceService.listBetween({ first: today, last: addDays(today, planDays - 1) });
   const { granted: exact } = await notificationApi.readExactAlarmPermission();
 
-  const wanted = notificationRules
-    .plan({ now, activities, occurrences, settings, frozenUntil, limit: notificationLimit })
-    .map((notification) => notificationAdapter.toScheduledNotification({ notification, exact, ...texts }));
+  const dayParams = { now, activities, occurrences, settings, frozenUntil };
+  const toScheduled = (notification: PlannedNotification) => notificationAdapter.toScheduledNotification({ notification, exact, ...texts });
+
+  const due = notificationRules.due(dayParams).map(toScheduled);
+  const shown = (await notificationApi.listShown()).map(notificationAdapter.toShownNotification);
+  const { dismissIds, toUpdate } = notificationRules.shownChanges({ due, shown });
+
+  await notificationApi.dismiss({ ids: dismissIds });
+  await notificationApi.schedule({ requests: toUpdate.map(notificationAdapter.toShowNowRequest) });
+
+  const wanted = notificationRules.plan({ ...dayParams, limit: notificationLimit }).map(toScheduled);
   const scheduled = (await notificationApi.listScheduled()).map(notificationAdapter.requestToScheduledNotification);
   const { cancelIds, toSchedule } = notificationRules.changes({ wanted, scheduled });
 

@@ -1,7 +1,7 @@
 import { addDays } from "@/shared/utils/date-time";
 
 import { planDays, safetyDelayMinutes } from "./notification-constants";
-import type { PlannedNotification, ScheduledNotification } from "./notification-types";
+import type { PlannedNotification, ScheduledNotification, ShownNotification } from "./notification-types";
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { scheduleRules, type DayEntry } from "../schedule/schedule-rules";
@@ -17,6 +17,8 @@ export type PlanParams = {
   limit: number;
 };
 
+export type DueParams = Omit<PlanParams, "limit">;
+
 export type ChangesParams = {
   wanted: ScheduledNotification[];
   scheduled: ScheduledNotification[];
@@ -27,8 +29,24 @@ export type ChangesResult = {
   toSchedule: ScheduledNotification[];
 };
 
-type DayPlanParams = Omit<PlanParams, "limit"> & {
+export type ShownChangesParams = {
+  due: ScheduledNotification[];
+  shown: ShownNotification[];
+};
+
+export type ShownChangesResult = {
+  dismissIds: string[];
+  toUpdate: ScheduledNotification[];
+};
+
+type DayPlanParams = DueParams & {
   day: AppDay;
+};
+
+type NotificationsOfParams = {
+  day: AppDay;
+  reminders: Reminder[];
+  badgeAt: (at: Date) => number;
 };
 
 type Reminder = {
@@ -52,14 +70,9 @@ const dayReminders = ({ day, now, activities, occurrences, settings, frozenUntil
     });
 };
 
-const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
-  const { day, now } = params;
-  const reminders = dayReminders(params);
-  const badgeAt = (at: Date) => reminders.filter((reminder) => reminder.at <= at).length;
-  const upcoming = reminders.filter(({ at }) => at > now);
-
+const notificationsOf = ({ day, reminders, badgeAt }: NotificationsOfParams): PlannedNotification[] => {
   const periodNotifications = periods.flatMap((period): PlannedNotification[] => {
-    const inPeriod = upcoming.filter(({ entry: { timing } }) => timing.kind === "period" && timing.period === period);
+    const inPeriod = reminders.filter(({ entry: { timing } }) => timing.kind === "period" && timing.period === period);
     const first = inPeriod[0];
 
     if (!first) return [];
@@ -72,7 +85,7 @@ const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
     }];
   });
 
-  const activityNotifications = upcoming.flatMap(({ entry, at }): PlannedNotification[] => {
+  const activityNotifications = reminders.flatMap(({ entry, at }): PlannedNotification[] => {
     const { activity, occurrence, timing } = entry;
 
     if (timing.kind === "period") return [];
@@ -86,6 +99,22 @@ const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
   });
 
   return [...periodNotifications, ...activityNotifications];
+};
+
+const countUpTo = (reminders: Reminder[]) => (at: Date) => reminders.filter((reminder) => reminder.at <= at).length;
+
+const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
+  const { day, now } = params;
+  const reminders = dayReminders(params);
+
+  return notificationsOf({ day, reminders: reminders.filter(({ at }) => at > now), badgeAt: countUpTo(reminders) });
+};
+
+const due = (params: DueParams): PlannedNotification[] => {
+  const day = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.settings.dayEnd });
+  const reminders = dayReminders({ ...params, day });
+
+  return notificationsOf({ day, reminders: reminders.filter(({ at }) => at <= params.now), badgeAt: countUpTo(reminders) });
 };
 
 const plan = ({ limit, ...params }: PlanParams): PlannedNotification[] => {
@@ -125,7 +154,22 @@ const changes = ({ wanted, scheduled }: ChangesParams): ChangesResult => {
   };
 };
 
+const shownChanges = ({ due, shown }: ShownChangesParams): ShownChangesResult => {
+  const dueById = new Map(due.map((notification) => [notification.id, notification]));
+
+  return {
+    dismissIds: shown.filter(({ id }) => !dueById.has(id)).map(({ id }) => id),
+    toUpdate: shown.flatMap(({ id, title, body }) => {
+      const current = dueById.get(id);
+
+      return current && (current.title !== title || current.body !== body) ? [current] : [];
+    }),
+  };
+};
+
 export const notificationRules = {
   plan,
+  due,
   changes,
+  shownChanges,
 };

@@ -1,9 +1,11 @@
 import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
+  dismissNotificationAsync,
   getAllScheduledNotificationsAsync,
   getExactAlarmPermissionsAsync,
   getPermissionsAsync,
+  getPresentedNotificationsAsync,
   requestExactAlarmPermissionsAsync,
   requestPermissionsAsync,
   scheduleNotificationAsync,
@@ -19,6 +21,10 @@ type CreateChannelParams = {
 };
 
 type CancelParams = {
+  ids: string[];
+};
+
+type DismissParams = {
   ids: string[];
 };
 
@@ -46,6 +52,10 @@ const listScheduled = () => getAllScheduledNotificationsAsync();
 
 const cancel = ({ ids }: CancelParams) => Promise.all(ids.map((id) => cancelScheduledNotificationAsync(id)));
 
+const listShown = () => getPresentedNotificationsAsync();
+
+const dismiss = ({ ids }: DismissParams) => Promise.all(ids.map((id) => dismissNotificationAsync(id)));
+
 const schedule = ({ requests }: ScheduleParams) => Promise.all(requests.map((request) => scheduleNotificationAsync(request)));
 
 export const notificationApi = {
@@ -57,5 +67,7 @@ export const notificationApi = {
   askExactAlarmPermission,
   listScheduled,
   cancel,
+  listShown,
+  dismiss,
   schedule,
 };

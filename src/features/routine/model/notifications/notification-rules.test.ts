@@ -318,3 +318,95 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
     ]);
   });
 });
+
+describe("notificationRules.due, what should still be on screen on Tuesday Dec 15 at 08:10", () => {
+  const due = (changes: Partial<PlanParams>) =>
+    notificationRules.due({
+      now: clock("2026-12-15", "08:10"),
+      activities: [],
+      occurrences: [],
+      settings: defaultSettings,
+      frozenUntil: null,
+      ...changes,
+    });
+  const desk = activity("desk", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+  const papers = activity("papers", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
+  const deskRow = row({ activityId: "desk", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning" });
+
+  it("keeps the 08:00 medicine while it is not done", () => {
+    expect(due({ activities: [medicine] }).map(({ id }) => id)).toEqual(["activity:medicine:2026-12-15:2026-12-15"]);
+  });
+
+  it("drops the 08:00 medicine once it is done", () => {
+    expect(due({ activities: [medicine], occurrences: [row({ status: "done" })] })).toEqual([]);
+  });
+
+  it("drops the 08:00 medicine when it was skipped", () => {
+    expect(due({ activities: [medicine], occurrences: [row({ status: "skipped" })] })).toEqual([]);
+  });
+
+  it("drops the 08:00 medicine when it was postponed to 08:30, because a new reminder comes at 08:30", () => {
+    expect(due({ activities: [medicine], occurrences: [row({ time: "08:30", postponeCount: 1 })] })).toEqual([]);
+  });
+
+  it("does not include a 09:00 activity before 09:00", () => {
+    expect(due({ activities: [activity("walk", atTime("09:00"))] })).toEqual([]);
+  });
+
+  it("does not include yesterday's medicine on Wednesday morning", () => {
+    expect(due({ activities: [medicine], now: clock("2026-12-16", "07:00") })).toEqual([]);
+  });
+
+  it("lists only the morning activities that are not done yet", () => {
+    const occurrences = [{ ...deskRow, status: "done" as const }];
+
+    expect(summary(due({ activities: [desk, papers], occurrences }))).toEqual(["15/12 08:00 morning: papers (1)"]);
+  });
+
+  it("drops the morning reminder when every morning activity is done", () => {
+    const occurrences = [{ ...deskRow, status: "done" as const }, { ...deskRow, id: "row-2", activityId: "papers", status: "done" as const }];
+
+    expect(due({ activities: [desk, papers], occurrences })).toEqual([]);
+  });
+});
+
+describe("notificationRules.shownChanges, comparing what is on screen with what should be", () => {
+  const medicineToday: ScheduledNotification = {
+    id: "activity:medicine:2026-12-15:2026-12-15",
+    at: clock("2026-12-15", "08:00"),
+    badge: 1,
+    title: "medicine",
+    body: "08:00",
+    exact: true,
+  };
+  const morning: ScheduledNotification = { ...medicineToday, id: "period:2026-12-15:morning", title: "Morning", body: "desk, papers", badge: 2 };
+  const shownOf = ({ id, title, body }: ScheduledNotification) => ({ id, title, body });
+
+  it("changes nothing when what is on screen is still open", () => {
+    expect(notificationRules.shownChanges({ due: [medicineToday], shown: [shownOf(medicineToday)] })).toEqual({ dismissIds: [], toUpdate: [] });
+  });
+
+  it("removes the medicine from the screen after it was done", () => {
+    expect(notificationRules.shownChanges({ due: [], shown: [shownOf(medicineToday)] }).dismissIds).toEqual([medicineToday.id]);
+  });
+
+  it("removes the safety notice", () => {
+    expect(notificationRules.shownChanges({ due: [], shown: [{ id: "safety", title: "Open the app", body: "" }] }).dismissIds).toEqual(["safety"]);
+  });
+
+  it("updates the morning reminder when one of its activities was done", () => {
+    const onlyPapers = { ...morning, body: "papers" };
+
+    expect(notificationRules.shownChanges({ due: [onlyPapers], shown: [shownOf(morning)] })).toEqual({ dismissIds: [], toUpdate: [onlyPapers] });
+  });
+
+  it("updates a reminder when the activity was renamed", () => {
+    const renamed = { ...medicineToday, title: "vitamin" };
+
+    expect(notificationRules.shownChanges({ due: [renamed], shown: [shownOf(medicineToday)] }).toUpdate).toEqual([renamed]);
+  });
+
+  it("does not show again a reminder the person already swiped away", () => {
+    expect(notificationRules.shownChanges({ due: [medicineToday], shown: [] })).toEqual({ dismissIds: [], toUpdate: [] });
+  });
+});
