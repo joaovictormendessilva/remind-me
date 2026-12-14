@@ -3,7 +3,7 @@ import * as TaskManager from "expo-task-manager";
 
 import { migrateDatabase } from "@/shared/db/migrate-database";
 import { i18n } from "@/shared/i18n/i18n";
-import { readDeviceCalendar } from "@/shared/utils/device-calendar";
+import { isDeviceOffsetOutdated, readDeviceCalendar } from "@/shared/utils/device-calendar";
 
 import { notificationService } from "./notifications/notification-service";
 import { occurrenceService } from "./occurrences/occurrence-service";
@@ -13,6 +13,8 @@ const everyMinutes = 15;
 
 const refresh = async () => {
   const now = new Date();
+
+  if (isDeviceOffsetOutdated({ moment: now })) return;
 
   await migrateDatabase();
   await occurrenceService.writePastDays({ now });

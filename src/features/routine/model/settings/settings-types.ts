@@ -9,6 +9,15 @@ export type PeriodStarts = Record<Period, ClockTime>;
 
 export type PeriodAlerts = Record<Period, ClockTime>;
 
+export type TimeZoneParams = {
+  timeZone: string;
+};
+
+export type TimeZoneNoticeParams = {
+  saved: string | null;
+  current: string;
+};
+
 export type Settings = {
   dayEnd: ClockTime;
   periodStarts: PeriodStarts;

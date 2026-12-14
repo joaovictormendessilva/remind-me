@@ -22,11 +22,13 @@ import { queryClient } from "@/shared/react-query/query-client";
 import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
+import { useReloadOnTimeZoneChange } from "@/shared/utils/use-reload-on-time-zone-change";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useDeviceLanguageSync();
+  useReloadOnTimeZoneChange();
   const scheme = useAppColorScheme();
   const { t } = useTranslation();
   const database = useDatabaseReady();

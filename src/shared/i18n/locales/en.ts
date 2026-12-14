@@ -135,6 +135,9 @@ export const en = {
     },
   },
   today: {
+    otherTimeZone: "You are in another time zone.",
+    localTimeReminders: "Your reminders follow the local time.",
+    closeNotice: "Close notice",
     todayLabel: "Today · {{weekday}}",
     openCalendar: "Open the calendar",
     lateCount_one: "{{count}} late",

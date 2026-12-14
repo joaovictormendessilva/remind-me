@@ -133,6 +133,9 @@ export const ptBR = {
     },
   },
   today: {
+    otherTimeZone: "Você está em outro fuso.",
+    localTimeReminders: "Seus lembretes seguem o horário local.",
+    closeNotice: "Fechar aviso",
     todayLabel: "Hoje · {{weekday}}",
     openCalendar: "Abrir o calendário",
     lateCount_one: "{{count}} atrasada",

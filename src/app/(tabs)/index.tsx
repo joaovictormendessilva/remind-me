@@ -8,6 +8,7 @@ import { DoneEarlyNote } from "@/features/routine/components/today/done-early-no
 import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
 import { RemindersOffBanner } from "@/features/routine/components/today/reminders-off-banner";
+import { TimeZoneNotice } from "@/features/routine/components/today/time-zone-notice";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/today/week-strip";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
@@ -18,14 +19,18 @@ import { useDoneEarlyOn } from "@/features/routine/model/occurrences/use-done-ea
 import { useWeekOccurrences } from "@/features/routine/model/occurrences/use-week-occurrences";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
+import { settingsRules } from "@/features/routine/model/settings/settings-rules";
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
+import { useSaveTimeZone } from "@/features/routine/model/settings/use-save-time-zone";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
+import { useTimeZone } from "@/features/routine/model/settings/use-time-zone";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
 import { weekOf } from "@/shared/utils/date-time";
+import { readDeviceCalendar } from "@/shared/utils/device-calendar";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
 
@@ -56,6 +61,10 @@ export default function TodayScreen() {
   const totalCount = entries.filter(({ status }) => status !== "rescheduled").length;
   const entryActions = useRef<EntryActionsHandle>(null);
   const { data: permission } = useNotificationPermission();
+  const { data: savedTimeZone = null } = useTimeZone();
+  const saveTimeZone = useSaveTimeZone();
+  const { timeZone } = readDeviceCalendar();
+  const showsTimeZoneNotice = settingsRules.showsTimeZoneNotice({ saved: savedTimeZone, current: timeZone });
 
   return (
     <Screen hasTabBar className="gap-3.5">
@@ -68,6 +77,7 @@ export default function TodayScreen() {
         busyDays={busyDays}
         onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
       />
+      {showsTimeZoneNotice && <TimeZoneNotice onClose={() => saveTimeZone.mutate({ timeZone })} />}
       {permission && permission !== "allowed" && activities.length > 0 && <RemindersOffBanner permission={permission} />}
       {totalCount > 0 && (
         <DaySummary

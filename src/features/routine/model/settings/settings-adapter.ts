@@ -12,9 +12,12 @@ const toSettings = (rows: SettingRow[]): Settings => ({
   periodAlerts: (valueIn(rows, "periodAlerts") as PeriodAlerts | undefined) ?? defaultSettings.periodAlerts,
 });
 
-const toFrozenUntil = (rows: SettingRow[]) => (valueIn(rows, "frozenUntil") as AppDay | undefined) ?? null;
+const toFrozenUntil = (rows: SettingRow[]): AppDay | null => (valueIn(rows, "frozenUntil") as AppDay | undefined) ?? null;
+
+const toTimeZone = (rows: SettingRow[]): string | null => (valueIn(rows, "timeZone") as string | undefined) ?? null;
 
 export const settingsAdapter = {
   toSettings,
   toFrozenUntil,
+  toTimeZone,
 };

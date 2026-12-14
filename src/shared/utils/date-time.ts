@@ -103,3 +103,21 @@ export const weekOf = (date: CalendarDate, firstWeekday: WeekdayIndex) => {
 
 export const weekdaysStartingOn = (firstWeekday: WeekdayIndex) =>
   Array.from({ length: daysPerWeek }, (_, offset) => ((firstWeekday + offset) % daysPerWeek) as WeekdayIndex);
+
+export type OffsetParams = {
+  moment: Date;
+  timeZone: string;
+};
+
+const minuteMs = 60_000;
+
+const offsetIn = ({ moment, timeZone }: OffsetParams) => {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(moment);
+  const value = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+  const wallClock = Date.UTC(value.year, value.month - 1, value.day, value.hour, value.minute);
+  const minuteStart = Math.floor(moment.getTime() / minuteMs) * minuteMs;
+
+  return (wallClock - minuteStart) / minuteMs;
+};
+
+export const isOffsetOutdated = (params: OffsetParams) => offsetIn(params) !== -params.moment.getTimezoneOffset();
