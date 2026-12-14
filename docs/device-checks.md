@@ -235,3 +235,20 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** step 5 shows `Executing task 'routine-refresh'` and `Worker result SUCCESS`, and the process starts even though it was closed. The alarm bodies change from `18:30` to `6:30 PM` (Android puts a narrow no-break space before PM), and back in step 7.
 
 **Last result:** 2026-12-13, emulator Android 17: as expected, the 54 alarms with a time changed to the 12-hour format with the app closed and back to 24 hours in a second run. The first forced run after the install only made WorkManager schedule the job again (`Application was force-stopped, rescheduling`), and the next forced run executed the task.
+
+## Timezone change
+
+**Checks:** the app follows the local clock after a timezone change, reloads when the change happens while it runs, and shows the notice until it is closed.
+
+1. Turn off the automatic timezone: `adb shell settings put global auto_time_zone 0`. Switch timezones with `adb shell service call alarm 3 s16 America/Manaus` (`cmd time_zone_detector` is refused for the shell user).
+2. Open the app in São Paulo. Read the trigger of a known alarm from the stored alarms (debug build only): `adb shell run-as com.joaovictor.planner cat shared_prefs/expo.modules.notifications.SharedPreferencesNotificationsStore.xml`, decode the value of the activity and read `"at"`.
+3. With the app open, switch to Manaus. Watch `adb logcat -s ReactNativeJS:*` for a new `Running "main"` line.
+4. Read the same alarm again and look at the Today screen. Tap the X.
+5. Leave the app with Home (the process stays alive), switch back to São Paulo and run the background job (see "Background refresh"). Read the alarm again.
+6. Open the app from the launcher (`adb shell monkey -p com.joaovictor.planner -c android.intent.category.LAUNCHER 1`). A deep link to the development client reloads the bundle by itself, so it does not test this step.
+7. Close the notice, close the process with `am kill`, switch to Manaus and open the app from the launcher.
+8. Put the timezone back to São Paulo and turn on `auto_time_zone`.
+
+**Expected:** no notice in step 2. In step 3 the app reloads within a minute, the alarm moves to the Manaus time (an 18:30 activity goes from `21:30Z` to `22:30Z`) and the notice shows; the X hides it. In step 5 the task finishes without the sync (no badge line in the log) and the alarm keeps its time. In step 6 the app reloads, the alarm goes back to `21:30Z` and the notice shows again. In step 7 the alarm is `22:30Z` and the notice shows.
+
+**Last result:** 2026-12-13, emulator Android 17: as expected. The reload in step 3 came 3 seconds after the switch, at the next minute tick.

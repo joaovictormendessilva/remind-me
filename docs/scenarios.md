@@ -178,8 +178,8 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 **40. Ela recusa a permissão de notificações.**
 → O app funciona e mostra "Lembretes desativados · Ativar". Sem permissão também não há badge. ✅
 
-**41. Ela viaja para outro fuso.**
-→ Depende do teste técnico do fuso, que ainda vai ser feito.
+**41. Ela mora em São Paulo, tem "Caminhar 07:00" e chega em Manaus na sexta, 18/12, às 20:00.**
+→ Ao abrir o app em Manaus, os lembretes passam a seguir o relógio de lá: no sábado, "Caminhar" toca às 07:00 de Manaus. A tela Hoje mostra "Você está em outro fuso. Seus lembretes seguem o horário local." até ela tocar no X. Se ela voltar para São Paulo, o aviso aparece de novo. ✅
 
 ## Categorias e rótulos
 

@@ -74,7 +74,9 @@ The rules found while using the screens, as pure functions with tests.
 - Permission flow on the first save, the "Lembretes desativados" banner. ✅
 - Shown reminders leave the notification bar when resolved, Android sticky, period text kept up to date. ✅
 - App icon badge, updated on every sync. ✅
-- iOS Time Sensitive, safety notice, timezone change notice.
+- Safety notice, the last slot of the queue. ✅
+- Timezone change notice on the Today screen, the app reloads when the timezone changes while it runs. ✅
+- iOS Time Sensitive.
 
 ## Phase 6 — Calendar
 
