@@ -252,3 +252,18 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** no notice in step 2. In step 3 the app reloads within a minute, the alarm moves to the Manaus time (an 18:30 activity goes from `21:30Z` to `22:30Z`) and the notice shows; the X hides it. In step 5 the task finishes without the sync (no badge line in the log) and the alarm keeps its time. In step 6 the app reloads, the alarm goes back to `21:30Z` and the notice shows again. In step 7 the alarm is `22:30Z` and the notice shows.
 
 **Last result:** 2026-12-13, emulator Android 17: as expected. The reload in step 3 came 3 seconds after the switch, at the next minute tick.
+
+## Month grid
+
+**Checks:** the month grid shows the days in the device week order, a dot for each category of the day, and a tap opens the Today screen on that day.
+
+1. Open the Calendar tab. Compare the dots of a few days with the Today screen for the same days.
+2. Tap a future day, then tap today in the week strip. Go back to the Calendar tab and tap today.
+3. Tap the arrows until a month that needs 6 rows (January 2027 with a Sunday start) and back.
+4. Change the app language: `adb shell cmd locale set-app-locales com.joaovictor.planner --locales pt-PT`, then `en-GB` for a Monday start. Clear it with `--locales ""`.
+5. Turn on dark mode with `adb shell cmd uimode night yes`, then back with `no`.
+6. Hold a day and today to see the pressed state.
+
+**Expected:** each day shows up to 3 dots in the category colors, and frozen past days with nothing written show no dots. In step 2 the Today screen opens on the tapped day, the week strip moves back to today, and a tap on today in the grid opens the normal Today screen. In step 3 the year in the label changes with the month. In step 4 the texts and weekday letters follow the language, and with `en-GB` the week starts on Monday. The pressed day turns light blue, and the pressed today turns dark blue.
+
+**Last result:** 2026-12-13, emulator Android 17: as expected. January 2027 shows 6 rows with a Sunday start and 5 rows with a Monday start.

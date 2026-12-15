@@ -253,7 +253,11 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 Dia que passou só muda num caso (não realizada → confirmada ou pulada). O calendário mostra o passado para leitura e permite planejar o futuro.
 
 - **Visão do mês:** grade com pontos nas cores das categorias que têm atividades em cada dia. Os dias não são pintados por cumprimento, sem verde ou vermelho.
-- **Ao tocar num dia**, abre a mesma linha do tempo da tela Hoje.
+  - Até 3 pontos por dia, na ordem do dia, um por categoria. Atividade sem categoria vira um ponto cinza.
+  - Os pontos contam tudo o que aparece no dia, feito e pulado também. A ocorrência reagendada conta só no dia novo.
+  - Hoje fica em azul. A semana começa no dia do aparelho, e o mês tem de 4 a 6 linhas.
+  - Sem legenda: as cores já aparecem nas categorias.
+- **Ao tocar num dia**, abre a tela Hoje nesse dia.
 
 | Dia | O que mostra | Ações |
 | --- | --- | --- |
