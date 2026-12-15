@@ -153,6 +153,7 @@ export const en = {
     skippedCount_one: "{{count}} skipped",
     skippedCount_other: "{{count}} skipped",
     doneNow: "Done now",
+    doneOnTime: "Done on time",
     undo: "Undo",
     doneNowHint: "Marks it done at {{time}}",
     undoHint: "Goes back to pending",

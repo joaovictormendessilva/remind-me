@@ -29,8 +29,8 @@ export function DoneTimeStep({ entry, day, disabled, onBack, onConfirm }: DoneTi
   const formatTime = useFormatTime();
   const now = useNow();
   const { data: settings = defaultSettings } = useSettings();
-  const { dayEnd } = settings;
-  const [time, setTime] = useState(() => occurrenceRules.firstDoneTime({ timing: entry.timing, day, now, dayEnd }));
+  const { dayEnd, periodStarts } = settings;
+  const [time, setTime] = useState(() => occurrenceRules.firstDoneTime({ timing: entry.timing, day, now, dayEnd, periodStarts }));
   const isFuture = occurrenceRules.isFutureTime({ day, time, now, dayEnd });
 
   return (

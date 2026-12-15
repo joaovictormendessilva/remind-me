@@ -311,11 +311,31 @@ describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
     expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: today, today })).toEqual(["undo"]);
   });
 
-  it("offers nothing on Dec 4, which already passed, even for a card done that day", () => {
-    const done = row({ day: "2026-12-04", originDay: "2026-12-04", status: "done" });
+  describe("on Dec 4, which already passed", () => {
+    const friday = "2026-12-04";
+    const notDone = row({ day: friday, originDay: friday, status: "notDone" });
 
-    expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: "2026-12-04", today })).toEqual([]);
-    expect(occurrenceRules.actionsFor({ entry: entry("done", done), day: "2026-12-04", today })).toEqual([]);
+    it("offers done on time, done at another time and skip for the 08:00 medicine not done that day", () => {
+      expect(occurrenceRules.actionsFor({ entry: entry("notDone", notDone), day: friday, today })).toEqual(["doneOnTime", "doneAtTime", "skip"]);
+    });
+
+    it("offers no done on time for a morning walk, which has no time", () => {
+      const walk: DayEntry = { ...entry("notDone", notDone), timing: { kind: "period", period: "morning" } };
+
+      expect(occurrenceRules.actionsFor({ entry: walk, day: friday, today })).toEqual(["doneAtTime", "skip"]);
+    });
+
+    it("offers nothing for a medicine done or skipped that day: it does not change any more", () => {
+      const done = row({ day: friday, originDay: friday, status: "done" });
+      const skipped = row({ day: friday, originDay: friday, status: "skipped" });
+
+      expect(occurrenceRules.actionsFor({ entry: entry("done", done), day: friday, today })).toEqual([]);
+      expect(occurrenceRules.actionsFor({ entry: entry("skipped", skipped), day: friday, today })).toEqual([]);
+    });
+
+    it("offers nothing for a not done card with no saved row, because there is nothing to correct", () => {
+      expect(occurrenceRules.actionsFor({ entry: entry("notDone"), day: friday, today })).toEqual([]);
+    });
   });
 
   it("offers done early, change time, change day and skip on Dec 6, the next medicine", () => {
@@ -395,21 +415,34 @@ describe("occurrenceRules.doneEarlyOn, Saturday Dec 5, day ending at 04:00", () 
 
 describe("occurrenceRules.firstDoneTime, Monday Dec 7 at 20:30, day ending at 04:00", () => {
   const at = (time: ClockTime) => ({ kind: "time" as const, time, toleranceMinutes: 15 });
+  const monday = { ...mondayEvening, periodStarts: defaultPeriodStarts };
 
   it("starts at 08:00 for an activity at 08:00, which already passed", () => {
-    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("08:00") })).toBe("08:00");
+    expect(occurrenceRules.firstDoneTime({ ...monday, timing: at("08:00") })).toBe("08:00");
   });
 
   it("starts at 20:30 for an activity at 22:55, which did not come yet", () => {
-    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("22:55") })).toBe("20:30");
+    expect(occurrenceRules.firstDoneTime({ ...monday, timing: at("22:55") })).toBe("20:30");
   });
 
   it("starts at 20:30 for an activity at 01:00, which is later tonight", () => {
-    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: at("01:00") })).toBe("20:30");
+    expect(occurrenceRules.firstDoneTime({ ...monday, timing: at("01:00") })).toBe("20:30");
   });
 
   it("starts at 20:30 for an activity in the evening period", () => {
-    expect(occurrenceRules.firstDoneTime({ ...mondayEvening, timing: { kind: "period", period: "evening" } })).toBe("20:30");
+    expect(occurrenceRules.firstDoneTime({ ...monday, timing: { kind: "period", period: "evening" } })).toBe("20:30");
+  });
+
+  it("starts at the morning start for a morning walk not done on Sunday Dec 6", () => {
+    const sunday = { ...monday, day: "2026-12-06" };
+
+    expect(occurrenceRules.firstDoneTime({ ...sunday, timing: { kind: "period", period: "morning" } })).toBe(defaultPeriodStarts.morning);
+  });
+
+  it("starts at 08:00 for an 08:00 medicine not done on Sunday Dec 6", () => {
+    const sunday = { ...monday, day: "2026-12-06" };
+
+    expect(occurrenceRules.firstDoneTime({ ...sunday, timing: at("08:00") })).toBe("08:00");
   });
 });
 

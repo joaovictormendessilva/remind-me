@@ -32,8 +32,10 @@ import type { Category } from "../../model/categories/category-types";
 import type { NewTiming } from "../../model/occurrences/occurrence-actions";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { Occurrence } from "../../model/occurrences/occurrence-types";
+import { useBackToNotDone } from "../../model/occurrences/use-back-to-not-done";
 import { useBackToPending } from "../../model/occurrences/use-back-to-pending";
 import { useConfirmOccurrence } from "../../model/occurrences/use-confirm-occurrence";
+import { useCorrectPastDay } from "../../model/occurrences/use-correct-past-day";
 import { useDoneEarly } from "../../model/occurrences/use-done-early";
 import { useEditOccurrence } from "../../model/occurrences/use-edit-occurrence";
 import { usePostponeOccurrence } from "../../model/occurrences/use-postpone-occurrence";
@@ -64,6 +66,10 @@ type EntryParams = {
 
 type MarkDoneParams = EntryParams & {
   doneTime?: ClockTime;
+};
+
+type FixPastDayParams = EntryParams & {
+  doneTime: ClockTime | null;
 };
 
 type PostponeParams = EntryParams & {
@@ -107,6 +113,8 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
   const confirmOccurrence = useConfirmOccurrence();
   const doneEarlyOccurrence = useDoneEarly();
   const backToPending = useBackToPending();
+  const backToNotDone = useBackToNotDone();
+  const correctPastDay = useCorrectPastDay();
   const skipOccurrence = useSkipOccurrence();
   const postponeOccurrence = usePostponeOccurrence();
   const undoPostpone = useUndoPostpone();
@@ -125,6 +133,7 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
   const [toDay, setToDay] = useState<AppDay | null>(null);
   const [isTaken, setIsTaken] = useState(false);
   const isToday = day === today;
+  const isPast = day < today;
   const context = dayTextContext(isToday);
   const dayName = formatDay(day);
 
@@ -156,7 +165,28 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
     onError: showSaveError,
   });
 
+  const fixPastDay = ({ entry, doneTime }: FixPastDayParams) => {
+    const { occurrence, activity } = entry;
+
+    if (!occurrence) return;
+
+    const correction = doneTime ? { result: "done" as const, doneTime } : { result: "skipped" as const };
+    closeSheet();
+    correctPastDay.mutate(
+      { occurrence, now: new Date(), ...correction },
+      withUndo({
+        message: doneTime
+          ? t("today.doneMessage", { name: activity.name, time: formatTime(doneTime) })
+          : t("today.skipMessage", { name: activity.name, day: dayName, context }),
+        icon: doneTime ? "check" : "skip-forward",
+        onUndo: (saved) => backToNotDone.mutate({ occurrence: saved, now: new Date() }, { onError: showSaveError }),
+      }),
+    );
+  };
+
   const markDone = ({ entry, doneTime }: MarkDoneParams) => {
+    if (isPast) return fixPastDay({ entry, doneTime: doneTime ?? null });
+
     const tappedAt = new Date();
     const time = formatTime(doneTime ?? clockTimeOf(tappedAt));
     closeSheet();
@@ -183,6 +213,8 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
   };
 
   const skipDay = ({ entry }: EntryParams) => {
+    if (isPast) return fixPastDay({ entry, doneTime: null });
+
     closeSheet();
     skipOccurrence.mutate(
       { activity: entry.activity, occurrence: entry.occurrence, day, now: new Date() },
@@ -420,6 +452,16 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
               hasChevron={false}
               disabled={isClosing}
               onPress={() => markDone({ entry })}
+            />
+          )}
+          {actions.includes("doneOnTime") && timing.kind === "time" && (
+            <ListRow
+              icon="check"
+              title={t("today.doneOnTime")}
+              description={t("today.doneNowHint", { time: formatTime(timing.time) })}
+              hasChevron={false}
+              disabled={isClosing}
+              onPress={() => markDone({ entry, doneTime: timing.time })}
             />
           )}
           {actions.includes("doneAtTime") && (

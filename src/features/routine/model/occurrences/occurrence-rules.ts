@@ -22,6 +22,7 @@ export type PastDaysResult = {
 
 export type EntryAction =
   | "doneNow"
+  | "doneOnTime"
   | "doneAtTime"
   | "doneEarly"
   | "postpone"
@@ -43,6 +44,7 @@ export type FirstDoneTimeParams = {
   day: AppDay;
   now: Date;
   dayEnd: ClockTime;
+  periodStarts: PeriodStarts;
 };
 
 export type IsFutureTimeParams = MomentOfParams & { now: Date };
@@ -165,6 +167,12 @@ const dayActions = ({ entry, day, today }: ActionsForParams) => {
   return futureActions.filter((action) => action !== "doneEarly");
 };
 
+const pastActions = ({ entry }: ActionsForParams): EntryAction[] => {
+  if (entry.status !== "notDone" || !entry.occurrence) return [];
+
+  return entry.timing.kind === "time" ? ["doneOnTime", "doneAtTime", "skip"] : ["doneAtTime", "skip"];
+};
+
 const pendingActions = (params: ActionsForParams) => {
   const actions = dayActions(params);
   const lastDay = scheduleRules.lastDayOf(params.entry.activity);
@@ -175,7 +183,7 @@ const pendingActions = (params: ActionsForParams) => {
 const actionsFor = (params: ActionsForParams): EntryAction[] => {
   const { entry, day, today } = params;
 
-  if (day < today) return [];
+  if (day < today) return pastActions(params);
   if (entry.status === "pending" || entry.status === "late") return pendingActions(params);
   if (entry.occurrence && (entry.status === "done" || entry.status === "skipped")) return ["undo"];
   if (entry.moved) return entry.moved.status === "pending" ? ["goToMoved", "undoReschedule"] : ["goToMoved"];
@@ -191,8 +199,10 @@ const doneEarlyOn = ({ occurrences, day, dayEnd }: DoneEarlyOnParams) =>
 
 const isFutureTime = ({ now, ...params }: IsFutureTimeParams) => scheduleRules.momentOf(params) > now;
 
-const firstDoneTime = ({ timing, day, now, dayEnd }: FirstDoneTimeParams): ClockTime => {
-  if (timing.kind === "period") return clockTimeOf(now);
+const firstDoneTime = ({ timing, day, now, dayEnd, periodStarts }: FirstDoneTimeParams): ClockTime => {
+  const isPastDay = day < scheduleRules.toAppDay({ moment: now, dayEnd });
+
+  if (timing.kind === "period") return isPastDay ? periodStarts[timing.period] : clockTimeOf(now);
   if (isFutureTime({ day, time: timing.time, now, dayEnd })) return clockTimeOf(now);
 
   return timing.time;

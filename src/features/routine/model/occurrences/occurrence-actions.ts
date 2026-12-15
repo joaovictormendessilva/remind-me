@@ -214,6 +214,20 @@ const backToPending = <T extends AnyOccurrence>({ occurrence, ...clock }: Simple
   });
 };
 
+const backToNotDone = <T extends AnyOccurrence>({ occurrence, ...clock }: SimpleActionParams<T>): ActionResult<T> => {
+  if (occurrence.status !== "done" && occurrence.status !== "skipped") return blocked("notResolved");
+  if (occurrence.day >= todayOf(clock)) return blocked("notPastDay");
+
+  return done({
+    ...occurrence,
+    status: "notDone",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    doneEarly: false,
+  });
+};
+
 const correctPastDay = <T extends AnyOccurrence>(params: CorrectPastDayParams<T>): ActionResult<T> => {
   const { occurrence, timezone, now, dayEnd } = params;
 
@@ -236,5 +250,6 @@ export const occurrenceActions = {
   undoReschedule,
   skip,
   backToPending,
+  backToNotDone,
   correctPastDay,
 };

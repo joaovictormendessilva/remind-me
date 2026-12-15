@@ -85,10 +85,15 @@ type UndoRescheduleParams = {
   now: Date;
 };
 
-type BackToPendingParams = {
+type UndoResolvedParams = {
   occurrence: Occurrence;
   now: Date;
 };
+
+type CorrectPastDayParams = {
+  occurrence: Occurrence;
+  now: Date;
+} & ({ result: "done"; doneTime: ClockTime } | { result: "skipped" });
 
 type ReadCurrentParams = {
   occurrence: Occurrence;
@@ -173,10 +178,34 @@ const doneEarly = async ({ now, ...params }: DoneEarlyParams) => {
   return save({ occurrence: result.occurrence });
 };
 
-const backToPending = async ({ occurrence, now }: BackToPendingParams) => {
+const backToPending = async ({ occurrence, now }: UndoResolvedParams) => {
   const { dayEnd } = await settingsService.get();
   const current = await readCurrent({ occurrence });
   const result = occurrenceActions.backToPending({ occurrence: current, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
+const backToNotDone = async ({ occurrence, now }: UndoResolvedParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await readCurrent({ occurrence });
+  const result = occurrenceActions.backToNotDone({ occurrence: current, now, dayEnd });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  return save({ occurrence: result.occurrence });
+};
+
+const correctPastDay = async (params: CorrectPastDayParams) => {
+  const { dayEnd } = await settingsService.get();
+  const current = await readCurrent(params);
+  const clock = { occurrence: current, timezone: deviceTimezone(), now: params.now, dayEnd };
+  const result =
+    params.result === "done"
+      ? occurrenceActions.correctPastDay({ ...clock, result: "done", doneAt: scheduleRules.momentOf({ day: current.day, time: params.doneTime, dayEnd }) })
+      : occurrenceActions.correctPastDay({ ...clock, result: "skipped" });
 
   if (!result.ok) throw new Error(result.reason);
 
@@ -319,5 +348,7 @@ export const occurrenceService = {
   reschedule,
   undoReschedule,
   backToPending,
+  backToNotDone,
+  correctPastDay,
   writePastDays,
 };

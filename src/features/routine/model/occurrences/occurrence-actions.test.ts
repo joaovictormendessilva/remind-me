@@ -401,6 +401,30 @@ describe("occurrenceActions.backToPending, on Saturday Dec 5 at 09:00", () => {
   });
 });
 
+describe("occurrenceActions.backToNotDone, on Saturday Dec 5 at 09:00", () => {
+  const thursday = "2026-12-03";
+
+  it("Thursday Dec 3, corrected to done at 08:30, goes back to not done, and the times are cleared", () => {
+    const occurrence = onDay(thursday, { status: "done", confirmedAt: now.toISOString(), confirmedTz: "America/Sao_Paulo", recordedAt: now.toISOString() });
+
+    expect(occurrenceActions.backToNotDone({ ...base, occurrence })).toEqual({ ok: true, occurrence: onDay(thursday, { status: "notDone" }) });
+  });
+
+  it("Thursday Dec 3, corrected to skipped, goes back to not done", () => {
+    const occurrence = onDay(thursday, { status: "skipped", recordedAt: now.toISOString() });
+
+    expect(occurrenceActions.backToNotDone({ ...base, occurrence })).toEqual({ ok: true, occurrence: onDay(thursday, { status: "notDone" }) });
+  });
+
+  it("today's done is blocked: today goes back to pending", () => {
+    expect(reason(occurrenceActions.backToNotDone({ ...base, occurrence: today({ status: "done" }) }))).toBe("notPastDay");
+  });
+
+  it("Thursday Dec 3 still not done has nothing to undo", () => {
+    expect(reason(occurrenceActions.backToNotDone({ ...base, occurrence: onDay(thursday, { status: "notDone" }) }))).toBe("notResolved");
+  });
+});
+
 describe("occurrenceActions.correctPastDay, on Saturday Dec 5 at 09:00", () => {
   const thursday = "2026-12-03";
   const notDone = onDay(thursday, { status: "notDone" });

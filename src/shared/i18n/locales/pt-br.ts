@@ -151,6 +151,7 @@ export const ptBR = {
     skippedCount_one: "{{count}} pulada",
     skippedCount_other: "{{count}} puladas",
     doneNow: "Fiz agora",
+    doneOnTime: "Fiz no horário",
     undo: "Desfazer",
     doneNowHint: "Marca como feita às {{time}}",
     undoHint: "Volta a ficar pendente",
