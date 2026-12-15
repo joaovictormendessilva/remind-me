@@ -253,6 +253,12 @@ export const en = {
     afternoon: "afternoon",
     evening: "evening",
   },
+  calendar: {
+    label: "Calendar · {{year}}",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    todayLabel: "{{day}}, today",
+  },
   datePicker: {
     today: "Today",
     previousMonth: "Previous month",

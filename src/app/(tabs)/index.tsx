@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
@@ -16,7 +16,7 @@ import { useCategories } from "@/features/routine/model/categories/use-categorie
 import { useNotificationPermission } from "@/features/routine/model/notifications/use-notification-permission";
 import { useDayOccurrences } from "@/features/routine/model/occurrences/use-day-occurrences";
 import { useDoneEarlyOn } from "@/features/routine/model/occurrences/use-done-early-on";
-import { useWeekOccurrences } from "@/features/routine/model/occurrences/use-week-occurrences";
+import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
 import { settingsRules } from "@/features/routine/model/settings/settings-rules";
@@ -43,13 +43,14 @@ export default function TodayScreen() {
   const { data: categories = [] } = useCategories();
   const now = useNow();
   const today = scheduleRules.toAppDay({ moment: now, dayEnd });
-  const [chosenDay, setChosenDay] = useState<AppDay | null>(null);
+  const { day: chosenDay } = useLocalSearchParams<{ day?: AppDay }>();
   const day = chosenDay ?? today;
+  const showDay = (shown: AppDay) => router.setParams({ day: shown === today ? undefined : shown });
   const { data: occurrences = [] } = useDayOccurrences({ day });
   const { data: frozenUntil = null } = useFrozenUntil();
   const { firstWeekday } = useDeviceCalendar();
   const week = weekOf(day, firstWeekday);
-  const { data: weekOccurrences = [] } = useWeekOccurrences({ first: week[0], last: week[week.length - 1] });
+  const { data: weekOccurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
   const { data: doneEarly = [] } = useDoneEarlyOn({ day });
   const timeParams = { frozenUntil, now, dayEnd, periodStarts };
   const sections = scheduleRules.daySections({ ...timeParams, activities, occurrences, day });
@@ -75,7 +76,7 @@ export default function TodayScreen() {
         day={day}
         today={today}
         busyDays={busyDays}
-        onSelect={(weekDay) => setChosenDay(weekDay === today ? null : weekDay)}
+        onSelect={showDay}
       />
       {showsTimeZoneNotice && <TimeZoneNotice onClose={() => saveTimeZone.mutate({ timeZone })} />}
       {permission && permission !== "allowed" && activities.length > 0 && <RemindersOffBanner permission={permission} />}
@@ -122,7 +123,7 @@ export default function TodayScreen() {
         ref={entryActions}
         day={day}
         today={today}
-        onGoToDay={(movedDay) => setChosenDay(movedDay === today ? null : movedDay)}
+        onGoToDay={showDay}
       />
     </Screen>
   );

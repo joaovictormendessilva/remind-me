@@ -7,23 +7,24 @@ import {
   anyDateOnWeekday,
   CalendarDate,
   daysInMonth,
-  daysPerWeek,
   isSameYearMonth,
+  monthWeeks,
+  parseCalendarDate,
   todayCalendarDate,
   toCalendarDate,
   toLocalDate,
-  weekdayOf,
   WeekdayIndex,
   weekdaysStartingOn,
-  YearMonth,
   yearMonthOf,
 } from "@/shared/utils/date-time";
+import { capitalize } from "@/shared/utils/text";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 import { Chip } from "./chip";
 import { Icon, IconName } from "./icon";
 import { Text } from "./text";
 
+/** Always six weeks, so the sheet keeps the same height from month to month. */
 const weeksShown = 6;
 
 type DayState = "normal" | "today" | "selected" | "disabled";
@@ -72,27 +73,6 @@ const getDateFormats = (language: string) => {
   return formats;
 };
 
-/** Always six weeks, so the sheet keeps the same height from month to month. */
-type BuildWeeksParams = {
-  month: YearMonth;
-  firstWeekday: WeekdayIndex;
-};
-
-const buildWeeks = ({ month, firstWeekday }: BuildWeeksParams) => {
-  const emptyDaysBefore = (weekdayOf(toCalendarDate({ ...month, day: 1 })) - firstWeekday + daysPerWeek) % daysPerWeek;
-  const totalDays = daysInMonth(month);
-
-  return Array.from({ length: weeksShown }, (_, week) =>
-    Array.from({ length: daysPerWeek }, (_, weekday) => {
-      const day = week * daysPerWeek + weekday - emptyDaysBefore + 1;
-
-      return day >= 1 && day <= totalDays ? day : null;
-    }),
-  );
-};
-
-const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
-
 type DatePickerProps = {
   value: CalendarDate | null;
   onChange: (date: CalendarDate) => void;
@@ -117,11 +97,11 @@ export function DatePicker({ value, onChange, minDate, maxDate, excludedDate, we
   const isCurrentMonth = isSameYearMonth(visibleMonth, yearMonthOf(today));
 
   const { monthFormat, weekdayFormat, dayLabelFormat, shortDateFormat } = getDateFormats(i18n.language);
-  const monthTitle = capitalize(monthFormat.format(toLocalDate(toCalendarDate({ ...visibleMonth, day: 1 }))));
+  const monthTitle = capitalize({ text: monthFormat.format(toLocalDate(toCalendarDate({ ...visibleMonth, day: 1 }))) });
 
   const weekdayLabels = weekdaysStartingOn(firstWeekday).map((weekday) => weekdayFormat.format(anyDateOnWeekday(weekday)));
 
-  const weeks = buildWeeks({ month: visibleMonth, firstWeekday });
+  const weeks = monthWeeks({ month: visibleMonth, firstWeekday, minWeeks: weeksShown });
 
   const getDayState = (date: CalendarDate): DayState => {
     if ((minDate && date < minDate) || (maxDate && date > maxDate) || date === excludedDate) {
@@ -176,12 +156,11 @@ export function DatePicker({ value, onChange, minDate, maxDate, excludedDate, we
 
         {weeks.map((week, weekIndex) => (
           <View key={weekIndex} className="flex-row">
-            {week.map((day, dayIndex) => {
-              if (day === null) {
+            {week.map((date, dayIndex) => {
+              if (date === null) {
                 return <View key={dayIndex} className="h-12 flex-1" />;
               }
 
-              const date = toCalendarDate({ ...visibleMonth, day });
               const state = getDayState(date);
               const label = dayLabelFormat.format(toLocalDate(date));
 
@@ -199,7 +178,7 @@ export function DatePicker({ value, onChange, minDate, maxDate, excludedDate, we
                       variant={state === "selected" || state === "today" ? "body-strong" : "body"}
                       color={dayTextColors[state]}
                     >
-                      {day}
+                      {parseCalendarDate(date).day}
                     </Text>
                   </Pressable>
                 </View>

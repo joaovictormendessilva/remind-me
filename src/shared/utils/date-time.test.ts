@@ -1,4 +1,4 @@
-import { isOffsetOutdated } from "./date-time";
+import { isOffsetOutdated, monthWeeks } from "./date-time";
 
 const momentWithOffset = (iso: string, offsetMinutes: number) => Object.assign(new Date(iso), { getTimezoneOffset: () => offsetMinutes });
 
@@ -29,5 +29,41 @@ describe("isOffsetOutdated, the phone moves from São Paulo to Manaus on Friday 
 
   it("is not outdated when the new time zone has the same offset, Buenos Aires", () => {
     expect(isOffsetOutdated({ moment: momentWithOffset("2026-12-18T23:00:00Z", 180), timeZone: "America/Argentina/Buenos_Aires" })).toBe(false);
+  });
+});
+
+describe("monthWeeks, the weeks of a month in the calendar", () => {
+  it("starts December 2026 on Tuesday, after two empty days, when the week starts on Sunday", () => {
+    const weeks = monthWeeks({ month: { year: 2026, month: 12 }, firstWeekday: 0 });
+
+    expect(weeks).toHaveLength(5);
+    expect(weeks[0]).toEqual([null, null, "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"]);
+    expect(weeks[4]).toEqual(["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", null, null]);
+  });
+
+  it("starts December 2026 after one empty day when the week starts on Monday", () => {
+    expect(monthWeeks({ month: { year: 2026, month: 12 }, firstWeekday: 1 })[0]).toEqual([null, "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]);
+  });
+
+  it("fits February 2026 in four weeks, from Sunday Feb 1 to Saturday Feb 28", () => {
+    const weeks = monthWeeks({ month: { year: 2026, month: 2 }, firstWeekday: 0 });
+
+    expect(weeks).toHaveLength(4);
+    expect(weeks[0][0]).toBe("2026-02-01");
+    expect(weeks[3][6]).toBe("2026-02-28");
+  });
+
+  it("needs six weeks for May 2026, which starts on Friday", () => {
+    const weeks = monthWeeks({ month: { year: 2026, month: 5 }, firstWeekday: 0 });
+
+    expect(weeks).toHaveLength(6);
+    expect(weeks[5][0]).toBe("2026-05-31");
+  });
+
+  it("adds empty weeks up to six for the date picker", () => {
+    const weeks = monthWeeks({ month: { year: 2026, month: 2 }, firstWeekday: 0, minWeeks: 6 });
+
+    expect(weeks).toHaveLength(6);
+    expect(weeks[5]).toEqual([null, null, null, null, null, null, null]);
   });
 });

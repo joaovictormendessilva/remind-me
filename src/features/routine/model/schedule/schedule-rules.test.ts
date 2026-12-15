@@ -4,6 +4,7 @@ import { scheduleRules } from "./schedule-rules";
 import type { Activity, ActivityRepeat } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { defaultPeriodStarts } from "../settings/settings-constants";
+import type { AppDay } from "../settings/settings-types";
 
 const clock = (date: CalendarDate, time: ClockTime) => {
   const moment = toLocalDate(date);
@@ -500,5 +501,85 @@ describe("scheduleRules.daysWithEntries, the week from Sunday Nov 29 to Saturday
     ];
 
     expect(scheduleRules.daysWithEntries({ ...base, days: week, activities: [lesson], occurrences })).toEqual(["2026-12-04"]);
+  });
+});
+
+describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday Dec 5, on Wednesday Dec 2", () => {
+  const week = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"];
+  const base = { dayEnd: "00:00", periodStarts: defaultPeriodStarts, now: clock("2026-12-02", "10:30"), frozenUntil: "2026-12-01" };
+  const activity = (changes: Partial<Activity>): Activity => ({
+    id: "walk",
+    name: "walk",
+    categoryId: "health",
+    timing: { kind: "time", time: "07:00", toleranceMinutes: 15 },
+    repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    createdAt: "2026-11-01T00:00:00.000Z",
+    endedOn: null,
+    ...changes,
+  });
+  const walk = activity({});
+  const stretch = activity({ id: "stretch", name: "stretch", timing: { kind: "time", time: "21:00", toleranceMinutes: 15 } });
+  const lesson = activity({
+    id: "lesson",
+    name: "lesson",
+    categoryId: "study",
+    timing: { kind: "time", time: "19:00", toleranceMinutes: 15 },
+    repeat: { kind: "once", date: "2026-12-03" },
+  });
+  const row = (changes: Partial<Occurrence>): Occurrence => ({
+    id: "row",
+    activityId: "lesson",
+    originDay: "2026-12-03",
+    day: "2026-12-03",
+    plannedTime: "19:00",
+    plannedPeriod: null,
+    time: "19:00",
+    period: null,
+    status: "pending",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+    ...changes,
+  });
+  const categoriesOn = (day: AppDay, activities: Activity[], occurrences: Occurrence[]) =>
+    scheduleRules.categoriesByDay({ ...base, days: week, activities, occurrences })[day];
+
+  it("shows health and study on Thursday Dec 3, in the order of the day", () => {
+    expect(categoriesOn("2026-12-03", [lesson, walk], [])).toEqual(["health", "study"]);
+  });
+
+  it("shows health once on Friday Dec 4, with two health activities", () => {
+    expect(categoriesOn("2026-12-04", [walk, stretch], [])).toEqual(["health"]);
+  });
+
+  it("still shows study on Dec 3 when the lesson was skipped", () => {
+    expect(categoriesOn("2026-12-03", [lesson], [row({ status: "skipped" })])).toEqual(["study"]);
+  });
+
+  it("still shows study on Dec 3 when the lesson is done", () => {
+    expect(categoriesOn("2026-12-03", [lesson], [row({ status: "done", confirmedAt: "2026-12-03T22:00:00.000Z" })])).toEqual(["study"]);
+  });
+
+  it("moves study from Dec 3 to Dec 4 when the lesson moved to Friday", () => {
+    const occurrences = [row({ id: "origin", status: "rescheduled" }), row({ id: "moved", day: "2026-12-04", rescheduledFromId: "origin" })];
+
+    expect(categoriesOn("2026-12-03", [lesson], occurrences)).toEqual([]);
+    expect(categoriesOn("2026-12-04", [lesson], occurrences)).toEqual(["study"]);
+  });
+
+  it("shows no category for an activity without one", () => {
+    expect(categoriesOn("2026-12-03", [activity({ categoryId: null })], [])).toEqual([null]);
+  });
+
+  it("shows nothing on Monday Nov 30, a past day with nothing saved", () => {
+    expect(categoriesOn("2026-11-30", [walk], [])).toEqual([]);
+  });
+
+  it("has an entry for every day of the week", () => {
+    expect(Object.keys(scheduleRules.categoriesByDay({ ...base, days: week, activities: [walk], occurrences: [] }))).toEqual(week);
   });
 });

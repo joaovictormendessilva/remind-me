@@ -251,6 +251,12 @@ export const ptBR = {
     afternoon: "tarde",
     evening: "noite",
   },
+  calendar: {
+    label: "Calendário · {{year}}",
+    previousMonth: "Mês anterior",
+    nextMonth: "Próximo mês",
+    todayLabel: "{{day}}, hoje",
+  },
   datePicker: {
     today: "Hoje",
     previousMonth: "Mês anterior",

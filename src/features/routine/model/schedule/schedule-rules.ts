@@ -62,6 +62,8 @@ export type DaysWithEntriesParams = Omit<DaySectionsParams, "day"> & {
   days: AppDay[];
 };
 
+export type CategoriesByDay = Record<AppDay, (string | null)[]>;
+
 export type DayEntry = {
   activity: Activity;
   occurrence: Occurrence | null;
@@ -251,6 +253,16 @@ const daySections = (params: DaySectionsParams): DaySection[] => {
 const daysWithEntries = ({ days, ...params }: DaysWithEntriesParams) =>
   days.filter((day) => dayEntries({ ...params, day }).some(({ status }) => status !== "rescheduled"));
 
+const categoriesByDay = ({ days, ...params }: DaysWithEntriesParams): CategoriesByDay =>
+  Object.fromEntries(
+    days.map((day) => {
+      const entries = daySections({ ...params, day }).flatMap((section) => section.entries);
+      const shown = entries.filter(({ status }) => status !== "rescheduled");
+
+      return [day, [...new Set(shown.map(({ activity }) => activity.categoryId))]];
+    }),
+  );
+
 export const scheduleRules = {
   toAppDay,
   momentOf,
@@ -264,4 +276,5 @@ export const scheduleRules = {
   statusOn,
   daySections,
   daysWithEntries,
+  categoriesByDay,
 };

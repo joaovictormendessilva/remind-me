@@ -101,6 +101,26 @@ export const weekOf = (date: CalendarDate, firstWeekday: WeekdayIndex) => {
   return Array.from({ length: daysPerWeek }, (_, offset) => addDays(weekStart, offset));
 };
 
+export type MonthWeeksParams = {
+  month: YearMonth;
+  firstWeekday: WeekdayIndex;
+  minWeeks?: number;
+};
+
+export const monthWeeks = ({ month, firstWeekday, minWeeks = 0 }: MonthWeeksParams) => {
+  const emptyDaysBefore = (weekdayOf(toCalendarDate({ ...month, day: 1 })) - firstWeekday + daysPerWeek) % daysPerWeek;
+  const totalDays = daysInMonth(month);
+  const weekCount = Math.max(minWeeks, Math.ceil((emptyDaysBefore + totalDays) / daysPerWeek));
+
+  return Array.from({ length: weekCount }, (_, week) =>
+    Array.from({ length: daysPerWeek }, (_, weekday) => {
+      const day = week * daysPerWeek + weekday - emptyDaysBefore + 1;
+
+      return day >= 1 && day <= totalDays ? toCalendarDate({ ...month, day }) : null;
+    }),
+  );
+};
+
 export const weekdaysStartingOn = (firstWeekday: WeekdayIndex) =>
   Array.from({ length: daysPerWeek }, (_, offset) => ((firstWeekday + offset) % daysPerWeek) as WeekdayIndex);
 
