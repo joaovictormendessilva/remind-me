@@ -113,6 +113,9 @@ Toda ocorrência pertence ao seu dia e termina em um destes estados:
 
 **Dias passados:** uma ocorrência "não realizada" pode virar "confirmada" (com o horário informado) ou "pulada", para quem fez e não abriu o app no dia. Os detalhes mostram "registrado em 27/11". O resto do passado é só leitura: uma confirmada ou pulada não muda mais.
 
+- A folha mostra "Fiz no horário" (só para atividade com horário, marca no horário planejado), "Fiz em outro horário" (qualquer hora daquele dia; para atividade de período, o relógio abre no começo do período) e "Pular este dia".
+- O "Desfazer" do aviso logo depois volta a ocorrência para "não realizada".
+
 Em todas as ações, a notificação original é cancelada e a fila é recalculada.
 
 ## Cadastro de atividades

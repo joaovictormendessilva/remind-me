@@ -267,3 +267,18 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** each day shows up to 3 dots in the category colors, and frozen past days with nothing written show no dots. In step 2 the Today screen opens on the tapped day, the week strip moves back to today, and a tap on today in the grid opens the normal Today screen. In step 3 the year in the label changes with the month. In step 4 the texts and weekday letters follow the language, and with `en-GB` the week starts on Monday. The pressed day turns light blue, and the pressed today turns dark blue.
 
 **Last result:** 2026-12-13, emulator Android 17: as expected. January 2027 shows 6 rows with a Sunday start and 5 rows with a Monday start.
+
+## Fixing a not done activity on a past day
+
+**Checks:** on a past day, only a not done activity opens the sheet, with done on time, done at another time and skip, and the undo goes back to not done.
+
+1. Open the Calendar tab and tap yesterday.
+2. Tap a not done activity with a time. Tap "Done on time".
+3. Tap a second one, "Done on time", and tap "Undo" on the snackbar right away.
+4. Tap the second one again, "Done at another time", and pick an hour later than the current clock time (the day already passed).
+5. Tap a third one and "Skip this day".
+6. Tap the activity from step 2 again. Then tap a not done activity with a period (no time) and "Done at another time".
+
+**Expected:** step 2 shows "Done at" with the planned time of that day (the edited time, if it was changed). In step 3 it goes back to "Not done". In step 4 the confirm button stays on and the row shows the chosen time. In step 5 the row shows skipped and the summary counts it. In step 6 the done activity opens nothing, and the period activity shows only "Done at another time" and "Skip this day", with the clock starting at the period start.
+
+**Last result:** 2026-12-14, emulator Android 17: as expected. Yoga with its time changed to 14:55 was done at 14:55, and Tea was done at 23:55 on Sunday while the clock showed 22:15 on Monday. A morning activity opened the clock at 06:00.

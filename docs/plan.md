@@ -81,7 +81,7 @@ The rules found while using the screens, as pure functions with tests.
 ## Phase 6 — Calendar
 
 - Month grid with category dots, a tap opens the Today screen on that day. ✅
-- Day timeline for past (read only, except correcting "não realizada"), today and future (done early, edit this, skip, reschedule, delete one-off).
+- Day timeline for past (read only, except correcting "não realizada"), today and future (done early, edit this, skip, reschedule, delete one-off). ✅
 
 ## Phase 7 — Activity details and change log
 
