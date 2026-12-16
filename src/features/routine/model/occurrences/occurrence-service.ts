@@ -147,7 +147,7 @@ const listDoneEarlyOn = async ({ day }: ListDoneEarlyOnParams) => {
   const { dayEnd } = await settingsService.get();
   const rows = await occurrenceRepository.findDoneEarlyAfter({ day });
 
-  return occurrenceRules.doneEarlyOn({ occurrences: rows.map(occurrenceAdapter.toOccurrence), day, dayEnd });
+  return occurrenceRules.occurrencesDoneEarlyOn({ occurrences: rows.map(occurrenceAdapter.toOccurrence), day, dayEnd });
 };
 
 const confirm = async ({ now, doneTime, ...params }: ConfirmOccurrenceParams) => {

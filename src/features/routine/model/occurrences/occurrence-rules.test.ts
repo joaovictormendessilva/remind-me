@@ -410,7 +410,7 @@ describe("occurrenceRules.nextDayOf, after Saturday Dec 5", () => {
   });
 });
 
-describe("occurrenceRules.doneEarlyOn, Saturday Dec 5, day ending at 04:00", () => {
+describe("occurrenceRules.occurrencesDoneEarlyOn, Saturday Dec 5, day ending at 04:00", () => {
   const doneAt = (date: CalendarDate, time: ClockTime) => clock(date, time).toISOString();
   const early = (id: string, confirmedAt: string) =>
     row({ id, day: "2026-12-12", originDay: "2026-12-12", status: "done", doneEarly: true, confirmedAt });
@@ -418,13 +418,13 @@ describe("occurrenceRules.doneEarlyOn, Saturday Dec 5, day ending at 04:00", () 
   it("keeps the Dec 12 cleaning done on Dec 5 at 10:00", () => {
     const occurrences = [early("cleaning", doneAt("2026-12-05", "10:00"))];
 
-    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" }).map(({ id }) => id)).toEqual(["cleaning"]);
+    expect(occurrenceRules.occurrencesDoneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" }).map(({ id }) => id)).toEqual(["cleaning"]);
   });
 
   it("keeps one done on Dec 6 at 02:00, which still belongs to Dec 5", () => {
     const occurrences = [early("cleaning", doneAt("2026-12-06", "02:00"))];
 
-    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toHaveLength(1);
+    expect(occurrenceRules.occurrencesDoneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toHaveLength(1);
   });
 
   it("leaves out one done on Dec 4, and one done on time", () => {
@@ -433,7 +433,7 @@ describe("occurrenceRules.doneEarlyOn, Saturday Dec 5, day ending at 04:00", () 
       { ...early("onTime", doneAt("2026-12-05", "10:00")), doneEarly: false },
     ];
 
-    expect(occurrenceRules.doneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toEqual([]);
+    expect(occurrenceRules.occurrencesDoneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toEqual([]);
   });
 });
 

@@ -8,7 +8,7 @@ import { scheduleRules, type DayEntry } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
 import type { AppDay, Settings } from "../settings/settings-types";
 
-export type PlanParams = {
+export type PlannedNotificationsParams = {
   now: Date;
   activities: Activity[];
   occurrences: Occurrence[];
@@ -17,7 +17,7 @@ export type PlanParams = {
   limit: number;
 };
 
-export type DueParams = Omit<PlanParams, "limit">;
+export type DueParams = Omit<PlannedNotificationsParams, "limit">;
 
 export type ChangesParams = {
   wanted: ScheduledNotification[];
@@ -124,7 +124,7 @@ const due = (params: DueParams): PlannedNotification[] => {
 
 const badge = (params: DueParams) => countUpTo(todayReminders(params).reminders)(params.now);
 
-const plan = ({ limit, ...params }: PlanParams): PlannedNotification[] => {
+const plannedNotifications = ({ limit, ...params }: PlannedNotificationsParams): PlannedNotification[] => {
   const today = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.settings.dayEnd });
   const notifications = Array.from({ length: planDays }, (_, index) => addDays(today, index))
     .flatMap((day) => dayPlan({ ...params, day }))
@@ -175,7 +175,7 @@ const shownChanges = ({ due, shown }: ShownChangesParams): ShownChangesResult =>
 };
 
 export const notificationRules = {
-  plan,
+  plannedNotifications,
   due,
   badge,
   changes,

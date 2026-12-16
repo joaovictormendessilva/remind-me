@@ -68,7 +68,7 @@ export type EntryFieldsParams = {
   entry: DayEntry;
 };
 
-export type DoneEarlyOnParams = {
+export type OccurrencesDoneEarlyOnParams = {
   occurrences: Occurrence[];
   day: AppDay;
   dayEnd: ClockTime;
@@ -207,7 +207,7 @@ const actionsFor = (params: ActionsForParams): EntryAction[] => {
   return [];
 };
 
-const doneEarlyOn = ({ occurrences, day, dayEnd }: DoneEarlyOnParams) =>
+const occurrencesDoneEarlyOn = ({ occurrences, day, dayEnd }: OccurrencesDoneEarlyOnParams) =>
   occurrences.filter(
     ({ doneEarly, confirmedAt }) =>
       doneEarly && confirmedAt !== null && scheduleRules.toAppDay({ moment: new Date(confirmedAt), dayEnd }) === day,
@@ -267,12 +267,12 @@ const recordedNoteOf = ({ occurrence, dayEnd }: RecordedNoteParams): RecordedNot
 export const occurrenceRules = {
   actionsFor,
   changeFromDay,
-  doneEarlyOn,
   editFieldsOf,
   firstDoneTime,
   isFutureTime,
   nextDayOf,
   nextPeriodOf,
+  occurrencesDoneEarlyOn,
   pastDaysToWrite,
   postponeFieldsOf,
   postponeTime,

@@ -1,6 +1,6 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
-import { notificationRules, type PlanParams } from "./notification-rules";
+import { notificationRules, type PlannedNotificationsParams } from "./notification-rules";
 import type { PlannedNotification, ScheduledNotification } from "./notification-types";
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
@@ -48,8 +48,8 @@ const row = (changes: Partial<Occurrence>): Occurrence => ({
   ...changes,
 });
 
-const plan = (changes: Partial<PlanParams>) =>
-  notificationRules.plan({
+const plan = (changes: Partial<PlannedNotificationsParams>) =>
+  notificationRules.plannedNotifications({
     now: clock("2026-12-15", "07:30"),
     activities: [],
     occurrences: [],
@@ -71,7 +71,7 @@ const summary = (notifications: PlannedNotification[]) =>
 
 const medicine = activity("medicine", atTime("08:00"));
 
-describe("notificationRules.plan, on Tuesday Dec 15 at 07:30", () => {
+describe("notificationRules.plannedNotifications, on Tuesday Dec 15 at 07:30", () => {
   it("plans nothing when there are no activities", () => {
     expect(plan({})).toEqual([]);
   });
@@ -131,7 +131,7 @@ describe("notificationRules.plan, on Tuesday Dec 15 at 07:30", () => {
   });
 });
 
-describe("notificationRules.plan, period reminders on Tuesday Dec 15", () => {
+describe("notificationRules.plannedNotifications, period reminders on Tuesday Dec 15", () => {
   const desk = activity("desk", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
   const papers = activity("papers", { kind: "period", period: "morning" }, { kind: "once", date: "2026-12-15" });
   const deskRow = row({ activityId: "desk", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning" });
@@ -171,7 +171,7 @@ describe("notificationRules.plan, period reminders on Tuesday Dec 15", () => {
   });
 });
 
-describe("notificationRules.plan, badge numbers", () => {
+describe("notificationRules.plannedNotifications, badge numbers", () => {
   const vitamin = activity("vitamin", atTime("09:00"));
 
   it("counts every open reminder of the day up to that moment", () => {
@@ -199,7 +199,7 @@ describe("notificationRules.plan, badge numbers", () => {
   });
 });
 
-describe("notificationRules.plan, limit and safety notice", () => {
+describe("notificationRules.plannedNotifications, limit and safety notice", () => {
   const vitamin = activity("vitamin", atTime("09:00"));
   const walk = activity("walk", atTime("18:00"));
 
@@ -234,7 +234,7 @@ describe("notificationRules.plan, limit and safety notice", () => {
   });
 });
 
-describe("notificationRules.plan, with the day ending at 03:00", () => {
+describe("notificationRules.plannedNotifications, with the day ending at 03:00", () => {
   it("plans a 01:30 activity on the night after its day", () => {
     const settings = { ...defaultSettings, dayEnd: "03:00" };
     const late = activity("late", atTime("01:30"));
@@ -320,7 +320,7 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
 });
 
 describe("notificationRules.due, what should still be on screen on Tuesday Dec 15 at 08:10", () => {
-  const due = (changes: Partial<PlanParams>) =>
+  const due = (changes: Partial<PlannedNotificationsParams>) =>
     notificationRules.due({
       now: clock("2026-12-15", "08:10"),
       activities: [],
@@ -412,7 +412,7 @@ describe("notificationRules.shownChanges, comparing what is on screen with what 
 });
 
 describe("notificationRules.badge, the number on the app icon on Tuesday Dec 15", () => {
-  const badge = (changes: Partial<PlanParams>) =>
+  const badge = (changes: Partial<PlannedNotificationsParams>) =>
     notificationRules.badge({
       now: clock("2026-12-15", "09:10"),
       activities: [],
