@@ -99,6 +99,8 @@ export const en = {
     saveChanges: "Save changes",
     startLocked: "Already started. Past days stay as they are.",
     onceLocked: "Once. To repeat it, use Duplicate.",
+    fromTomorrowTitle: "Today's time has passed",
+    fromTomorrow: "Changes to time, days and dates count from tomorrow, {{day}}.",
     name: "Name",
     namePlaceholder: "E.g. Take medicine",
     category: "Category",

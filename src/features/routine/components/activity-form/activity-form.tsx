@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePreventRemove } from "expo-router";
-import { useRef, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { FieldErrors, FormProvider, useForm, useFormState, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, Pressable, ScrollViewInstance, View } from "react-native";
@@ -43,11 +43,12 @@ type ActivityFormProps = {
   title: string;
   initialValues?: ActivityFormValues;
   isEditing?: boolean;
+  notice?: ReactNode;
   onCancel: () => void;
   onSave: (params: NewActivityParams) => void;
 };
 
-export function ActivityForm({ title, initialValues, isEditing = false, onCancel, onSave }: ActivityFormProps) {
+export function ActivityForm({ title, initialValues, isEditing = false, notice, onCancel, onSave }: ActivityFormProps) {
   const { t } = useTranslation();
   const { data: settings = defaultSettings } = useSettings();
   const { dayEnd } = settings;
@@ -121,6 +122,8 @@ export function ActivityForm({ title, initialValues, isEditing = false, onCancel
         </View>
 
         <FormHero />
+
+        {notice && <View className="pb-4">{notice}</View>}
 
         <View
           className="gap-4"

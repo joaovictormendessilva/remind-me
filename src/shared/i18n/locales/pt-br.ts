@@ -97,6 +97,8 @@ export const ptBR = {
     saveChanges: "Salvar alterações",
     startLocked: "Já começou. Os dias que passaram ficam como estão.",
     onceLocked: "Uma vez. Para repetir, use Duplicar.",
+    fromTomorrowTitle: "Hoje já passou do horário",
+    fromTomorrow: "Mudanças de horário, dias e datas valem a partir de amanhã, {{day}}.",
     name: "Nome",
     namePlaceholder: "Ex.: Tomar remédio",
     category: "Categoria",
