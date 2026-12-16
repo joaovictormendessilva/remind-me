@@ -1,6 +1,6 @@
 import type { ClockTime } from "@/shared/utils/date-time";
 
-import type { Activity, ActivityTiming } from "./activity-types";
+import type { Activity, ActivityTiming, NewActivityParams } from "./activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../settings/settings-types";
@@ -17,7 +17,8 @@ export type ActivityBlockedReason =
   | "plannedEnd"
   | "timePassed"
   | "resolved"
-  | "dateInPast";
+  | "dateInPast"
+  | "kindChanged";
 
 export type ActivityCheck = { ok: true } | { ok: false; reason: ActivityBlockedReason };
 
@@ -38,9 +39,9 @@ export type CheckOnceDateParams = Clock & {
   occurrences: Occurrence[];
 };
 
-export type EndParams = Clock & { activity: Activity };
+export type CheckEndParams = Clock & { activity: Activity };
 
-export type EndResult = { ok: true; activity: Activity } | { ok: false; reason: ActivityBlockedReason };
+export type CheckEndResult = { ok: true; activity: Activity } | { ok: false; reason: ActivityBlockedReason };
 
 export type CanDeleteOnceParams = Clock & {
   activity: Activity;
@@ -52,6 +53,10 @@ export type MovePastEnd = {
   origin: Occurrence;
   moved: Occurrence;
 };
+
+export type CheckEditParams = CanDeleteOnceParams & { changes: NewActivityParams };
+
+export type CheckEditResult = { ok: true; activity: Activity } | { ok: false; reason: ActivityBlockedReason };
 
 export type ActivityAction = "edit" | "duplicate" | "end" | "delete";
 
@@ -97,7 +102,7 @@ const checkOnceDate = ({ activity, date, occurrences, ...clock }: CheckOnceDateP
   return allowed;
 };
 
-const end = ({ activity, ...clock }: EndParams): EndResult => {
+const checkEnd = ({ activity, ...clock }: CheckEndParams): CheckEndResult => {
   if (activity.repeat.kind === "once") return blocked("notRecurring");
   if (activity.endedOn !== null) return blocked("alreadyEnded");
 
@@ -169,12 +174,32 @@ const canEdit = (params: CanDeleteOnceParams): ActivityCheck => {
   return allowed;
 };
 
+const checkEdit = ({ changes, ...params }: CheckEditParams): CheckEditResult => {
+  const { activity, occurrences, ...clock } = params;
+  const check = canEdit(params);
+
+  if (!check.ok) return check;
+
+  const { repeat } = changes;
+
+  if ((activity.repeat.kind === "once") !== (repeat.kind === "once")) return blocked("kindChanged");
+
+  const dates =
+    repeat.kind === "once"
+      ? checkOnceDate({ activity, date: repeat.date, occurrences, ...clock })
+      : checkDates({ activity, startOn: repeat.startOn, endOn: repeat.endOn, ...clock });
+
+  if (!dates.ok) return dates;
+
+  return { ok: true, activity: { ...activity, ...changes } };
+};
+
 const actionsFor = (params: CanDeleteOnceParams): ActivityAction[] => {
-  const edit = canEdit(params).ok ? ["edit" as const] : [];
+  const editAction = canEdit(params).ok ? ["edit" as const] : [];
 
-  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? [...edit, "duplicate", "delete"] : ["duplicate"];
+  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? [...editAction, "duplicate", "delete"] : ["duplicate"];
 
-  return end(params).ok ? [...edit, "duplicate", "end", "delete"] : [...edit, "duplicate", "delete"];
+  return checkEnd(params).ok ? [...editAction, "duplicate", "end", "delete"] : [...editAction, "duplicate", "delete"];
 };
 
 const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
@@ -184,8 +209,9 @@ export const activityRules = {
   actionsFor,
   canEdit,
   checkDates,
+  checkEdit,
+  checkEnd,
   checkOnceDate,
-  end,
   movesAfterEnd,
   recordCount,
   canDeleteOnce,

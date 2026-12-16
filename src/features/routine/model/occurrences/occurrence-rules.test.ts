@@ -260,6 +260,30 @@ describe("occurrenceRules.todayToWriteBeforeChange, on Saturday Dec 5", () => {
   });
 });
 
+describe("occurrenceRules.changeFromDay, medicine at 08:00 on Saturday Dec 5", () => {
+  const base = { occurrences: [] as Occurrence[], dayEnd: "00:00", periodStarts: defaultPeriodStarts };
+
+  it("at 07:00, the change already counts today", () => {
+    expect(occurrenceRules.changeFromDay({ ...base, activity: activity(), now: clock("2026-12-05", "07:00") })).toBe("2026-12-05");
+  });
+
+  it("at 09:00, today keeps 08:00 and the change counts from Sunday Dec 6", () => {
+    expect(occurrenceRules.changeFromDay({ ...base, activity: activity(), now: saturdayMorning })).toBe("2026-12-06");
+  });
+
+  it("at 07:00, but already done early today: the change counts from Sunday", () => {
+    const occurrences = [row({ originDay: "2026-12-05", day: "2026-12-05", status: "done" })];
+
+    expect(occurrenceRules.changeFromDay({ ...base, occurrences, activity: activity(), now: clock("2026-12-05", "07:00") })).toBe("2026-12-06");
+  });
+
+  it("at 09:00, one that only happens on Sunday Dec 6: the change counts today", () => {
+    const repeat = { kind: "once", date: "2026-12-06" } as const;
+
+    expect(occurrenceRules.changeFromDay({ ...base, activity: activity({ repeat }), now: saturdayMorning })).toBe("2026-12-05");
+  });
+});
+
 describe("occurrenceRules.actionsFor, on Saturday Dec 5", () => {
   const today = "2026-12-05";
   const entry = (status: DayEntry["status"], occurrence: Occurrence | null = null): DayEntry => ({

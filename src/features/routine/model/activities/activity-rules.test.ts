@@ -150,26 +150,26 @@ describe("activityRules.checkOnceDate, on Saturday Dec 5, 'pay the power bill' o
   });
 });
 
-describe("activityRules.end, on Saturday Dec 5", () => {
+describe("activityRules.checkEnd, on Saturday Dec 5", () => {
   it("ending the medicine today saves Dec 5 as the day it ended", () => {
-    expect(activityRules.end({ ...base, activity: medicine })).toEqual({ ok: true, activity: { ...medicine, endedOn: saturday } });
+    expect(activityRules.checkEnd({ ...base, activity: medicine })).toEqual({ ok: true, activity: { ...medicine, endedOn: saturday } });
   });
 
   it("ending one that is already ended is blocked", () => {
-    expect(reason(activityRules.end({ ...base, activity: { ...medicine, endedOn: "2026-12-03" } }))).toBe("alreadyEnded");
+    expect(reason(activityRules.checkEnd({ ...base, activity: { ...medicine, endedOn: "2026-12-03" } }))).toBe("alreadyEnded");
   });
 
   it("ending a one-off activity is blocked: it is deleted or skipped", () => {
-    expect(reason(activityRules.end({ ...base, activity: once(saturday) }))).toBe("notRecurring");
+    expect(reason(activityRules.checkEnd({ ...base, activity: once(saturday) }))).toBe("notRecurring");
   });
   it("ending one that starts on Dec 8 is blocked: it is deleted instead", () => {
-    expect(reason(activityRules.end({ ...base, activity: notStarted }))).toBe("notStarted");
+    expect(reason(activityRules.checkEnd({ ...base, activity: notStarted }))).toBe("notStarted");
   });
 
   it("ending one planned to end on Dec 5 is blocked: it ends today anyway", () => {
     const endsToday: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-12-01", endOn: saturday } };
 
-    expect(reason(activityRules.end({ ...base, activity: endsToday }))).toBe("plannedEnd");
+    expect(reason(activityRules.checkEnd({ ...base, activity: endsToday }))).toBe("plannedEnd");
   });
 });
 
@@ -214,6 +214,48 @@ describe("activityRules.canEdit, on Saturday Dec 5 at 09:00", () => {
     expect(check(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("timePassed");
     expect(check(once(saturday), [row({ activityId: "once", status: "done" })])).toBe("resolved");
     expect(check(once("2026-12-04"))).toBe("timePassed");
+  });
+});
+
+describe("activityRules.checkEdit, on Saturday Dec 5 at 09:00", () => {
+  const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
+  const changesOf = ({ name, categoryId, timing, repeat }: Activity) => ({ name, categoryId, timing, repeat });
+  const result = (activity: Activity, changes: Partial<ReturnType<typeof changesOf>>) =>
+    activityRules.checkEdit({ ...params, activity, changes: { ...changesOf(activity), ...changes } });
+
+  it("moves the medicine to 10:00 and renames it, keeping its id and creation", () => {
+    const timing = { kind: "time", time: "10:00", toleranceMinutes: 15 } as const;
+
+    expect(result(medicine, { timing, name: "Vitamin" })).toEqual({ ok: true, activity: { ...medicine, timing, name: "Vitamin" } });
+  });
+
+  it("does not turn the medicine into a one-off, nor a one-off into a daily one", () => {
+    expect(reason(result(medicine, { repeat: { kind: "once", date: "2026-12-08" } }))).toBe("kindChanged");
+    expect(reason(result(once("2026-12-08"), { repeat: { kind: "daily", startOn: "2026-12-08", endOn: null } }))).toBe("kindChanged");
+  });
+
+  it("changes the medicine from daily to Mon, Wed and Fri, but not its start of Dec 1", () => {
+    expect(reason(result(medicine, { repeat: { kind: "weekdays", weekdays: [1, 3, 5], startOn: "2026-12-01", endOn: "2026-12-10" } }))).toBe("ok");
+    expect(reason(result(medicine, { repeat: { kind: "daily", startOn: "2026-12-07", endOn: "2026-12-10" } }))).toBe("alreadyStarted");
+  });
+
+  it("moves the end of the medicine to Dec 20, but not to Dec 4", () => {
+    expect(reason(result(medicine, { repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-20" } }))).toBe("ok");
+    expect(reason(result(medicine, { repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-04" } }))).toBe("endBeforeToday");
+  });
+
+  it("moves the start of one that starts on Dec 8 to Dec 6, but not to Dec 4", () => {
+    expect(reason(result(notStarted, { repeat: { kind: "daily", startOn: "2026-12-06", endOn: null } }))).toBe("ok");
+    expect(reason(result(notStarted, { repeat: { kind: "daily", startOn: "2026-12-04", endOn: null } }))).toBe("startInPast");
+  });
+
+  it("moves a one-off at 15:00 to Dec 8, but not to Dec 4", () => {
+    expect(reason(result(once(saturday), { repeat: { kind: "once", date: "2026-12-08" } }))).toBe("ok");
+    expect(reason(result(once(saturday), { repeat: { kind: "once", date: "2026-12-04" } }))).toBe("dateInPast");
+  });
+
+  it("does not change one ended with Encerrar", () => {
+    expect(reason(result({ ...medicine, endedOn: saturday }, { name: "Vitamin" }))).toBe("alreadyEnded");
   });
 });
 

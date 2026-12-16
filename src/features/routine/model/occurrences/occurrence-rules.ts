@@ -82,6 +82,8 @@ export type TodayBeforeChangeParams = {
   periodStarts: PeriodStarts;
 };
 
+export type ChangeFromDayParams = Omit<TodayBeforeChangeParams, "activities"> & { activity: Activity };
+
 const hasRow = (occurrences: Occurrence[], activityId: string, day: AppDay) =>
   occurrences.some((row) => row.activityId === activityId && row.originDay === day);
 
@@ -147,6 +149,13 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .filter((activity) => scheduleRules.happensOn({ activity, day: today }) && !hasRow(occurrences, activity.id, today))
     .filter(({ timing }) => scheduleRules.startMinute({ timing, dayEnd, periodStarts }) <= nowMinute)
     .map((activity) => toNewOccurrence(activity, today, "pending"));
+};
+
+const changeFromDay = ({ activity, ...params }: ChangeFromDayParams) => {
+  const today = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.dayEnd });
+  const isTodayKept = hasRow(params.occurrences, activity.id, today) || todayToWriteBeforeChange({ ...params, activities: [activity] }).length > 0;
+
+  return isTodayKept ? addDays(today, 1) : today;
 };
 
 const openActions: EntryAction[] = ["doneNow", "doneAtTime", "postpone", "editThis", "reschedule", "skip"];
@@ -257,6 +266,7 @@ const recordedNoteOf = ({ occurrence, dayEnd }: RecordedNoteParams): RecordedNot
 
 export const occurrenceRules = {
   actionsFor,
+  changeFromDay,
   doneEarlyOn,
   editFieldsOf,
   firstDoneTime,

@@ -7,6 +7,8 @@ import { activityRules, type MovePastEnd } from "./activity-rules";
 import type { Activity, NewActivityParams } from "./activity-types";
 import { occurrenceAdapter } from "../occurrences/occurrence-adapter";
 import { occurrenceRepository } from "../occurrences/occurrence-repository";
+import { occurrenceRules } from "../occurrences/occurrence-rules";
+import { occurrenceService } from "../occurrences/occurrence-service";
 import { settingsService } from "../settings/settings-service";
 
 type ActivityParams = {
@@ -15,6 +17,10 @@ type ActivityParams = {
 
 type ActivityAtParams = ActivityParams & {
   now: Date;
+};
+
+type EditParams = ActivityAtParams & {
+  changes: NewActivityParams;
 };
 
 type UndoEndParams = ActivityParams & {
@@ -48,7 +54,7 @@ const occurrencesOf = async ({ activity }: ActivityParams) => {
 const end = async ({ activity, now }: ActivityAtParams) => {
   const { dayEnd } = await settingsService.get();
   const current = await readCurrent({ activity });
-  const result = activityRules.end({ activity: current, now, dayEnd });
+  const result = activityRules.checkEnd({ activity: current, now, dayEnd });
 
   if (!result.ok) throw new Error(result.reason);
 
@@ -63,6 +69,28 @@ const end = async ({ activity, now }: ActivityAtParams) => {
   });
 
   return { activity: result.activity, moves };
+};
+
+const edit = async ({ activity, changes, now }: EditParams) => {
+  await occurrenceService.writePastDays({ now });
+
+  const { dayEnd, periodStarts } = await settingsService.get();
+  const current = await readCurrent({ activity });
+  const occurrences = await occurrencesOf({ activity });
+  const result = activityRules.checkEdit({ activity: current, occurrences, now, dayEnd, periodStarts, changes });
+
+  if (!result.ok) throw new Error(result.reason);
+
+  const todayRows = occurrenceRules
+    .todayToWriteBeforeChange({ activities: [current], occurrences, now, dayEnd, periodStarts })
+    .map((occurrence) => occurrenceAdapter.toOccurrenceRow({ ...occurrence, id: createId() }));
+
+  db.transaction((tx) => {
+    occurrenceRepository.insertMany({ rows: todayRows, tx });
+    activityRepository.updateInTransaction({ row: activityAdapter.toActivityRow(result.activity), tx });
+  });
+
+  return result.activity;
 };
 
 const undoEnd = async ({ activity, moves }: UndoEndParams) => {
@@ -106,6 +134,7 @@ const remove = async ({ activity, now }: ActivityAtParams) => {
 export const activityService = {
   list,
   create,
+  edit,
   end,
   undoEnd,
   recordCount,

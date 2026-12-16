@@ -73,7 +73,7 @@ describe("seedScenarios on Thursday Dec 10 at 14:00", () => {
   });
 
   it("11 has a move to tomorrow that ending today undoes", () => {
-    const ended = activityRules.end({ ...clock, activity: scenario(11).activity });
+    const ended = activityRules.checkEnd({ ...clock, activity: scenario(11).activity });
 
     expect(ended.ok && activityRules.movesAfterEnd(ended.activity, scenario(11).occurrences)).toHaveLength(1);
   });
