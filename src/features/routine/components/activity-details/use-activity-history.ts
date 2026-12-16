@@ -8,11 +8,11 @@ import { defaultSettings } from "../../model/settings/settings-constants";
 import { useFrozenUntil } from "../../model/settings/use-frozen-until";
 import { useSettings } from "../../model/settings/use-settings";
 
-export const useActivityHistory = ({ activityId }: ActivityParams) => {
-  const activityQuery = useActivity({ activityId });
+export const useActivityHistory = (params: ActivityParams) => {
+  const activityQuery = useActivity(params);
   const { data: categories = [] } = useCategories();
   const { data: settings = defaultSettings } = useSettings();
-  const { data: occurrences = [] } = useActivityOccurrences({ activityId });
+  const { data: occurrences = [] } = useActivityOccurrences(params);
   const { data: frozenUntil = null } = useFrozenUntil();
   const now = useNow();
   const activity = activityQuery.data ?? null;
