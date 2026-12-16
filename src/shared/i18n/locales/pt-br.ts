@@ -276,6 +276,7 @@ export const ptBR = {
     emptyTitle: "Ainda sem ocorrências",
     emptyDescription: "Os dias aparecem aqui a partir do início.",
     created: "Criada",
+    days: "Dias",
     notFound: "Atividade não encontrada",
   },
   periods: {

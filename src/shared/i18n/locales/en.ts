@@ -278,6 +278,7 @@ export const en = {
     emptyTitle: "No occurrences yet",
     emptyDescription: "Days show up here from the start date.",
     created: "Created",
+    days: "Days",
     notFound: "Activity not found",
   },
   periods: {

@@ -5,6 +5,9 @@ import { activityAdapter } from "./activity-adapter";
 import { activityRepository } from "./activity-repository";
 import { activityRules, type MovePastEnd } from "./activity-rules";
 import type { Activity, NewActivityParams } from "./activity-types";
+import { activityChangeAdapter } from "../activity-changes/activity-change-adapter";
+import { activityChangeRepository } from "../activity-changes/activity-change-repository";
+import { activityChangeRules } from "../activity-changes/activity-change-rules";
 import { occurrenceAdapter } from "../occurrences/occurrence-adapter";
 import { occurrenceRepository } from "../occurrences/occurrence-repository";
 import { occurrenceRules } from "../occurrences/occurrence-rules";
@@ -84,10 +87,17 @@ const edit = async ({ activity, changes, now }: EditParams) => {
   const todayRows = occurrenceRules
     .todayToWriteBeforeChange({ activities: [current], occurrences, now, dayEnd, periodStarts })
     .map((occurrence) => occurrenceAdapter.toOccurrenceRow({ ...occurrence, id: createId() }));
+  const fromDay = occurrenceRules.changeFromDay({ activity: current, occurrences, now, dayEnd, periodStarts });
+  const changeRows = activityChangeRules
+    .factChanges({ before: current, after: result.activity })
+    .map((change) =>
+      activityChangeAdapter.toActivityChangeRow({ ...change, id: createId(), activityId: current.id, fromDay, changedAt: now.toISOString() }),
+    );
 
   db.transaction((tx) => {
     occurrenceRepository.insertMany({ rows: todayRows, tx });
     activityRepository.updateInTransaction({ row: activityAdapter.toActivityRow(result.activity), tx });
+    activityChangeRepository.insertMany({ rows: changeRows, tx });
   });
 
   return result.activity;

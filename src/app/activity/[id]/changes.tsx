@@ -14,7 +14,7 @@ import { Text } from "@/shared/components/text";
 export default function ActivityChangesScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { activity, category, isMissing } = useActivityHistory({ activityId: id });
+  const { activity, category, changes, isMissing } = useActivityHistory({ activityId: id });
 
   if (!activity) return <MissingActivity isMissing={isMissing} />;
 
@@ -30,7 +30,7 @@ export default function ActivityChangesScreen() {
           </Text>,
         ]}
       />
-      <ChangeLog activity={activity} />
+      <ChangeLog activity={activity} changes={changes} />
     </Screen>
   );
 }

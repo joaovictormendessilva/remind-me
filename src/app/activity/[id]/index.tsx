@@ -23,7 +23,7 @@ const recentDayCount = 7;
 export default function ActivityDetailsScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { activity, category, history, isMissing } = useActivityHistory({ activityId: id });
+  const { activity, category, changes, history, isMissing } = useActivityHistory({ activityId: id });
 
   if (!activity || !history) return <MissingActivity isMissing={isMissing} />;
 
@@ -59,7 +59,7 @@ export default function ActivityDetailsScreen() {
           <ListRow
             leading={<IconTile icon="history" />}
             title={t("activityDetails.changes")}
-            description={t("activityDetails.changeCount", { count: 1 })}
+            description={t("activityDetails.changeCount", { count: changes.length + 1 })}
             onPress={() => router.push({ pathname: routes.activityChanges, params: { id } })}
           />
         </View>

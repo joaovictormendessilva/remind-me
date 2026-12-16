@@ -2,6 +2,7 @@ import { useNow } from "@/shared/utils/use-now";
 
 import type { ActivityParams } from "../../model/activities/activity-types";
 import { useActivity } from "../../model/activities/use-activity";
+import { useActivityChanges } from "../../model/activity-changes/use-activity-changes";
 import { useCategories } from "../../model/categories/use-categories";
 import { useActivityOccurrences } from "../../model/occurrences/use-activity-occurrences";
 import { defaultSettings } from "../../model/settings/settings-constants";
@@ -13,6 +14,7 @@ export const useActivityHistory = (params: ActivityParams) => {
   const { data: categories = [] } = useCategories();
   const { data: settings = defaultSettings } = useSettings();
   const { data: occurrences = [] } = useActivityOccurrences(params);
+  const { data: changes = [] } = useActivityChanges(params);
   const { data: frozenUntil = null } = useFrozenUntil();
   const now = useNow();
   const activity = activityQuery.data ?? null;
@@ -20,5 +22,5 @@ export const useActivityHistory = (params: ActivityParams) => {
   const { dayEnd, periodStarts } = settings;
   const history = activity && { activity, occurrences, frozenUntil, now, dayEnd, periodStarts };
 
-  return { activity, category, history, isMissing: activityQuery.isSuccess && !activity };
+  return { activity, category, changes, history, isMissing: activityQuery.isSuccess && !activity };
 };
