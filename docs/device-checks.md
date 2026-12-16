@@ -282,3 +282,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** step 2 shows "Done at" with the planned time of that day (the edited time, if it was changed). In step 3 it goes back to "Not done". In step 4 the confirm button stays on and the row shows the chosen time. In step 5 the row shows skipped and the summary counts it. In step 6 the done activity opens nothing, and the period activity shows only "Done at another time" and "Skip this day", with the clock starting at the period start.
 
 **Last result:** 2026-12-14, emulator Android 17: as expected. Yoga with its time changed to 14:55 was done at 14:55, and Tea was done at 23:55 on Sunday while the clock showed 22:15 on Monday. A morning activity opened the clock at 06:00.
+
+## Activity details
+
+**Checks:** "See details" in the sheet opens the summary with the rule and the last 7 days, and its two rows open all occurrences and the change log.
+
+1. On the Today screen, tap an activity and "See details".
+2. Tap "All occurrences". Tap "Show more" if it shows. Go back and tap "Changes".
+3. Open the details of an activity fixed on a past day (done on another day).
+4. Open an activity with a long name, and its occurrences screen. Open one with some weekdays.
+5. Change the app language with `adb shell cmd locale set-app-locales com.joaovictor.planner --locales pt-BR` and turn on dark mode with `adb shell cmd uimode night yes`.
+
+**Expected:** the summary shows the category, the name, the rule, up to 7 days from today back and the two rows with the record count. Each day shows the same status texts as the Today screen and the planned time on the right. All occurrences shows the weeks newest first, and "Show more" adds 2 weeks and only shows when there are older written days. In step 3 the day shows "Recorded on" the day of the fix. In step 4 the long name wraps in the summary title and stays on one line, cut with "…", above the occurrences title. The changes screen shows "Created" with the creation date and the rule.
+
+**Last result:** 2026-12-15, emulator Android 17: as expected. Tea shows 3 days, with Sunday Dec 13 "Recorded on 14/12" and 15:55 on the right. "15 Revisar o relatório trimestral de despesas da equipe" wraps in 3 lines in the summary and is cut on one line in the occurrences screen. Pilates, Monday to Saturday, shows "Seg, Ter, Qua, Qui, Sex, Sáb".

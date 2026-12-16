@@ -158,6 +158,16 @@ O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuári
 - **Log de alterações:** cada atividade tem um "Histórico de alterações" nos detalhes (ex.: "24/11 · horário 08:00 → 09:00"). É a fonte da verdade.
 - O dashboard usa o log só quando ele explica um dado, como uma marcação no gráfico no dia em que o horário mudou.
 
+## Detalhes da atividade
+
+Abre pela linha "Ver detalhes" no grupo Atividade da folha, em qualquer dia. São três telas, para a primeira ter sempre o mesmo tamanho, com poucos ou muitos registros.
+
+- **Resumo:** categoria, nome e a regra atual na pílula: horário e tolerância (ou o período), os dias ("Todo dia" ou os dias da semana na ordem do aparelho) e as datas ("Desde 01/12", "01/12 a 20/12" ou "Em 14/12" para a avulsa). Depois, os últimos 7 dias e duas linhas: "Todas as ocorrências" (com o total de registros) e "Alterações".
+  - Os 7 dias terminam hoje. Numa atividade que já terminou, terminam no último dia dela.
+- **Todas as ocorrências:** agrupadas por semana, da mais recente para trás, começando no primeiro dia da semana do aparelho. Mostra 2 semanas e "Ver mais" acrescenta mais 2, até o início da atividade. Semanas sem nada gravado (antes de o app ser instalado) não aparecem e não contam para o "Ver mais".
+- **Cada dia** mostra o estado com os mesmos detalhes da tela Hoje (feita às, adiada, horário só desta, movida), o horário planejado daquele dia à direita e, quando for o caso, quando foi registrado: "Registrado em 14/12" se foi marcado num dia depois, ou "Registrado às 07:30" se o toque foi depois do horário informado. Dois registros no mesmo dia (um deles movido de outro dia) se separam pelo horário.
+- **Alterações:** por enquanto só a criação ("Criada" com a regra atual). As mudanças de fato entram aqui quando existir a edição.
+
 ## Categorias
 
 O app vem com cinco categorias pré-cadastradas, e o usuário pode criar mais: Saúde, Estudos, Trabalho, Casa e Pessoal, cada uma com uma cor suave.
