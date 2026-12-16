@@ -83,6 +83,10 @@ export default function RootLayout() {
               options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
             />
             <Stack.Screen
+              name="activity/[id]/edit"
+              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            />
+            <Stack.Screen
               name="notification-permission"
               options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
             />

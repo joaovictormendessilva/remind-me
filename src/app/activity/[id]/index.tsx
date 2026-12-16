@@ -6,11 +6,13 @@ import { ActivitySummary } from "@/features/routine/components/activity-details/
 import { MissingActivity } from "@/features/routine/components/activity-details/missing-activity";
 import { OccurrenceList } from "@/features/routine/components/activity-details/occurrence-list";
 import { useActivityHistory } from "@/features/routine/components/activity-details/use-activity-history";
+import { activityRules } from "@/features/routine/model/activities/activity-rules";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { BackButton } from "@/shared/components/back-button";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Card } from "@/shared/components/card";
 import { EmptyState } from "@/shared/components/empty-state";
+import { HeaderButton } from "@/shared/components/header-button";
 import { IconTile } from "@/shared/components/icon-tile";
 import { ListRow } from "@/shared/components/list-row";
 import { Screen } from "@/shared/components/screen";
@@ -31,7 +33,15 @@ export default function ActivityDetailsScreen() {
     <Screen className="gap-4">
       <BackgroundBubbles />
       <BackButton label={t("sheet.back")} onPress={() => router.back()} />
-      <ActivitySummary activity={activity} category={category} />
+      <ActivitySummary
+        activity={activity}
+        category={category}
+        action={
+          activityRules.canEdit(history).ok && (
+            <HeaderButton icon="pencil" label={t("activityActions.edit")} onPress={() => router.push({ pathname: routes.editActivity, params: { id } })} />
+          )
+        }
+      />
       {entries.length > 0 ? (
         <OccurrenceList label={t("activityDetails.lastDays", { count: recentDayCount })} entries={entries} dayEnd={history.dayEnd} />
       ) : (

@@ -42,11 +42,12 @@ const sectionOrder = Object.keys(sectionFields) as SectionName[];
 type ActivityFormProps = {
   title: string;
   initialValues?: ActivityFormValues;
+  isEditing?: boolean;
   onCancel: () => void;
   onSave: (params: NewActivityParams) => void;
 };
 
-export function ActivityForm({ title, initialValues, onCancel, onSave }: ActivityFormProps) {
+export function ActivityForm({ title, initialValues, isEditing = false, onCancel, onSave }: ActivityFormProps) {
   const { t } = useTranslation();
   const { data: settings = defaultSettings } = useSettings();
   const { dayEnd } = settings;
@@ -102,7 +103,7 @@ export function ActivityForm({ title, initialValues, onCancel, onSave }: Activit
     <FormProvider {...form}>
       <Screen
         scrollRef={scrollView}
-        footer={<Button label={t("activityForm.saveActivity")} size="lg" onPress={save} />}
+        footer={<Button label={isEditing ? t("activityForm.saveChanges") : t("activityForm.saveActivity")} size="lg" onPress={save} />}
       >
         <View className="flex-row items-center">
           <Pressable
@@ -147,7 +148,7 @@ export function ActivityForm({ title, initialValues, onCancel, onSave }: Activit
 
           <View onLayout={(event) => saveSectionTop("repetition", event)}>
             <FormSection label={t("activityForm.repetition")}>
-              <RepetitionField today={today} />
+              <RepetitionField today={today} isEditing={isEditing} />
             </FormSection>
           </View>
 

@@ -7,6 +7,8 @@ type CopyValuesParams = {
   today: AppDay;
 };
 
+type EditValuesParams = Pick<CopyValuesParams, "activity">;
+
 export const emptyValues: ActivityFormValues = {
   name: "",
   categoryId: null,
@@ -32,17 +34,31 @@ const repeatValuesOf = ({ activity: { repeat }, today }: CopyValuesParams) => {
   };
 };
 
-export const copyValuesOf = (params: CopyValuesParams): ActivityFormValues => {
-  const { name, categoryId, timing } = params.activity;
+const sameValuesOf = ({ activity: { name, categoryId, timing } }: EditValuesParams) => ({
+  ...emptyValues,
+  name,
+  categoryId,
+  timingKind: timing.kind,
+  ...(timing.kind === "time"
+    ? { time: timing.time, toleranceMinutes: timing.toleranceMinutes }
+    : { period: timing.period }),
+});
+
+export const copyValuesOf = (params: CopyValuesParams): ActivityFormValues => ({
+  ...sameValuesOf(params),
+  ...repeatValuesOf(params),
+});
+
+export const editValuesOf = (params: EditValuesParams): ActivityFormValues => {
+  const { repeat } = params.activity;
+
+  if (repeat.kind === "once") return { ...sameValuesOf(params), repeatKind: repeat.kind, date: repeat.date };
 
   return {
-    ...emptyValues,
-    name,
-    categoryId,
-    timingKind: timing.kind,
-    ...(timing.kind === "time"
-      ? { time: timing.time, toleranceMinutes: timing.toleranceMinutes }
-      : { period: timing.period }),
-    ...repeatValuesOf(params),
+    ...sameValuesOf(params),
+    repeatKind: repeat.kind,
+    weekdays: repeat.kind === "weekdays" ? repeat.weekdays : [],
+    startOn: repeat.startOn,
+    endOn: repeat.endOn,
   };
 };

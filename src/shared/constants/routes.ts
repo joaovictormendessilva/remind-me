@@ -9,6 +9,7 @@ export const routes = {
   activityDetails: "/activity/[id]",
   activityOccurrences: "/activity/[id]/occurrences",
   activityChanges: "/activity/[id]/changes",
+  editActivity: "/activity/[id]/edit",
   notificationPermission: "/notification-permission",
   categories: "/settings/categories",
   catalog: "/catalog",

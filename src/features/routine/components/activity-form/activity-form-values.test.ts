@@ -1,4 +1,4 @@
-import { copyValuesOf } from "./activity-form-values";
+import { copyValuesOf, editValuesOf } from "./activity-form-values";
 import type { Activity } from "../../model/activities/activity-types";
 
 const today = "2026-12-05";
@@ -41,5 +41,29 @@ describe("copyValuesOf, on Saturday Dec 5", () => {
 
     expect(copyValuesOf({ activity: once("2026-12-01"), today })).toMatchObject({ repeatKind: "once", date: today, period: "evening", time: null, toleranceMinutes: 15 });
     expect(copyValuesOf({ activity: once("2026-12-10"), today })).toMatchObject({ date: "2026-12-10" });
+  });
+});
+
+describe("editValuesOf, on Saturday Dec 5", () => {
+  it("keeps the dates of the medicine as they are, also the start on Nov 1", () => {
+    expect(editValuesOf({ activity: medicine })).toEqual({
+      name: "Medicine",
+      categoryId: "health",
+      timingKind: "time",
+      time: "08:00",
+      period: null,
+      toleranceMinutes: 30,
+      repeatKind: "weekdays",
+      date: null,
+      weekdays: [1, 3, 5],
+      startOn: "2026-11-01",
+      endOn: "2027-01-31",
+    });
+  });
+
+  it("keeps a one-off on Dec 10 in the evening, with no start", () => {
+    const once: Activity = { ...medicine, timing: { kind: "period", period: "evening" }, repeat: { kind: "once", date: "2026-12-10" } };
+
+    expect(editValuesOf({ activity: once })).toMatchObject({ repeatKind: "once", date: "2026-12-10", period: "evening", time: null, startOn: null, weekdays: [] });
   });
 });

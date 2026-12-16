@@ -286,6 +286,11 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
     router.push({ pathname: routes.activityDetails, params: { id: entry.activity.id } });
   };
 
+  const editActivity = ({ entry }: EntryParams) => {
+    closeSheet();
+    router.push({ pathname: routes.editActivity, params: { id: entry.activity.id } });
+  };
+
   const duplicate = ({ entry }: EntryParams) => {
     closeSheet();
     router.push({ pathname: routes.newActivity, params: { copyOf: entry.activity.id } });
@@ -584,6 +589,15 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
               description={t("activityActions.detailsHint")}
               disabled={isClosing}
               onPress={() => showDetails({ entry })}
+            />
+          )}
+          {activityActions.includes("edit") && (
+            <ListRow
+              icon="pencil"
+              title={t("activityActions.edit")}
+              description={t("activityActions.editHint")}
+              disabled={isClosing}
+              onPress={() => editActivity({ entry })}
             />
           )}
           {activityActions.includes("duplicate") && (

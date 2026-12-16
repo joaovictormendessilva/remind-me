@@ -176,18 +176,44 @@ describe("activityRules.end, on Saturday Dec 5", () => {
 describe("activityRules.actionsFor, on Saturday Dec 5 at 09:00", () => {
   const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
 
-  it("offers duplicate, end and delete for the medicine", () => {
-    expect(activityRules.actionsFor({ ...params, activity: medicine })).toEqual(["duplicate", "end", "delete"]);
+  it("offers edit, duplicate, end and delete for the medicine", () => {
+    expect(activityRules.actionsFor({ ...params, activity: medicine })).toEqual(["edit", "duplicate", "end", "delete"]);
   });
 
-  it("offers no end for one that starts on Dec 8, or one already ended", () => {
-    expect(activityRules.actionsFor({ ...params, activity: notStarted })).toEqual(["duplicate", "delete"]);
+  it("offers no end for one that starts on Dec 8, and neither edit nor end for one already ended", () => {
+    expect(activityRules.actionsFor({ ...params, activity: notStarted })).toEqual(["edit", "duplicate", "delete"]);
     expect(activityRules.actionsFor({ ...params, activity: { ...medicine, endedOn: "2026-12-03" } })).toEqual(["duplicate", "delete"]);
   });
 
-  it("offers delete for a one-off at 15:00, and only duplicate for one at 08:00", () => {
-    expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["duplicate", "delete"]);
+  it("offers edit and delete for a one-off at 15:00, and only duplicate for one at 08:00", () => {
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["edit", "duplicate", "delete"]);
     expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual(["duplicate"]);
+  });
+});
+
+describe("activityRules.canEdit, on Saturday Dec 5 at 09:00", () => {
+  const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
+  const check = (activity: Activity, occurrences: Occurrence[] = []) => reason(activityRules.canEdit({ ...params, activity, occurrences }));
+
+  it("lets the medicine (Dec 1 to Dec 10) and one that starts on Dec 8 change", () => {
+    expect(check(medicine)).toBe("ok");
+    expect(check(notStarted)).toBe("ok");
+  });
+
+  it("lets one that ends today change, but not one that ended on Dec 4", () => {
+    expect(check({ ...medicine, repeat: { kind: "daily", startOn: "2026-12-01", endOn: saturday } })).toBe("ok");
+    expect(check({ ...medicine, repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-04" } })).toBe("plannedEnd");
+  });
+
+  it("does not let one ended with Encerrar change, even on its last day", () => {
+    expect(check({ ...medicine, endedOn: saturday })).toBe("alreadyEnded");
+  });
+
+  it("lets a one-off at 15:00 change, but not one at 08:00, one done, or one on Dec 4", () => {
+    expect(check(once(saturday))).toBe("ok");
+    expect(check(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("timePassed");
+    expect(check(once(saturday), [row({ activityId: "once", status: "done" })])).toBe("resolved");
+    expect(check(once("2026-12-04"))).toBe("timePassed");
   });
 });
 

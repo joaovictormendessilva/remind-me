@@ -21,9 +21,10 @@ type DateFieldProps = {
   shortcut: DateShortcut;
   minDate: AppDay;
   optional?: boolean;
+  lockedHint?: string;
 };
 
-export function DateField({ label, value, onChange, shortcut, minDate, optional = false }: DateFieldProps) {
+export function DateField({ label, value, onChange, shortcut, minDate, optional = false, lockedHint }: DateFieldProps) {
   const { t, i18n } = useTranslation();
   const sheet = useRef<SheetHandle>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" });
@@ -41,6 +42,8 @@ export function DateField({ label, value, onChange, shortcut, minDate, optional 
     onChange(date);
     sheet.current?.close();
   };
+
+  if (lockedHint) return <ListRow title={label} description={lockedHint} value={shownValue()} />;
 
   return (
     <>

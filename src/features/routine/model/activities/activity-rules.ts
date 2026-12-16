@@ -53,7 +53,7 @@ export type MovePastEnd = {
   moved: Occurrence;
 };
 
-export type ActivityAction = "duplicate" | "end" | "delete";
+export type ActivityAction = "edit" | "duplicate" | "end" | "delete";
 
 export type CountInCategoryParams = {
   activities: Activity[];
@@ -159,10 +159,22 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: CanDel
   return startMinute <= nowMinute ? blocked("timePassed") : allowed;
 };
 
-const actionsFor = (params: CanDeleteOnceParams): ActivityAction[] => {
-  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? ["duplicate", "delete"] : ["duplicate"];
+const canEdit = (params: CanDeleteOnceParams): ActivityCheck => {
+  const { activity } = params;
 
-  return end(params).ok ? ["duplicate", "end", "delete"] : ["duplicate", "delete"];
+  if (activity.repeat.kind === "once") return canDeleteOnce(params);
+  if (activity.endedOn !== null) return blocked("alreadyEnded");
+  if (activity.repeat.endOn !== null && activity.repeat.endOn < todayOf(params)) return blocked("plannedEnd");
+
+  return allowed;
+};
+
+const actionsFor = (params: CanDeleteOnceParams): ActivityAction[] => {
+  const edit = canEdit(params).ok ? ["edit" as const] : [];
+
+  if (params.activity.repeat.kind === "once") return canDeleteOnce(params).ok ? [...edit, "duplicate", "delete"] : ["duplicate"];
+
+  return end(params).ok ? [...edit, "duplicate", "end", "delete"] : [...edit, "duplicate", "delete"];
 };
 
 const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
@@ -170,6 +182,7 @@ const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
 
 export const activityRules = {
   actionsFor,
+  canEdit,
   checkDates,
   checkOnceDate,
   end,

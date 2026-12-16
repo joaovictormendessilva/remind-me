@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PageHeader } from "@/shared/components/page-header";
@@ -11,9 +12,10 @@ import type { Category } from "../../model/categories/category-types";
 type ActivitySummaryProps = {
   activity: Activity;
   category?: Category;
+  action?: ReactNode;
 };
 
-export function ActivitySummary({ activity, category }: ActivitySummaryProps) {
+export function ActivitySummary({ activity, category, action }: ActivitySummaryProps) {
   const { t } = useTranslation();
   const ruleParts = useRuleParts();
 
@@ -23,6 +25,7 @@ export function ActivitySummary({ activity, category }: ActivitySummaryProps) {
         label={category ? t("activityDetails.kindIn", { category: category.name }) : t("activityDetails.kind")}
         labelIcon={category?.icon ?? "tag"}
         title={activity.name}
+        action={action}
       />
       <SummaryPill
         parts={ruleParts({ activity }).map((part) => (
