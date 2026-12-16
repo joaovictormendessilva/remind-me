@@ -530,3 +530,54 @@ describe("occurrenceRules.editFieldsOf", () => {
     expect(occurrenceRules.editFieldsOf({ entry: entryOf(null, { kind: "period", period: "afternoon" }) })).toEqual({ time: null, period: "afternoon", timeEditedAt: null });
   });
 });
+
+describe("occurrenceRules.recordedNoteOf, for the 07:00 walk on Sunday Dec 13", () => {
+  const sunday = "2026-12-13";
+  const at = (date: CalendarDate, time: ClockTime) => clock(date, time).toISOString();
+  const walk = (changes: Partial<Occurrence>) => row({ day: sunday, originDay: sunday, ...changes });
+  const noteOf = (occurrence: Occurrence, dayEnd = "00:00") => occurrenceRules.recordedNoteOf({ occurrence, dayEnd });
+
+  it("says it was recorded at 07:30 when done at 07:00 was marked at 07:30", () => {
+    const occurrence = walk({ status: "done", confirmedAt: at(sunday, "07:00"), recordedAt: at(sunday, "07:30") });
+
+    expect(noteOf(occurrence)).toEqual({ kind: "later", time: "07:30" });
+  });
+
+  it("says nothing when it was marked done at the moment it was done", () => {
+    const occurrence = walk({ status: "done", confirmedAt: at(sunday, "07:05"), recordedAt: at(sunday, "07:05") });
+
+    expect(noteOf(occurrence)).toBeNull();
+  });
+
+  it("says it was recorded on Dec 14 when Sunday was fixed on Monday", () => {
+    const occurrence = walk({ status: "done", confirmedAt: at(sunday, "07:00"), recordedAt: at("2026-12-14", "22:10") });
+
+    expect(noteOf(occurrence)).toEqual({ kind: "otherDay", day: "2026-12-14" });
+  });
+
+  it("says it was recorded on Dec 14 for a skip fixed on Monday", () => {
+    expect(noteOf(walk({ status: "skipped", recordedAt: at("2026-12-14", "22:10") }))).toEqual({ kind: "otherDay", day: "2026-12-14" });
+  });
+
+  it("says nothing for a skip on the same day", () => {
+    expect(noteOf(walk({ status: "skipped", recordedAt: at(sunday, "06:50") }))).toBeNull();
+  });
+
+  it("says nothing for a skip made days before, on Friday Dec 11", () => {
+    expect(noteOf(walk({ status: "skipped", recordedAt: at("2026-12-11", "20:00") }))).toBeNull();
+  });
+
+  it("says nothing for a walk done at 07:00 with no record time saved", () => {
+    expect(noteOf(walk({ status: "done", confirmedAt: at(sunday, "07:00"), recordedAt: null }))).toBeNull();
+  });
+
+  it("says nothing for a walk that was not done", () => {
+    expect(noteOf(walk({ status: "notDone" }))).toBeNull();
+  });
+
+  it("counts 01:00 on Monday as still Sunday when the day ends at 03:00", () => {
+    const occurrence = walk({ status: "done", confirmedAt: at(sunday, "23:00"), recordedAt: at("2026-12-14", "01:00") });
+
+    expect(noteOf(occurrence, "03:00")).toEqual({ kind: "later", time: "01:00" });
+  });
+});

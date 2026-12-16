@@ -22,3 +22,7 @@ export type Activity = {
 };
 
 export type NewActivityParams = Omit<Activity, "id" | "createdAt" | "endedOn">;
+
+export type ActivityParams = {
+  activityId: string;
+};

@@ -18,7 +18,7 @@ import { dayTextContext } from "./day-text-context";
 import { DoneTimeStep } from "./done-time-step";
 import { EditPeriodStep } from "./edit-period-step";
 import { EditTimeStep } from "./edit-time-step";
-import { EntryMeta } from "./entry-meta";
+import { EntryMeta } from "../entry-meta";
 import { PostponeStep } from "./postpone-step";
 import { RemoveActivityStep } from "./remove-activity-step";
 import { RescheduleDayStep } from "./reschedule-day-step";
@@ -279,6 +279,11 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
         },
       },
     );
+  };
+
+  const showDetails = ({ entry }: EntryParams) => {
+    closeSheet();
+    router.push({ pathname: routes.activityDetails, params: { id: entry.activity.id } });
   };
 
   const duplicate = ({ entry }: EntryParams) => {
@@ -571,6 +576,15 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
                 {t("activityActions.group")}
               </Text>
             </View>
+          )}
+          {activityActions.length > 0 && (
+            <ListRow
+              icon="list"
+              title={t("activityActions.details")}
+              description={t("activityActions.detailsHint")}
+              disabled={isClosing}
+              onPress={() => showDetails({ entry })}
+            />
           )}
           {activityActions.includes("duplicate") && (
             <ListRow

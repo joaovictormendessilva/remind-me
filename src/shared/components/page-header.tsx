@@ -20,9 +20,11 @@ export function PageHeader({ label, labelIcon, title, action }: PageHeaderProps)
       <View className="flex-1 gap-0.5">
         <View className="flex-row items-center gap-1.5">
           <Icon name={labelIcon} size="sm" color="accent" />
-          <Text variant="small-strong" color="accent">
-            {label.toLocaleUpperCase(i18n.language)}
-          </Text>
+          <View className="shrink">
+            <Text variant="small-strong" color="accent" numberOfLines={1}>
+              {label.toLocaleUpperCase(i18n.language)}
+            </Text>
+          </View>
         </View>
         <Text variant="display">{title}</Text>
       </View>

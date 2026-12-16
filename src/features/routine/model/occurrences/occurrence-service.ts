@@ -9,7 +9,7 @@ import { occurrenceRules } from "./occurrence-rules";
 import type { EditFields, Occurrence, PostponeFields } from "./occurrence-types";
 import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
-import type { Activity } from "../activities/activity-types";
+import type { Activity, ActivityParams } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import { settingsRepository } from "../settings/settings-repository";
 import { settingsService } from "../settings/settings-service";
@@ -135,6 +135,11 @@ const listByDay = async ({ day }: ListByDayParams) => {
 
 const listBetween = async (params: ListBetweenParams) => {
   const rows = await occurrenceRepository.findShownBetween(params);
+  return rows.map(occurrenceAdapter.toOccurrence);
+};
+
+const listByActivity = async ({ activityId }: ActivityParams) => {
+  const rows = await occurrenceRepository.findByActivity({ activityId });
   return rows.map(occurrenceAdapter.toOccurrence);
 };
 
@@ -337,6 +342,7 @@ const writePastDays = async ({ now }: WritePastDaysParams) => {
 export const occurrenceService = {
   listByDay,
   listBetween,
+  listByActivity,
   listDoneEarlyOn,
   confirm,
   doneEarly,

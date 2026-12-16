@@ -39,6 +39,13 @@ export type ActionsForParams = {
   today: AppDay;
 };
 
+export type RecordedNoteParams = {
+  occurrence: Occurrence;
+  dayEnd: ClockTime;
+};
+
+export type RecordedNoteResult = { kind: "otherDay"; day: AppDay } | { kind: "later"; time: ClockTime } | null;
+
 export type FirstDoneTimeParams = {
   timing: ActivityTiming;
   day: AppDay;
@@ -232,6 +239,22 @@ const editFieldsOf = ({ entry }: EntryFieldsParams): EditFields => ({
   timeEditedAt: entry.occurrence?.timeEditedAt ?? null,
 });
 
+const recordedNoteOf = ({ occurrence, dayEnd }: RecordedNoteParams): RecordedNoteResult => {
+  const { recordedAt, confirmedAt, day } = occurrence;
+
+  if (!recordedAt) return null;
+
+  const recorded = new Date(recordedAt);
+  const recordedDay = scheduleRules.toAppDay({ moment: recorded, dayEnd });
+
+  if (recordedDay > day) return { kind: "otherDay", day: recordedDay };
+  if (!confirmedAt) return null;
+
+  const minutesApart = Math.abs(recorded.getTime() - new Date(confirmedAt).getTime()) / (60 * 1000);
+
+  return minutesApart >= 1 ? { kind: "later", time: clockTimeOf(recorded) } : null;
+};
+
 export const occurrenceRules = {
   actionsFor,
   doneEarlyOn,
@@ -243,6 +266,7 @@ export const occurrenceRules = {
   pastDaysToWrite,
   postponeFieldsOf,
   postponeTime,
+  recordedNoteOf,
   toNewOccurrence,
   todayToWriteBeforeChange,
 };

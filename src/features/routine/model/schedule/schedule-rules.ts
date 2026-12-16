@@ -1,12 +1,15 @@
 import {
   addDays,
   calendarDateOf,
+  daysPerWeek,
   minutesPerDay,
   parseClockTime,
   toClockTime,
   toLocalDate,
   weekdayOf,
+  weekOf,
   type ClockTime,
+  type WeekdayIndex,
 } from "@/shared/utils/date-time";
 
 import type { OccurrenceStatus } from "./schedule-types";
@@ -63,6 +66,38 @@ export type DaysWithEntriesParams = Omit<DaySectionsParams, "day"> & {
 };
 
 export type CategoriesByDay = Record<AppDay, (string | null)[]>;
+
+export type ActivityHistoryParams = Omit<DaySectionsParams, "activities" | "day"> & {
+  activity: Activity;
+};
+
+export type ActivityWeeksParams = ActivityHistoryParams & {
+  firstWeekday: WeekdayIndex;
+  weekCount: number;
+};
+
+export type RecentEntriesParams = ActivityHistoryParams & {
+  dayCount: number;
+};
+
+type DatedEntriesParams = ActivityHistoryParams & {
+  days: AppDay[];
+};
+
+export type DatedEntry = DayEntry & {
+  day: AppDay;
+};
+
+export type ActivityWeek = {
+  first: AppDay;
+  last: AppDay;
+  entries: DatedEntry[];
+};
+
+export type ActivityWeeksResult = {
+  weeks: ActivityWeek[];
+  hasMore: boolean;
+};
 
 export type DayEntry = {
   activity: Activity;
@@ -263,6 +298,54 @@ const categoriesByDay = ({ days, ...params }: DaysWithEntriesParams): Categories
     }),
   );
 
+const firstDayOf = ({ repeat }: Activity) => (repeat.kind === "once" ? repeat.date : repeat.startOn);
+
+const shownSpanOf = ({ activity, ...params }: ActivityHistoryParams) => {
+  const today = toAppDay({ moment: params.now, dayEnd: params.dayEnd });
+  const ownRows = params.occurrences.filter(({ activityId }) => activityId === activity.id);
+  const movedDays = ownRows.filter(({ rescheduledFromId }) => rescheduledFromId !== null).map(({ day }) => day);
+  const plannedFirst = firstDayOf(activity);
+  const firstCalculated = params.frozenUntil && plannedFirst <= params.frozenUntil ? addDays(params.frozenUntil, 1) : plannedFirst;
+  const plannedLast = activity.repeat.kind === "once" ? activity.repeat.date : lastDayOf(activity);
+  const firstDay = [firstCalculated, ...ownRows.map(({ day }) => day)].sort()[0];
+  const lastDay = plannedLast && [plannedLast, ...movedDays].sort().reverse()[0];
+  const newestDay = lastDay && lastDay < today ? lastDay : today;
+
+  return { firstDay, newestDay };
+};
+
+const datedEntriesOn = ({ activity, days, ...params }: DatedEntriesParams): DatedEntry[] =>
+  days.flatMap((day) => dayEntries({ ...params, activities: [activity], day }).map((entry) => ({ ...entry, day })));
+
+const activityWeeks = ({ firstWeekday, weekCount, ...params }: ActivityWeeksParams): ActivityWeeksResult => {
+  const { firstDay, newestDay } = shownSpanOf(params);
+  const weekDays = Array.from({ length: weekCount }, (_, index) => weekOf(addDays(newestDay, -daysPerWeek * index), firstWeekday));
+  const weeks = weekDays
+    .map((days) => ({
+      first: days[0],
+      last: days[days.length - 1],
+      entries: datedEntriesOn({ ...params, days: [...days].reverse().filter((day) => day <= newestDay && day >= firstDay) }),
+    }))
+    .filter(({ entries }) => entries.length > 0);
+  const oldestShown = weekDays[weekDays.length - 1][0];
+
+  return { weeks, hasMore: oldestShown > firstDay };
+};
+
+const shownDaysOf = (params: ActivityHistoryParams) => {
+  const { firstDay, newestDay } = shownSpanOf(params);
+  const days: AppDay[] = [];
+
+  for (let day = newestDay; day >= firstDay; day = addDays(day, -1)) days.push(day);
+
+  return days;
+};
+
+const recentEntries = ({ dayCount, ...params }: RecentEntriesParams): DatedEntry[] =>
+  datedEntriesOn({ ...params, days: shownDaysOf(params).slice(0, dayCount) });
+
+const entryCount = (params: ActivityHistoryParams) => datedEntriesOn({ ...params, days: shownDaysOf(params) }).length;
+
 export const scheduleRules = {
   toAppDay,
   momentOf,
@@ -277,4 +360,7 @@ export const scheduleRules = {
   daySections,
   daysWithEntries,
   categoriesByDay,
+  activityWeeks,
+  recentEntries,
+  entryCount,
 };

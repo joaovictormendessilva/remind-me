@@ -583,3 +583,205 @@ describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday
     expect(Object.keys(scheduleRules.categoriesByDay({ ...base, days: week, activities: [walk], occurrences: [] }))).toEqual(week);
   });
 });
+
+describe("scheduleRules.activityWeeks, the 07:00 walk since Dec 1, on Monday Dec 14 at 10:00", () => {
+  const today = "2026-12-14";
+  const walk: Activity = {
+    id: "walk",
+    name: "Walk",
+    categoryId: "health",
+    timing: { kind: "time", time: "07:00", toleranceMinutes: 15 },
+    repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+    createdAt: "2026-12-01T10:00:00.000Z",
+    endedOn: null,
+  };
+  const row = (day: AppDay, changes: Partial<Occurrence> = {}): Occurrence => ({
+    id: `walk-${day}`,
+    activityId: "walk",
+    originDay: day,
+    day,
+    plannedTime: "07:00",
+    plannedPeriod: null,
+    time: "07:00",
+    period: null,
+    status: "notDone",
+    confirmedAt: null,
+    confirmedTz: null,
+    recordedAt: null,
+    postponeCount: 0,
+    rescheduledFromId: null,
+    timeEditedAt: null,
+    doneEarly: false,
+    ...changes,
+  });
+  const daysFrom = (first: number, last: number) =>
+    Array.from({ length: last - first + 1 }, (_, index) => `2026-12-${String(first + index).padStart(2, "0")}`);
+  const written = daysFrom(1, 13).map((day) => row(day));
+  const base = {
+    activity: walk,
+    occurrences: written,
+    now: clock(today, "10:00"),
+    dayEnd: "00:00",
+    periodStarts: defaultPeriodStarts,
+    frozenUntil: "2026-12-13",
+    firstWeekday: 0 as const,
+    weekCount: 2,
+  };
+  const daysOf = (weeks: { entries: { day: AppDay }[] }[]) => weeks.map(({ entries }) => entries.map(({ day }) => day));
+
+  it("shows this week from Sunday Dec 13 and last week from Sunday Dec 6, newest day first", () => {
+    const { weeks } = scheduleRules.activityWeeks(base);
+
+    expect(weeks.map(({ first, last }) => [first, last])).toEqual([
+      ["2026-12-13", "2026-12-19"],
+      ["2026-12-06", "2026-12-12"],
+    ]);
+    expect(daysOf(weeks)).toEqual([[today, "2026-12-13"], daysFrom(6, 12).reverse()]);
+  });
+
+  it("shows today's walk, with no saved row, as late at 10:00", () => {
+    const [thisWeek] = scheduleRules.activityWeeks(base).weeks;
+
+    expect(thisWeek.entries[0]).toMatchObject({ day: today, occurrence: null, status: "late" });
+  });
+
+  it("keeps the saved status of a past day", () => {
+    const done = row("2026-12-13", { status: "done", confirmedAt: clock("2026-12-13", "07:05").toISOString() });
+    const [thisWeek] = scheduleRules.activityWeeks({ ...base, occurrences: [done] }).weeks;
+
+    expect(thisWeek.entries[1]).toMatchObject({ day: "2026-12-13", status: "done", occurrence: done });
+  });
+
+  it("has more to show with 2 weeks, and nothing more with 3, because the walk started on Tuesday Dec 1", () => {
+    expect(scheduleRules.activityWeeks(base).hasMore).toBe(true);
+
+    const { weeks, hasMore } = scheduleRules.activityWeeks({ ...base, weekCount: 3 });
+
+    expect(hasMore).toBe(false);
+    expect(daysOf(weeks)[2]).toEqual(daysFrom(1, 5).reverse());
+  });
+
+  it("has nothing more when the walk started on Sunday Dec 6, the first day of last week", () => {
+    const fromDec6: Activity = { ...walk, repeat: { kind: "daily", startOn: "2026-12-06", endOn: null } };
+
+    expect(scheduleRules.activityWeeks({ ...base, activity: fromDec6, occurrences: written.slice(5) }).hasMore).toBe(false);
+  });
+
+  it("starts the week on Monday Dec 14 when the phone starts weeks on Monday", () => {
+    const { weeks } = scheduleRules.activityWeeks({ ...base, firstWeekday: 1 });
+
+    expect(weeks.map(({ first }) => first)).toEqual([today, "2026-12-07"]);
+  });
+
+  it("leaves out a week with nothing written, like days before the app was installed", () => {
+    const { weeks, hasMore } = scheduleRules.activityWeeks({ ...base, occurrences: [] });
+
+    expect(daysOf(weeks)).toEqual([[today]]);
+    expect(hasMore).toBe(false);
+  });
+
+  it("has nothing more before Dec 6 when rows start on Saturday Dec 12, for a walk set to start on Nov 12", () => {
+    const backdated: Activity = { ...walk, repeat: { kind: "daily", startOn: "2026-11-12", endOn: null } };
+    const { weeks, hasMore } = scheduleRules.activityWeeks({ ...base, activity: backdated, occurrences: written.slice(11) });
+
+    expect(daysOf(weeks)).toEqual([[today, "2026-12-13"], ["2026-12-12"]]);
+    expect(hasMore).toBe(false);
+  });
+
+  it("shows Dec 10 as moved, with the new day Dec 16, for a walk moved ahead", () => {
+    const origin = row("2026-12-10", { status: "rescheduled" });
+    const moved = row("2026-12-16", { id: "moved", originDay: "2026-12-10", status: "pending", rescheduledFromId: origin.id });
+    const occurrences = written.map((occurrence) => (occurrence.day === "2026-12-10" ? origin : occurrence)).concat(moved);
+    const [, lastWeek] = scheduleRules.activityWeeks({ ...base, occurrences }).weeks;
+    const dec10 = lastWeek.entries.find(({ day }) => day === "2026-12-10");
+
+    expect(dec10).toMatchObject({ status: "rescheduled", moved: { day: "2026-12-16" } });
+  });
+
+  it("starts at the week of Thursday Dec 3 for a walk ended on Dec 3", () => {
+    const { weeks, hasMore } = scheduleRules.activityWeeks({ ...base, activity: { ...walk, endedOn: "2026-12-03" } });
+
+    expect(weeks.map(({ first }) => first)).toEqual(["2026-11-29"]);
+    expect(daysOf(weeks)).toEqual([daysFrom(1, 3).reverse()]);
+    expect(hasMore).toBe(false);
+  });
+
+  it("starts at the week of Saturday Dec 5 for a walk set to end on Dec 5", () => {
+    const { weeks } = scheduleRules.activityWeeks({ ...base, activity: { ...walk, repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-05" } } });
+
+    expect(daysOf(weeks)).toEqual([daysFrom(1, 5).reverse()]);
+  });
+
+  it("shows only Wednesday Dec 2 for a walk done once on Dec 2", () => {
+    const once: Activity = { ...walk, repeat: { kind: "once", date: "2026-12-02" } };
+    const { weeks } = scheduleRules.activityWeeks({ ...base, activity: once, occurrences: [row("2026-12-02")] });
+
+    expect(daysOf(weeks)).toEqual([["2026-12-02"]]);
+  });
+
+  it("shows Dec 2 and the new day Wednesday Dec 9 for a walk once on Dec 2 moved to Dec 9", () => {
+    const once: Activity = { ...walk, repeat: { kind: "once", date: "2026-12-02" } };
+    const origin = row("2026-12-02", { status: "rescheduled" });
+    const moved = row("2026-12-09", { id: "moved", originDay: "2026-12-02", rescheduledFromId: origin.id });
+    const { weeks } = scheduleRules.activityWeeks({ ...base, activity: once, occurrences: [origin, moved] });
+
+    expect(daysOf(weeks)).toEqual([["2026-12-09"], ["2026-12-02"]]);
+  });
+
+  it("shows Monday Nov 30 for a walk from Dec 1 moved back to Nov 30", () => {
+    const origin = row("2026-12-01", { status: "rescheduled" });
+    const moved = row("2026-11-30", { id: "moved", originDay: "2026-12-01", rescheduledFromId: origin.id });
+    const occurrences = written.map((occurrence) => (occurrence.day === "2026-12-01" ? origin : occurrence)).concat(moved);
+    const { weeks } = scheduleRules.activityWeeks({ ...base, occurrences, weekCount: 3 });
+
+    expect(daysOf(weeks)[2]).toEqual(["2026-12-05", "2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01", "2026-11-30"]);
+  });
+
+  it("shows nothing yet for a walk that starts on Friday Dec 18", () => {
+    const later: Activity = { ...walk, repeat: { kind: "daily", startOn: "2026-12-18", endOn: null } };
+
+    expect(scheduleRules.activityWeeks({ ...base, activity: later, occurrences: [] })).toEqual({ weeks: [], hasMore: false });
+  });
+
+  it("shows the last 7 days, Tuesday Dec 8 to today, newest first", () => {
+    const entries = scheduleRules.recentEntries({ ...base, dayCount: 7 });
+
+    expect(entries.map(({ day }) => day)).toEqual(daysFrom(8, 14).reverse());
+  });
+
+  it("counts all 14 days since Dec 1 in the total", () => {
+    expect(scheduleRules.entryCount(base)).toBe(14);
+  });
+
+  it("shows only Dec 1 to Dec 3 for a walk ended on Dec 3", () => {
+    const ended = { ...base, activity: { ...walk, endedOn: "2026-12-03" } };
+
+    expect(scheduleRules.recentEntries({ ...ended, dayCount: 7 }).map(({ day }) => day)).toEqual(daysFrom(1, 3).reverse());
+    expect(scheduleRules.entryCount(ended)).toBe(3);
+  });
+
+  it("shows two rows on Friday Dec 11 when Thursday Dec 10 was moved to it", () => {
+    const origin = row("2026-12-10", { status: "rescheduled" });
+    const moved = row("2026-12-11", { id: "moved", originDay: "2026-12-10", rescheduledFromId: origin.id, time: "18:00" });
+    const occurrences = written.map((occurrence) => (occurrence.day === "2026-12-10" ? origin : occurrence)).concat(moved);
+    const entries = scheduleRules.recentEntries({ ...base, occurrences, dayCount: 7 });
+
+    expect(entries.filter(({ day }) => day === "2026-12-11")).toHaveLength(2);
+    expect(scheduleRules.entryCount({ ...base, occurrences })).toBe(15);
+  });
+
+  it("shows nothing for a walk that starts on Friday Dec 18", () => {
+    const later: Activity = { ...walk, repeat: { kind: "daily", startOn: "2026-12-18", endOn: null } };
+
+    expect(scheduleRules.recentEntries({ ...base, activity: later, occurrences: [], dayCount: 7 })).toEqual([]);
+    expect(scheduleRules.entryCount({ ...base, activity: later, occurrences: [] })).toBe(0);
+  });
+
+  it("leaves out the rows of another activity on the same days", () => {
+    const tea = daysFrom(6, 13).map((day) => row(day, { id: `tea-${day}`, activityId: "tea" }));
+    const { weeks } = scheduleRules.activityWeeks({ ...base, occurrences: [...written, ...tea] });
+
+    expect(weeks.flatMap(({ entries }) => entries).every(({ activity }) => activity.id === "walk")).toBe(true);
+    expect(daysOf(weeks)[1]).toHaveLength(7);
+  });
+});
