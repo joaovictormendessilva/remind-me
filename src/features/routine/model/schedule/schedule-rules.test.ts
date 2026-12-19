@@ -698,6 +698,13 @@ describe("scheduleRules.activityWeeks, the 07:00 walk since Dec 1, on Monday Dec
     expect(dec10).toMatchObject({ status: "rescheduled", moved: { day: "2026-12-16" } });
   });
 
+  it("has nothing more for a walk set to start on Sunday Dec 13, the last written day, with no row on that day", () => {
+    const lateStart: Activity = { ...walk, repeat: { kind: "daily", startOn: "2026-12-13", endOn: null } };
+    const { hasMore } = scheduleRules.activityWeeks({ ...base, activity: lateStart, occurrences: [], firstWeekday: 1, weekCount: 1 });
+
+    expect(hasMore).toBe(false);
+  });
+
   it("starts at the week of Thursday Dec 3 for a walk ended on Dec 3", () => {
     const { weeks, hasMore } = scheduleRules.activityWeeks({ ...base, activity: { ...walk, endedOn: "2026-12-03" } });
 
@@ -710,6 +717,12 @@ describe("scheduleRules.activityWeeks, the 07:00 walk since Dec 1, on Monday Dec
     const { weeks } = scheduleRules.activityWeeks({ ...base, activity: { ...walk, repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-05" } } });
 
     expect(daysOf(weeks)).toEqual([daysFrom(1, 5).reverse()]);
+  });
+
+  it("starts at today for a walk set to end on Thursday Dec 31", () => {
+    const { weeks } = scheduleRules.activityWeeks({ ...base, activity: { ...walk, repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-31" } } });
+
+    expect(daysOf(weeks)).toEqual([[today, "2026-12-13"], daysFrom(6, 12).reverse()]);
   });
 
   it("shows only Wednesday Dec 2 for a walk done once on Dec 2", () => {

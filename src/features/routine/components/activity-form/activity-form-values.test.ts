@@ -30,6 +30,12 @@ describe("copyValuesOf, on Saturday Dec 5", () => {
     });
   });
 
+  it("keeps an end on Dec 5, which is today", () => {
+    const endsToday: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-11-01", endOn: today } };
+
+    expect(copyValuesOf({ activity: endsToday, today })).toMatchObject({ startOn: today, endOn: today });
+  });
+
   it("leaves out an end on Dec 3, which already passed", () => {
     const ended: Activity = { ...medicine, repeat: { kind: "daily", startOn: "2026-11-01", endOn: "2026-12-03" } };
 

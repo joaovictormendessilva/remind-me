@@ -567,6 +567,12 @@ describe("occurrenceRules.recordedNoteOf, for the 07:00 walk on Sunday Dec 13", 
     expect(noteOf(occurrence)).toEqual({ kind: "later", time: "07:30" });
   });
 
+  it("says it was recorded at 07:01 when done at 07:00 was marked one minute later", () => {
+    const occurrence = walk({ status: "done", confirmedAt: at(sunday, "07:00"), recordedAt: at(sunday, "07:01") });
+
+    expect(noteOf(occurrence)).toEqual({ kind: "later", time: "07:01" });
+  });
+
   it("says nothing when it was marked done at the moment it was done", () => {
     const occurrence = walk({ status: "done", confirmedAt: at(sunday, "07:05"), recordedAt: at(sunday, "07:05") });
 
