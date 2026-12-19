@@ -148,14 +148,19 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 
 O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuário "conserte" o histórico ajustando a regra depois.
 
+- **Onde editar:** "Editar atividade" no grupo Atividade da folha, abaixo de "Ver detalhes", e o lápis no topo dos detalhes. O formulário é o mesmo da criação, já preenchido, com "Salvar alterações".
+- **Quem pode ser editada:** uma recorrente enquanto não foi encerrada e o fim dela não passou. Uma avulsa só enquanto o horário dela não passou, como para excluir.
+- **O tipo de repetição fica fixo:** uma avulsa não vira recorrente, nem o contrário. Uma recorrente só troca entre "Todo dia" e dias da semana. Para mudar o tipo, existe "Duplicar".
+
 | Tipo | Campos | Efeito da mudança |
 | --- | --- | --- |
 | Fatos | Horário, período, dias da semana, tolerância, início, fim | Vale daqui para frente. Passado intacto. Registrada no log |
 | Rótulos | Nome, categoria, cor | Vale para todo o histórico, porque só muda a exibição |
 
 - **Quando a mudança vale:** a ocorrência de hoje usa o valor novo só se estiver pendente e o horário dela ainda não tiver passado. Se ela já foi resolvida, ou se o horário já passou, fica como está. Para mudar só a ocorrência de hoje, existe "Editar só esta".
+  - Nesse caso, o topo do formulário avisa: "Hoje já passou do horário. Mudanças de horário, dias e datas valem a partir de amanhã, 17/12."
 - **Início e fim:** o início só muda enquanto a atividade não começou, e sempre para hoje ou depois. Depois que ela começou, os dias passados já estão gravados, então o início fica fixo. O fim não pode ser antes de hoje. Para parar uma atividade, existe "Encerrar".
-- **Log de alterações:** cada atividade tem um "Histórico de alterações" nos detalhes (ex.: "24/11 · horário 08:00 → 09:00"). É a fonte da verdade.
+- **Log de alterações:** cada mudança de fato salva uma linha com o dia em que passa a valer, o campo, o valor antigo e o novo (ex.: "17/12 · Período · Manhã → Noite"). Mudar nome ou categoria não entra no log. É a fonte da verdade.
 - O dashboard usa o log só quando ele explica um dado, como uma marcação no gráfico no dia em que o horário mudou.
 
 ## Detalhes da atividade
@@ -166,7 +171,7 @@ Abre pela linha "Ver detalhes" no grupo Atividade da folha, em qualquer dia. Sã
   - Os 7 dias terminam hoje. Numa atividade que já terminou, terminam no último dia dela.
 - **Todas as ocorrências:** agrupadas por semana, da mais recente para trás, começando no primeiro dia da semana do aparelho. Mostra 2 semanas e "Ver mais" acrescenta mais 2, até o início da atividade. Semanas sem nada gravado (antes de o app ser instalado) não aparecem e não contam para o "Ver mais".
 - **Cada dia** mostra o estado com os mesmos detalhes da tela Hoje (feita às, adiada, horário só desta, movida), o horário planejado daquele dia à direita e, quando for o caso, quando foi registrado: "Registrado em 14/12" se foi marcado num dia depois, ou "Registrado às 07:30" se o toque foi depois do horário informado. Dois registros no mesmo dia (um deles movido de outro dia) se separam pelo horário.
-- **Alterações:** por enquanto só a criação ("Criada" com a regra atual). As mudanças de fato entram aqui quando existir a edição.
+- **Alterações:** as mudanças de fato, da mais recente para trás, cada uma com o dia em que passa a valer e "antes → depois". Por último, "Criada" com a data da criação e a regra que a atividade tinha ao ser criada. Só a tolerância mudar aparece como "Tolerância · 15 min → 5 min".
 
 ## Categorias
 

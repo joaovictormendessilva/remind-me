@@ -219,13 +219,18 @@ occurrences                                 → every past day, and today only w
 
 settings                                    → periods, day end, week start, frozen_until
   key, value (JSON)
+
+activity_changes                            → the change log, one row per changed fact
+  id, activity_id (indexed), from_day (the first app day with the new value), changed_at,
+  field ('timing' | 'days' | 'date' | 'start' | 'end'), old_value / new_value (JSON)
 ```
 
 - Column names follow the model (`repeat_kind` for `repeat.kind`, `timing_kind` for `timing.kind`), so the adapter only joins and splits them.
 - The postponed time is `time`, not `current_time`: `CURRENT_TIME` is a SQLite keyword that returns the clock time.
 - "Late" is never stored: it depends on the current time, so it is always calculated.
-- **Database rules:** deleting an activity deletes its occurrences (`cascade`). Deleting a category sets `category_id` to null (`set null`). A unique index on `(activity_id, origin_day)`, for rows that do not come from a reschedule, keeps a past day from being written twice.
-- **Later tables (Phase 7, with the details screen):** `occurrence_events` (id, occurrence_id, type, at, tz, payload JSON) for the details and undo, and `activity_changes` (id, activity_id, at, field, old_value, new_value) for the change log.
+- **Database rules:** deleting an activity deletes its occurrences and its changes (`cascade`). Deleting a category sets `category_id` to null (`set null`). A unique index on `(activity_id, origin_day)`, for rows that do not come from a reschedule, keeps a past day from being written twice.
+- **The rule at creation is not stored:** it comes from the current rule, undoing each change from the newest to the oldest.
+- **Later table:** `occurrence_events` (id, occurrence_id, type, at, tz, payload JSON) for the details and undo.
 
 **Past days are written, today and later are calculated.** A day that has ended is written to `occurrences` with its final state, using the rule that was in force. Today and the future are calculated from the current rule, and a row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early).
 

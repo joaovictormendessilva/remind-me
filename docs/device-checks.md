@@ -296,3 +296,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the summary shows the category, the name, the rule, up to 7 days from today back and the two rows with the record count. Each day shows the same status texts as the Today screen and the planned time on the right. All occurrences shows the weeks newest first, and "Show more" adds 2 weeks and only shows when there are older written days. In step 3 the day shows "Recorded on" the day of the fix. In step 4 the long name wraps in the summary title and stays on one line, cut with "…", above the occurrences title. The changes screen shows "Created" with the creation date and the rule.
 
 **Last result:** 2026-12-15, emulator Android 17: as expected. Tea shows 3 days, with Sunday Dec 13 "Recorded on 14/12" and 15:55 on the right. "15 Revisar o relatório trimestral de despesas da equipe" wraps in 3 lines in the summary and is cut on one line in the occurrences screen. Pilates, Monday to Saturday, shows "Seg, Ter, Qua, Qui, Sex, Sáb".
+
+## Editing an activity
+
+**Checks:** an edit changes today and later, never the past. The form tells when the edit counts from tomorrow, and each change of fact goes to the change log.
+
+1. Set the clock after the morning: `adb shell date 121522252026` (Dec 15, 22:25). Tap a morning activity not done today and "Edit activity". Change the period to Afternoon and save.
+2. Open a one-off for tomorrow from its sheet, change the period and the name, and save.
+3. Create a daily activity that starts in 3 days. Edit it and move the start to tomorrow. Then edit an activity that already started.
+4. Set the clock to the next morning: `adb shell date 121607412026`. Edit an activity whose morning time already passed, and one in the afternoon. Change the first one to Evening and save.
+5. Open the details of the activity from step 4 and tap "Changes". Open the edit form again and tap the X.
+
+**Expected:** in step 1, today keeps the morning with "Late", and tomorrow shows the afternoon. In step 2, the repetition shows a lock with "Once. To repeat it, use Duplicate.", and the row shows the new name and period. In step 3, the start can change and the activity shows tomorrow, not today. For the activity that already started, the start shows "Already started. Past days stay as they are." In step 4, the morning one shows "Today's time has passed" with tomorrow's date at the top of the form, and the afternoon one shows no notice. In step 5, the changes screen shows "17/12 · Period · Morning → Evening" and then "Created" with the first rule. The summary shows the new rule and "2 changes", and the recent days still show the morning. The X with no change closes the form right away.
+
+**Last result:** 2026-12-16, emulator Android 17: as expected. Pilates moved from Manhã to Tarde kept "Manhã · Atrasada" on Dec 15. "04 Água" showed "...a partir de amanhã, 17/12." at 07:41, and its log read "17/12 · Período · Manhã → Noite" and "12/12 · Criada · Manhã · Todo dia · Desde 12/11".

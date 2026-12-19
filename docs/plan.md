@@ -87,7 +87,7 @@ The rules found while using the screens, as pure functions with tests.
 
 - Details screen, read only: rule summary, occurrences by week and the change log with the creation. ✅
 - Occurrence details: informed versus tapped time, postpones, time edits. ✅
-- Edit the activity, with each change of fact in the change log.
+- Edit the activity, with each change of fact in the change log. ✅
 
 ## Phase 8 — Dashboard
 
