@@ -1,6 +1,7 @@
 import { addDays, clockTimeOf, minutesPerDay, type ClockTime } from "@/shared/utils/date-time";
 
 import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
+import type { ActivityTodayParams } from "../activities/activity-rules";
 import type { Activity, ActivityTiming } from "../activities/activity-types";
 import { scheduleRules, type DayEntry, type MomentOfParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
@@ -82,8 +83,6 @@ export type TodayBeforeChangeParams = {
   periodStarts: PeriodStarts;
 };
 
-export type ChangeFromDayParams = Omit<TodayBeforeChangeParams, "activities"> & { activity: Activity };
-
 const hasRow = (occurrences: Occurrence[], activityId: string, day: AppDay) =>
   occurrences.some((row) => row.activityId === activityId && row.originDay === day);
 
@@ -151,7 +150,7 @@ const todayToWriteBeforeChange = ({ activities, occurrences, now, dayEnd, period
     .map((activity) => toNewOccurrence(activity, today, "pending"));
 };
 
-const changeFromDay = ({ activity, ...params }: ChangeFromDayParams) => {
+const changeFromDay = ({ activity, ...params }: ActivityTodayParams) => {
   const today = scheduleRules.toAppDay({ moment: params.now, dayEnd: params.dayEnd });
   const isTodayKept = hasRow(params.occurrences, activity.id, today) || todayToWriteBeforeChange({ ...params, activities: [activity] }).length > 0;
 
