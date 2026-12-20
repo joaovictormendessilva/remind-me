@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { BackButton } from "@/shared/components/back-button";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Card } from "@/shared/components/card";
+import { Divider } from "@/shared/components/divider";
 import { HeaderButton } from "@/shared/components/header-button";
 import { ListRow } from "@/shared/components/list-row";
 import { PageHeader } from "@/shared/components/page-header";
@@ -65,7 +66,7 @@ export function CategoryList({ onBack }: CategoryListProps) {
         <View>
           {categories.map((category, index) => (
             <Fragment key={category.id}>
-              {index > 0 && <View className="my-1 h-px bg-background" />}
+              {index > 0 && <Divider />}
               <ListRow
                 leading={<CategoryTile category={category} size="sm" />}
                 title={category.name}

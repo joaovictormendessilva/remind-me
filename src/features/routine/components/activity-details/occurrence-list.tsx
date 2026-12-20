@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { View } from "react-native";
 
 import { Card } from "@/shared/components/card";
+import { Divider } from "@/shared/components/divider";
 import { Text } from "@/shared/components/text";
 import type { ClockTime } from "@/shared/utils/date-time";
 
@@ -24,7 +25,7 @@ export function OccurrenceList({ label, entries, dayEnd }: OccurrenceListProps) 
         <View>
           {entries.map((entry, index) => (
             <Fragment key={`${entry.day}-${entry.occurrence?.id ?? "planned"}`}>
-              {index > 0 && <View className="my-1 h-px bg-background" />}
+              {index > 0 && <Divider />}
               <OccurrenceRow entry={entry} dayEnd={dayEnd} />
             </Fragment>
           ))}

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { Card } from "@/shared/components/card";
+import { Divider } from "@/shared/components/divider";
 import { LabelChip } from "@/shared/components/label-chip";
 import { Text } from "@/shared/components/text";
 import { calendarDateOf } from "@/shared/utils/date-time";
@@ -31,7 +32,7 @@ export function ChangeLog({ activity, changes }: ChangeLogProps) {
         {activityChangeRules.newestFirst(changes).map((change) => (
           <Fragment key={change.id}>
             <ChangeRow change={change} />
-            <View className="my-1 h-px bg-background" />
+            <Divider />
           </Fragment>
         ))}
         <View className="flex-row items-center gap-3 py-2.5">

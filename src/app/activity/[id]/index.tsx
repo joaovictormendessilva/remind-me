@@ -11,6 +11,7 @@ import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules"
 import { BackButton } from "@/shared/components/back-button";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Card } from "@/shared/components/card";
+import { Divider } from "@/shared/components/divider";
 import { EmptyState } from "@/shared/components/empty-state";
 import { HeaderButton } from "@/shared/components/header-button";
 import { IconTile } from "@/shared/components/icon-tile";
@@ -55,7 +56,7 @@ export default function ActivityDetailsScreen() {
             description={t("activityDetails.recordCount", { count: scheduleRules.entryCount(history) })}
             onPress={() => router.push({ pathname: routes.activityOccurrences, params: { id } })}
           />
-          <View className="my-1 h-px bg-background" />
+          <Divider />
           <ListRow
             leading={<IconTile icon="history" />}
             title={t("activityDetails.changes")}

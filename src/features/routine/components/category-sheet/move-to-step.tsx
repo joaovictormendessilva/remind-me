@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { Divider } from "@/shared/components/divider";
 import { ListRow } from "@/shared/components/list-row";
 import { StepHeader } from "@/shared/components/step-header";
 
@@ -29,7 +30,7 @@ export function MoveToStep({ categories, onBack, onChoose }: MoveToStepProps) {
             onPress={() => onChoose(category)}
           />
         ))}
-        {categories.length > 0 && <View className="my-1 h-px bg-background" />}
+        {categories.length > 0 && <Divider />}
         <ListRow
           leading={<CategoryTile size="sm" />}
           title={t("categorySheet.noCategory")}

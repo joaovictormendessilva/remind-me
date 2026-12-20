@@ -3,6 +3,7 @@ import { Ref, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { Divider } from "@/shared/components/divider";
 import type { IconName } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
@@ -366,7 +367,7 @@ export function EntryActionsSheet({ ref, day, today, onGoToDay }: EntryActionsSh
           <EntryMeta entry={entry} category={category} />
         </View>
       </View>
-      <View className="h-px bg-background" />
+      <Divider tight />
       {step === "doneTime" && (
         <DoneTimeStep
           entry={entry}

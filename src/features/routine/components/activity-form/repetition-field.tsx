@@ -2,6 +2,7 @@ import { useController, useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
+import { Divider } from "@/shared/components/divider";
 import { Icon } from "@/shared/components/icon";
 import { SegmentedControl } from "@/shared/components/segmented-control";
 import { Text } from "@/shared/components/text";
@@ -60,7 +61,7 @@ export function RepetitionField({ today, isEditing }: RepetitionFieldProps) {
         </>
       )}
 
-      {kind && <View className="h-px bg-background" />}
+      {kind && <Divider tight />}
 
       {kind === "once" && (
         <>
