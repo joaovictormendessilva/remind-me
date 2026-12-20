@@ -2,6 +2,7 @@ import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "
 
 import { notificationRules, type PlannedNotificationsParams } from "./notification-rules";
 import type { PlannedNotification, ScheduledNotification } from "./notification-types";
+
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { defaultSettings } from "../settings/settings-constants";

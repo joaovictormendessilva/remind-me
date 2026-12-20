@@ -1,6 +1,7 @@
 import { parseClockTime, toLocalDate, weekOf, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
 import { weekSummaryRules } from "./week-summary-rules";
+
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import type { DatedEntry } from "../schedule/schedule-rules";

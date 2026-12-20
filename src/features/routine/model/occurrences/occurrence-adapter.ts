@@ -2,6 +2,7 @@ import type { ClockTime } from "@/shared/utils/date-time";
 
 import type { OccurrenceRow } from "./occurrence-schema";
 import type { Occurrence, SavedOccurrenceStatus } from "./occurrence-types";
+
 import type { AppDay } from "../settings/settings-types";
 
 const toStatus = (status: OccurrenceRow["status"]): SavedOccurrenceStatus => (status === "not_done" ? "notDone" : status);

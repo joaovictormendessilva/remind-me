@@ -10,6 +10,7 @@ import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import { StatusBadge } from "./status-badge";
+
 import type { Category } from "../model/categories/category-types";
 import type { DayEntry } from "../model/schedule/schedule-rules";
 

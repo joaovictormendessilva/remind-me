@@ -2,6 +2,7 @@ import { db } from "@/shared/db/db-client";
 import { addDays } from "@/shared/utils/date-time";
 
 import { seedScenarios } from "./seed-scenarios";
+
 import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
 import { categoryRepository } from "../categories/category-repository";

@@ -11,6 +11,7 @@ import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { ChangeRow } from "./change-row";
 import { useRuleParts } from "./use-rule-parts";
+
 import type { Activity } from "../../model/activities/activity-types";
 import { activityChangeRules } from "../../model/activity-changes/activity-change-rules";
 import type { ActivityChange } from "../../model/activity-changes/activity-change-types";

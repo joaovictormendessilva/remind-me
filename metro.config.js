@@ -1,6 +1,6 @@
-const path = require("node:path");
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativewind } = require("nativewind/metro");
+const path = require("node:path");
 
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = withNativewind(getDefaultConfig(__dirname), {

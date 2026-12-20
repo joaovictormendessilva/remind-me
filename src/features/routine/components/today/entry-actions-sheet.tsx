@@ -19,12 +19,12 @@ import { dayTextContext } from "./day-text-context";
 import { DoneTimeStep } from "./done-time-step";
 import { EditPeriodStep } from "./edit-period-step";
 import { EditTimeStep } from "./edit-time-step";
-import { EntryMeta } from "../entry-meta";
 import { PostponeStep } from "./postpone-step";
 import { RemoveActivityStep } from "./remove-activity-step";
 import { RescheduleDayStep } from "./reschedule-day-step";
 import { RescheduleTimeStep } from "./reschedule-time-step";
 import { TimeChip } from "./time-chip";
+
 import { activityRules } from "../../model/activities/activity-rules";
 import { useEndActivity } from "../../model/activities/use-end-activity";
 import { useRemoveActivity } from "../../model/activities/use-remove-activity";
@@ -49,6 +49,7 @@ import { scheduleRules, type DayEntry } from "../../model/schedule/schedule-rule
 import { defaultSettings } from "../../model/settings/settings-constants";
 import type { AppDay } from "../../model/settings/settings-types";
 import { useSettings } from "../../model/settings/use-settings";
+import { EntryMeta } from "../entry-meta";
 
 export type OpenEntryParams = {
   entry: DayEntry;

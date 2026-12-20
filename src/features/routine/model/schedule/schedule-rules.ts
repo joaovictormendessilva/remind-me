@@ -13,6 +13,7 @@ import {
 } from "@/shared/utils/date-time";
 
 import type { OccurrenceStatus } from "./schedule-types";
+
 import type { Activity, ActivityRepeat, ActivityTiming } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { periods } from "../settings/settings-constants";

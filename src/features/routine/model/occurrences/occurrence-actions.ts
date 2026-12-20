@@ -2,6 +2,7 @@ import type { ClockTime } from "@/shared/utils/date-time";
 
 import { occurrenceRules } from "./occurrence-rules";
 import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
+
 import type { Activity } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import type { AppDay, Period } from "../settings/settings-types";

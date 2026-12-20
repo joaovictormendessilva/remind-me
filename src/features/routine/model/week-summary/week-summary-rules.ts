@@ -1,4 +1,5 @@
 import type { DayMark, WeekSummary } from "./week-summary-types";
+
 import type { ActivityTiming } from "../activities/activity-types";
 import { scheduleRules, type DatedEntry, type DaysWithEntriesParams, type DayClockParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";

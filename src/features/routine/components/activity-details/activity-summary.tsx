@@ -6,6 +6,7 @@ import { SummaryPill } from "@/shared/components/summary-pill";
 import { Text } from "@/shared/components/text";
 
 import { useRuleParts } from "./use-rule-parts";
+
 import type { Activity } from "../../model/activities/activity-types";
 import type { Category } from "../../model/categories/category-types";
 

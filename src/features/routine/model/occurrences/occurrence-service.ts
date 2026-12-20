@@ -7,6 +7,7 @@ import { occurrenceAdapter } from "./occurrence-adapter";
 import { occurrenceRepository } from "./occurrence-repository";
 import { occurrenceRules } from "./occurrence-rules";
 import type { EditFields, Occurrence, PostponeFields } from "./occurrence-types";
+
 import { activityAdapter } from "../activities/activity-adapter";
 import { activityRepository } from "../activities/activity-repository";
 import type { Activity, ActivityParams } from "../activities/activity-types";

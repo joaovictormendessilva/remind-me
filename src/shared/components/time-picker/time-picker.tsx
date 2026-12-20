@@ -5,8 +5,9 @@ import { View } from "react-native";
 import { ClockTime, padTwoDigits, parseClockTime, toClockTime } from "@/shared/utils/date-time";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
-import { Text } from "../text";
 import { itemHeight, itemsAboveAndBelow, Wheel, wheelHeight } from "./wheel";
+
+import { Text } from "../text";
 
 /** Rows above and below the center, from the edge in. They cover the numbers with the sheet color. */
 const fadeRows = [

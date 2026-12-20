@@ -4,6 +4,7 @@ import type { Translation } from "@/shared/i18n/locales/pt-br";
 import type { WeekdayIndex } from "@/shared/utils/date-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
+
 import { repeatKinds, timingKinds } from "../../model/activities/activity-constants";
 import type { ActivityRepeat, ActivityTiming, NewActivityParams } from "../../model/activities/activity-types";
 import { periods } from "../../model/settings/settings-constants";

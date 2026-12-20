@@ -7,6 +7,7 @@ import { Text } from "@/shared/components/text";
 import type { ClockTime } from "@/shared/utils/date-time";
 
 import { OccurrenceRow } from "./occurrence-row";
+
 import type { DatedEntry } from "../../model/schedule/schedule-rules";
 
 type OccurrenceListProps = {

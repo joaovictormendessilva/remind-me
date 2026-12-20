@@ -6,6 +6,7 @@ import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { OccurrenceList } from "./occurrence-list";
+
 import type { ActivityWeek } from "../../model/schedule/schedule-rules";
 import type { AppDay } from "../../model/settings/settings-types";
 

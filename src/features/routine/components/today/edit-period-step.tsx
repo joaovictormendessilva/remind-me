@@ -5,6 +5,7 @@ import { StepHeader } from "@/shared/components/step-header";
 
 import { dayTextContext } from "./day-text-context";
 import { PeriodRows } from "./period-rows";
+
 import type { Period } from "../../model/settings/settings-types";
 
 type EditPeriodStepProps = {

@@ -13,6 +13,7 @@ import { ColorPicker } from "./color-picker";
 import { IconPicker } from "./icon-picker";
 import { MoveToStep } from "./move-to-step";
 import { RemoveStep } from "./remove-step";
+
 import { activityRules } from "../../model/activities/activity-rules";
 import { useActivities } from "../../model/activities/use-activities";
 import { categoryColors, categoryIcons, categoryNameMaxLength } from "../../model/categories/category-constants";

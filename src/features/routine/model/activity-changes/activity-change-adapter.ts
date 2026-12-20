@@ -1,5 +1,6 @@
 import type { ActivityChangeRow } from "./activity-change-schema";
 import type { ActivityChange, FactChange } from "./activity-change-types";
+
 import type { AppDay } from "../settings/settings-types";
 
 const toActivityChange = (row: ActivityChangeRow): ActivityChange => ({

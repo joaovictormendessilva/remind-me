@@ -2,6 +2,7 @@ import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "
 
 import { occurrenceRules } from "./occurrence-rules";
 import type { Occurrence } from "./occurrence-types";
+
 import type { Activity } from "../activities/activity-types";
 import type { DayEntry } from "../schedule/schedule-rules";
 import { defaultPeriodStarts } from "../settings/settings-constants";

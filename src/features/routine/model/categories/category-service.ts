@@ -5,6 +5,7 @@ import { categoryAdapter } from "./category-adapter";
 import { createDefaultCategories } from "./category-constants";
 import { categoryRepository } from "./category-repository";
 import type { Category, CreateDefaultCategoriesParams, NewCategoryParams, RemoveCategoryParams } from "./category-types";
+
 import { activityRepository } from "../activities/activity-repository";
 
 const list = async () => {

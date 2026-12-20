@@ -6,6 +6,7 @@ import { Text } from "@/shared/components/text";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { useFactText } from "./use-fact-text";
+
 import type { ActivityChange } from "../../model/activity-changes/activity-change-types";
 
 type ChangeRowProps = {

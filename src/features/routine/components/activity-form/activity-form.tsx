@@ -21,6 +21,7 @@ import { MoreOptions } from "./more-options";
 import { NameField } from "./name-field";
 import { RepetitionField } from "./repetition-field";
 import { TimingField } from "./timing-field";
+
 import type { NewActivityParams } from "../../model/activities/activity-types";
 import { scheduleRules } from "../../model/schedule/schedule-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";

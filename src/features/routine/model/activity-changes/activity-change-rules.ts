@@ -1,4 +1,5 @@
 import type { ActivityChange, ActivityDays, FactChange } from "./activity-change-types";
+
 import type { Activity, ActivityRepeat } from "../activities/activity-types";
 
 export type FactChangesParams = {

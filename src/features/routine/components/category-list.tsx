@@ -16,6 +16,7 @@ import { Text } from "@/shared/components/text";
 
 import { CategorySheet, CategorySheetHandle, RemovedCategoryParams } from "./category-sheet/category-sheet";
 import { CategoryTile } from "./category-tile";
+
 import { activityRules } from "../model/activities/activity-rules";
 import { useActivities } from "../model/activities/use-activities";
 import { useCategories } from "../model/categories/use-categories";

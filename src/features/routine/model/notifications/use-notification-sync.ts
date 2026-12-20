@@ -6,6 +6,7 @@ import { queryClient } from "@/shared/react-query/query-client";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 import { notificationService } from "./notification-service";
+
 import { routineBackgroundTask } from "../routine-background-task";
 
 type NotificationSyncParams = {

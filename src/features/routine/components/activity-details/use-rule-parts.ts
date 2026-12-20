@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { useFactText } from "./use-fact-text";
+
 import type { Activity } from "../../model/activities/activity-types";
 
 type RulePartsParams = {

@@ -1,6 +1,7 @@
 import type { ClockTime } from "@/shared/utils/date-time";
 
 import type { Activity, ActivityTiming, NewActivityParams } from "./activity-types";
+
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../settings/settings-types";

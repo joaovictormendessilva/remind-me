@@ -2,6 +2,7 @@ import type { ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
 
 import type { ActivityRow } from "./activity-schema";
 import type { Activity, ActivityRepeat, ActivityTiming } from "./activity-types";
+
 import type { AppDay, Period } from "../settings/settings-types";
 
 const toTiming = (row: ActivityRow): ActivityTiming => {

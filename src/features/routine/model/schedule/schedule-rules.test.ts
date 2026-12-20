@@ -1,6 +1,7 @@
 import { parseClockTime, toLocalDate, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
 
 import { scheduleRules } from "./schedule-rules";
+
 import type { Activity, ActivityRepeat } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { defaultPeriodStarts } from "../settings/settings-constants";

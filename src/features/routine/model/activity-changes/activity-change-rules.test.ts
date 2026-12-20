@@ -1,5 +1,6 @@
 import { activityChangeRules } from "./activity-change-rules";
 import type { ActivityChange, FactChange } from "./activity-change-types";
+
 import type { Activity } from "../activities/activity-types";
 
 const walk: Activity = {

@@ -6,6 +6,7 @@ import { SegmentedControl } from "@/shared/components/segmented-control";
 import type { ActivityFormValues } from "./activity-form-types";
 import { FieldError } from "./field-error";
 import { TimeField } from "./time-field";
+
 import { periods } from "../../model/settings/settings-constants";
 
 export function TimingField() {

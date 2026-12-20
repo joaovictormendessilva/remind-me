@@ -30,9 +30,9 @@ module.exports = defineConfig([
     },
     rules: {
       'import/order': [
-        'warn',
+        'error',
         {
-          groups: [['builtin', 'external'], 'internal', ['parent', 'sibling', 'index']],
+          groups: [['builtin', 'external'], 'internal', ['sibling', 'index'], 'parent'],
           'newlines-between': 'always',
           alphabetize: { order: 'asc', caseInsensitive: true },
         },

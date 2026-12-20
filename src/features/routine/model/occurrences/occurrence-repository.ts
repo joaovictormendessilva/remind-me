@@ -3,6 +3,7 @@ import { and, between, eq, gt, inArray, or } from "drizzle-orm";
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
 import { occurrences, type OccurrenceRow } from "./occurrence-schema";
+
 import type { AppDay } from "../settings/settings-types";
 
 type FindByIdParams = {

@@ -1,6 +1,7 @@
 import { addDays } from "@/shared/utils/date-time";
 
 import { seedScenarios } from "./seed-scenarios";
+
 import { activityRules } from "../activities/activity-rules";
 import { occurrenceRules } from "../occurrences/occurrence-rules";
 import { scheduleRules } from "../schedule/schedule-rules";

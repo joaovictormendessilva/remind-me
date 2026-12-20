@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { occurrenceService } from "./occurrence-service";
+
 import type { AppDay } from "../settings/settings-types";
 
 type UseDoneEarlyOnParams = {

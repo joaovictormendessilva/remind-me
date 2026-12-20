@@ -3,10 +3,11 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/components/text";
 
-import { EntryMeta } from "../entry-meta";
 import { TimeChip } from "./time-chip";
+
 import type { Category } from "../../model/categories/category-types";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
+import { EntryMeta } from "../entry-meta";
 
 type ActivityRowProps = {
   entry: DayEntry;
