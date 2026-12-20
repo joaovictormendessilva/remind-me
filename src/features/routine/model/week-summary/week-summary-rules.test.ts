@@ -1,0 +1,195 @@
+import { parseClockTime, toLocalDate, weekOf, type CalendarDate, type ClockTime } from "@/shared/utils/date-time";
+
+import { weekSummaryRules } from "./week-summary-rules";
+import type { Activity } from "../activities/activity-types";
+import type { Occurrence } from "../occurrences/occurrence-types";
+import type { DatedEntry } from "../schedule/schedule-rules";
+import { defaultPeriodStarts } from "../settings/settings-constants";
+import type { AppDay } from "../settings/settings-types";
+
+const clock = (date: CalendarDate, time: ClockTime) => {
+  const moment = toLocalDate(date);
+  const { hours, minutes } = parseClockTime(time);
+  moment.setHours(hours, minutes);
+
+  return moment;
+};
+
+const daily = (id: string, time: ClockTime): Activity => ({
+  id,
+  name: id,
+  categoryId: null,
+  timing: { kind: "time", time, toleranceMinutes: 15 },
+  repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+  createdAt: "2026-12-01T10:00:00.000Z",
+  endedOn: null,
+});
+
+const medicine = daily("medicine", "08:00");
+const walk = daily("walk", "07:00");
+const english: Activity = { ...daily("english", "19:00"), repeat: { kind: "weekdays", weekdays: [1, 3, 5], startOn: "2026-12-01", endOn: null } };
+const reading: Activity = { ...daily("reading", "19:00"), timing: { kind: "period", period: "evening" } };
+
+const row = (activity: Activity, day: AppDay, changes: Partial<Occurrence> = {}): Occurrence => ({
+  id: `${activity.id}-${day}`,
+  activityId: activity.id,
+  originDay: day,
+  day,
+  plannedTime: activity.timing.kind === "time" ? activity.timing.time : null,
+  plannedPeriod: activity.timing.kind === "period" ? activity.timing.period : null,
+  time: activity.timing.kind === "time" ? activity.timing.time : null,
+  period: activity.timing.kind === "period" ? activity.timing.period : null,
+  status: "notDone",
+  confirmedAt: null,
+  confirmedTz: null,
+  recordedAt: null,
+  postponeCount: 0,
+  rescheduledFromId: null,
+  timeEditedAt: null,
+  doneEarly: false,
+  ...changes,
+});
+
+const doneAt = (activity: Activity, day: AppDay, time: ClockTime, changes: Partial<Occurrence> = {}) =>
+  row(activity, day, { status: "done", confirmedAt: clock(day, time).toISOString(), ...changes });
+
+const week = weekOf("2026-12-19", 0);
+const anaRows = [
+  doneAt(medicine, "2026-12-13", "08:05"),
+  doneAt(medicine, "2026-12-14", "08:40"),
+  row(medicine, "2026-12-15", { status: "skipped" }),
+  doneAt(medicine, "2026-12-16", "08:00"),
+  doneAt(medicine, "2026-12-17", "08:10"),
+  doneAt(medicine, "2026-12-18", "07:55"),
+  doneAt(walk, "2026-12-13", "07:00"),
+  row(walk, "2026-12-14"),
+  doneAt(walk, "2026-12-15", "07:10"),
+  doneAt(walk, "2026-12-16", "07:15"),
+  doneAt(walk, "2026-12-17", "07:50"),
+  doneAt(walk, "2026-12-18", "07:00"),
+  doneAt(walk, "2026-12-19", "07:05"),
+  doneAt(english, "2026-12-14", "19:40"),
+  row(english, "2026-12-16", { status: "skipped" }),
+  doneAt(english, "2026-12-18", "19:00"),
+];
+const base = {
+  activities: [medicine, walk, english],
+  occurrences: anaRows,
+  frozenUntil: "2026-12-18",
+  now: clock("2026-12-19", "10:00"),
+  dayEnd: "00:00",
+  periodStarts: defaultPeriodStarts,
+  days: week,
+};
+const namesOf = (entries: DatedEntry[]) => entries.map(({ activity, day }) => `${activity.id} ${day}`).sort();
+
+describe("weekSummaryRules.weekSummary, the week of Sunday Dec 13 to Saturday Dec 19, on Saturday at 10:00", () => {
+  const summary = weekSummaryRules.weekSummary(base);
+
+  it("counts 10 done on time, including the walk at 07:15, the last minute of its 15 min", () => {
+    expect(summary.doneOnTime).toHaveLength(10);
+    expect(namesOf(summary.doneOnTime)).toContain("walk 2026-12-16");
+  });
+
+  it("counts 13 done out of 14, leaving the 2 skipped and today's open medicine out", () => {
+    expect(summary.done).toBe(13);
+    expect(summary.counted).toBe(14);
+  });
+
+  it("lists the medicine and English on Monday and the walk on Thursday as done late", () => {
+    expect(namesOf(summary.doneLate)).toEqual(["english 2026-12-14", "medicine 2026-12-14", "walk 2026-12-17"]);
+  });
+
+  it("lists only Monday's walk as not done, and not today's medicine, still open at 10:00", () => {
+    expect(namesOf(summary.notDone)).toEqual(["walk 2026-12-14"]);
+  });
+
+  it("lists the medicine on Tuesday and English on Wednesday as skipped", () => {
+    expect(namesOf(summary.skipped)).toEqual(["english 2026-12-16", "medicine 2026-12-15"]);
+  });
+
+  it("counts the morning as 9 of 11 on time out of 12, nothing in the afternoon, and the evening as 1 of 2", () => {
+    expect(summary.periods).toEqual([
+      { period: "morning", doneOnTime: 9, done: 11, counted: 12 },
+      { period: "afternoon", doneOnTime: 0, done: 0, counted: 0 },
+      { period: "evening", doneOnTime: 1, done: 2, counted: 2 },
+    ]);
+  });
+
+  it("marks Monday as missing, the days with all done, and nothing for today, with the medicine still open", () => {
+    expect(summary.dayMarks).toEqual({
+      "2026-12-13": "allDone",
+      "2026-12-14": "missing",
+      "2026-12-15": "allDone",
+      "2026-12-16": "allDone",
+      "2026-12-17": "allDone",
+      "2026-12-18": "allDone",
+      "2026-12-19": null,
+    });
+  });
+});
+
+describe("weekSummaryRules.weekSummary, measured against the planned time", () => {
+  const only = (occurrences: Occurrence[], activities = [medicine]) =>
+    weekSummaryRules.weekSummary({ ...base, activities, occurrences, days: ["2026-12-18"] });
+
+  it("counts the 08:00 medicine postponed to 08:30 and done at 08:30 as late", () => {
+    const postponed = doneAt(medicine, "2026-12-18", "08:30", { time: "08:30", postponeCount: 1 });
+
+    expect(only([postponed]).doneLate).toHaveLength(1);
+  });
+
+  it("counts the medicine moved to 09:00 with edit this, done at 09:10, as on time", () => {
+    const edited = doneAt(medicine, "2026-12-18", "09:10", { time: "09:00", timeEditedAt: clock("2026-12-18", "07:00").toISOString() });
+
+    expect(only([edited]).doneOnTime).toHaveLength(1);
+  });
+
+  it("counts Friday's medicine done early on Thursday at 20:00 as on time", () => {
+    const early = doneAt(medicine, "2026-12-18", "08:00", { confirmedAt: clock("2026-12-17", "20:00").toISOString(), doneEarly: true });
+
+    expect(only([early]).doneOnTime).toHaveLength(1);
+  });
+
+  it("counts an evening reading done at 23:30 as on time, and one done at 00:30 on the next day as late", () => {
+    const inTime = doneAt(reading, "2026-12-18", "23:30");
+    const nextDay = doneAt(reading, "2026-12-18", "23:30", { confirmedAt: clock("2026-12-19", "00:30").toISOString() });
+
+    expect(only([inTime], [reading]).doneOnTime).toHaveLength(1);
+    expect(only([nextDay], [reading]).doneLate).toHaveLength(1);
+  });
+
+  it("counts the reading done at 00:30 as on time when the day ends at 03:00, because it is still Friday", () => {
+    const afterMidnight = doneAt(reading, "2026-12-18", "23:30", { confirmedAt: clock("2026-12-19", "00:30").toISOString() });
+    const summary = weekSummaryRules.weekSummary({ ...base, activities: [reading], occurrences: [afterMidnight], days: ["2026-12-18"], dayEnd: "03:00" });
+
+    expect(summary.doneOnTime).toHaveLength(1);
+  });
+
+  it("puts a morning medicine done in the evening in the morning count, where it was planned", () => {
+    expect(only([doneAt(medicine, "2026-12-18", "20:00")]).periods[0]).toEqual({ period: "morning", doneOnTime: 0, done: 1, counted: 1 });
+  });
+});
+
+describe("weekSummaryRules.weekSummary, a week with only the medicine", () => {
+  it("leaves Tuesday unmarked when the only medicine of the day was skipped", () => {
+    const summary = weekSummaryRules.weekSummary({ ...base, activities: [medicine], occurrences: [row(medicine, "2026-12-15", { status: "skipped" })], days: ["2026-12-15"] });
+
+    expect(summary.dayMarks["2026-12-15"]).toBeNull();
+  });
+});
+
+describe("weekSummaryRules.weekSummary, on Wednesday Dec 16 at 10:00", () => {
+  it("leaves Thursday to Saturday unmarked and counts nothing for them", () => {
+    const summary = weekSummaryRules.weekSummary({
+      ...base,
+      occurrences: anaRows.filter(({ day }) => day <= "2026-12-15"),
+      frozenUntil: "2026-12-15",
+      now: clock("2026-12-16", "10:00"),
+    });
+
+    expect(summary.dayMarks["2026-12-17"]).toBeNull();
+    expect(summary.dayMarks["2026-12-19"]).toBeNull();
+    expect(summary.doneOnTime.length + summary.doneLate.length + summary.notDone.length).toBe(6);
+  });
+});

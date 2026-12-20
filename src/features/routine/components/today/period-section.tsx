@@ -6,12 +6,12 @@ import { Text } from "@/shared/components/text";
 
 import { ActivityRow } from "./activity-row";
 import type { OpenEntryParams } from "./entry-actions-sheet";
-import { periodLooks } from "./period-looks";
 import { usePeriodRange } from "./use-period-range";
 import type { Category } from "../../model/categories/category-types";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DaySection } from "../../model/schedule/schedule-rules";
 import type { AppDay, PeriodStarts } from "../../model/settings/settings-types";
+import { periodLooks } from "../period-looks";
 
 type PeriodSectionProps = {
   section: DaySection;

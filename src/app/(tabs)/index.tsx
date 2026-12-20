@@ -10,7 +10,7 @@ import { PeriodSection } from "@/features/routine/components/today/period-sectio
 import { RemindersOffBanner } from "@/features/routine/components/today/reminders-off-banner";
 import { TimeZoneNotice } from "@/features/routine/components/today/time-zone-notice";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
-import { WeekStrip } from "@/features/routine/components/today/week-strip";
+import { WeekStrip } from "@/features/routine/components/week-strip";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useNotificationPermission } from "@/features/routine/model/notifications/use-notification-permission";
@@ -75,7 +75,7 @@ export default function TodayScreen() {
         week={week}
         day={day}
         today={today}
-        busyDays={busyDays}
+        fullDotDays={busyDays}
         onSelect={showDay}
       />
       {showsTimeZoneNotice && <TimeZoneNotice onClose={() => saveTimeZone.mutate({ timeZone })} />}

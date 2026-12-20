@@ -4,17 +4,18 @@ import { Pressable, View } from "react-native";
 import { Text } from "@/shared/components/text";
 import { parseCalendarDate, toLocalDate } from "@/shared/utils/date-time";
 
-import type { AppDay } from "../../model/settings/settings-types";
+import type { AppDay } from "../model/settings/settings-types";
 
 type WeekStripProps = {
   week: AppDay[];
   day: AppDay;
   today: AppDay;
-  busyDays: AppDay[];
-  onSelect: (day: AppDay) => void;
+  fullDotDays: AppDay[];
+  hollowDotDays?: AppDay[];
+  onSelect?: (day: AppDay) => void;
 };
 
-export function WeekStrip({ week, day, today, busyDays, onSelect }: WeekStripProps) {
+export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], onSelect }: WeekStripProps) {
   const { i18n } = useTranslation();
   const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
   const labelFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
@@ -25,16 +26,19 @@ export function WeekStrip({ week, day, today, busyDays, onSelect }: WeekStripPro
         const selected = weekDay === day;
         const date = toLocalDate(weekDay);
         const textColor = selected ? "on-accent" : weekDay === today ? "accent-ink" : "text";
-        const dotColor = selected ? "bg-on-accent" : "bg-accent opacity-40";
-        const dot = busyDays.includes(weekDay) ? dotColor : "bg-transparent";
+        const fullDot = selected ? "bg-on-accent" : "bg-accent opacity-40";
+        const hollowDot = selected ? "border border-on-accent" : "border border-text-muted";
+        const emptyDot = hollowDotDays.includes(weekDay) ? hollowDot : "bg-transparent";
+        const dot = fullDotDays.includes(weekDay) ? fullDot : emptyDot;
 
         return (
           <Pressable
             key={weekDay}
-            accessibilityRole="button"
+            accessibilityRole={onSelect ? "button" : undefined}
             accessibilityLabel={labelFormat.format(date)}
             accessibilityState={{ selected }}
-            onPress={() => onSelect(weekDay)}
+            disabled={!onSelect}
+            onPress={() => onSelect?.(weekDay)}
             className={`min-h-15 flex-1 items-center justify-center gap-0.5 rounded-md ${selected ? "bg-accent" : "bg-surface active:bg-accent-soft"}`}
           >
             <Text variant="caption" color={selected ? "on-accent" : "text-muted"}>

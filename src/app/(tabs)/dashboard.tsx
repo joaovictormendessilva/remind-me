@@ -1,16 +1,58 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Icon } from "@/shared/components/icon";
+import { WeekCountsCard } from "@/features/routine/components/dashboard/week-counts-card";
+import { WeekHeader } from "@/features/routine/components/dashboard/week-header";
+import { WeekPeriodsCard } from "@/features/routine/components/dashboard/week-periods-card";
+import { WeekRingCard } from "@/features/routine/components/dashboard/week-ring-card";
+import { useActivities } from "@/features/routine/model/activities/use-activities";
+import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
+import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
+import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
+import type { AppDay } from "@/features/routine/model/settings/settings-types";
+import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
+import { useSettings } from "@/features/routine/model/settings/use-settings";
+import { weekSummaryRules } from "@/features/routine/model/week-summary/week-summary-rules";
+import { BackgroundBubbles } from "@/shared/components/background-bubbles";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
-import { Text } from "@/shared/components/text";
+import { addDays, daysPerWeek, weekOf } from "@/shared/utils/date-time";
+import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
+import { useNow } from "@/shared/utils/use-now";
 
 export default function DashboardScreen() {
   const { t } = useTranslation();
+  const { data: settings = defaultSettings } = useSettings();
+  const { dayEnd, periodStarts } = settings;
+  const { data: activities = [] } = useActivities();
+  const { data: frozenUntil = null } = useFrozenUntil();
+  const { firstWeekday } = useDeviceCalendar();
+  const now = useNow();
+  const today = scheduleRules.toAppDay({ moment: now, dayEnd });
+  const [chosenDay, setChosenDay] = useState<AppDay | null>(null);
+  const week = weekOf(chosenDay ?? today, firstWeekday);
+  const { data: occurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
+  const summary = weekSummaryRules.weekSummary({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days: week });
+  const hasNext = !week.includes(today);
 
   return (
-    <Screen hasTabBar className="items-center justify-center gap-3">
-      <Icon name="chart-column" size="lg" color="accent" />
-      <Text variant="title">{t("tabs.dashboard")}</Text>
+    <Screen hasTabBar className="gap-3.5">
+      <BackgroundBubbles />
+      <WeekHeader
+        week={week}
+        hasNext={hasNext}
+        onPrevious={() => setChosenDay(addDays(week[0], -daysPerWeek))}
+        onNext={() => setChosenDay(addDays(week[0], daysPerWeek))}
+      />
+      {summary.counted + summary.skipped.length > 0 ? (
+        <>
+          <WeekRingCard week={week} today={today} done={summary.done} counted={summary.counted} dayMarks={summary.dayMarks} />
+          <WeekCountsCard summary={summary} />
+          <WeekPeriodsCard periods={summary.periods} />
+        </>
+      ) : (
+        <EmptyState icon="chart-column" title={t("dashboard.emptyTitle")} description={t("dashboard.emptyDescription")} />
+      )}
     </Screen>
   );
 }

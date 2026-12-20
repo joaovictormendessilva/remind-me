@@ -355,6 +355,7 @@ export const scheduleRules = {
   lastDayOf,
   periodOf,
   startMinute,
+  lastOnTimeMinute,
   minuteOfDay,
   statusOn,
   daySections,
