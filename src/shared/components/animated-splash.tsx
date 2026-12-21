@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeOut, useReducedMotion, ZoomIn } from "react-native-reanimated";
 import Svg, { Circle, G, Path } from "react-native-svg";
 
+import { flowerColors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 
 const flowerSize = 160;
@@ -13,15 +14,9 @@ const centerRadius = 38;
 const petalPath =
   "M 492 430 C 480 402 444 378 444 326 A 68 68 0 0 1 580 326 C 580 378 544 402 532 430 A 21 21 0 0 1 492 430 Z";
 
-const flowerColors = {
-  light: { center: "#E3AC4E", petals: ["#E58F6C", "#EBA98A", "#E9B9B4", "#D9B8DA", "#C3B1EA", "#AFA9EC", "#9FA8EC"] },
-  dark: { center: "#FFD98A", petals: ["#FFB998", "#F5B7AC", "#E4B4C6", "#D0B3DE", "#BDB2F0", "#AAB0F4", "#9AA8F2"] },
-} as const;
-
 const petalDelay = 50;
 const petalDuration = 280;
 const petalBounce = 0.55;
-const flowerDuration = petalDelay * 6 + petalDuration;
 const fadeDuration = 180;
 
 type AnimatedSplashProps = {
@@ -32,12 +27,14 @@ export function AnimatedSplash({ appReady }: AnimatedSplashProps) {
   const { center, petals } = flowerColors[useAppColorScheme()];
   const reducedMotion = useReducedMotion();
   const [isFlowerOpen, setIsFlowerOpen] = useState(false);
+  const lastPetalDelay = (petals.length - 1) * petalDelay;
+  const flowerDuration = reducedMotion ? 0 : lastPetalDelay + petalDuration;
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsFlowerOpen(true), reducedMotion ? 0 : flowerDuration);
+    const timer = setTimeout(() => setIsFlowerOpen(true), flowerDuration);
 
     return () => clearTimeout(timer);
-  }, [reducedMotion]);
+  }, [flowerDuration]);
 
   if (appReady && isFlowerOpen) {
     return null;

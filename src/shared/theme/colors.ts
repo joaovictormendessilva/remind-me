@@ -107,3 +107,8 @@ const dark = {
 export const colors = { light, dark } as const;
 
 export type ColorScheme = keyof typeof colors;
+
+export const flowerColors = {
+  light: { center: "#E3AC4E", petals: ["#E58F6C", "#EBA98A", "#E9B9B4", "#D9B8DA", "#C3B1EA", "#AFA9EC", "#9FA8EC"] },
+  dark: { center: "#FFD98A", petals: ["#FFB998", "#F5B7AC", "#E4B4C6", "#D0B3DE", "#BDB2F0", "#AAB0F4", "#9AA8F2"] },
+} as const satisfies Record<ColorScheme, { center: string; petals: readonly string[] }>;

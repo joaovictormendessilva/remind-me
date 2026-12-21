@@ -8,7 +8,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useNotificationSync } from "@/features/routine/model/notifications/use-notification-sync";
@@ -25,7 +25,10 @@ import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import { useReloadOnTimeZoneChange } from "@/shared/utils/use-reload-on-time-zone-change";
 
 SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({ duration: 0 });
+
+if (Platform.OS === "android") {
+  SplashScreen.setOptions({ duration: 0 });
+}
 
 export default function RootLayout() {
   useDeviceLanguageSync();
@@ -46,7 +49,6 @@ export default function RootLayout() {
 
   const fontsDone = fontsLoaded || !!fontsError;
   const startupDone = startup.ready || !!startupError;
-
   const appReady = fontsDone && startupDone;
 
   return (
