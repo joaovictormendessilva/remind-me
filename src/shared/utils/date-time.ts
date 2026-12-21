@@ -129,11 +129,35 @@ export type OffsetParams = {
   timeZone: string;
 };
 
+export type WallClockParams = {
+  moment: Date;
+  timeZone?: string | null;
+};
+
+export type WallClock = {
+  date: CalendarDate;
+  time: ClockTime;
+};
+
 const minuteMs = 60_000;
 
-const offsetIn = ({ moment, timeZone }: OffsetParams) => {
+const datePartsIn = ({ moment, timeZone }: OffsetParams) => {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(moment);
-  const value = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+
+  return Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+};
+
+export const wallClockOf = ({ moment, timeZone }: WallClockParams): WallClock => {
+  if (!timeZone) return { date: calendarDateOf(moment), time: clockTimeOf(moment) };
+
+  const { year, month, day, hour, minute } = datePartsIn({ moment, timeZone });
+
+  return { date: toCalendarDate({ year, month, day }), time: toClockTime({ hours: hour, minutes: minute }) };
+};
+
+const offsetIn = (params: OffsetParams) => {
+  const { moment } = params;
+  const value = datePartsIn(params);
   const wallClock = Date.UTC(value.year, value.month - 1, value.day, value.hour, value.minute);
   const minuteStart = Math.floor(moment.getTime() / minuteMs) * minuteMs;
 

@@ -179,6 +179,19 @@ describe("weekSummaryRules.weekSummary, measured against the planned time", () =
     expect(summary.periods.map(({ counted }) => counted)).toEqual([0, 0, 1]);
   });
 
+  it("keeps the 08:00 medicine done at 08:10 in Manaus on time, and at 08:40 late, on a phone in another time zone", () => {
+    const inManaus = (confirmedAt: string) => doneAt(medicine, "2026-12-18", "08:00", { confirmedAt, confirmedTz: "America/Manaus" });
+
+    expect(only([inManaus("2026-12-18T12:10:00.000Z")]).doneOnTime).toHaveLength(1);
+    expect(only([inManaus("2026-12-18T12:40:00.000Z")]).doneLate).toHaveLength(1);
+  });
+
+  it("keeps the evening reading done at 23:30 in Manaus on time, when it is already Saturday in São Paulo", () => {
+    const done = doneAt(reading, "2026-12-18", "23:30", { confirmedAt: "2026-12-19T03:30:00.000Z", confirmedTz: "America/Manaus" });
+
+    expect(only([done], [reading]).doneOnTime).toHaveLength(1);
+  });
+
   it("counts Friday's medicine done early on Thursday at 20:00 as on time", () => {
     const early = doneAt(medicine, "2026-12-18", "08:00", { confirmedAt: clock("2026-12-17", "20:00").toISOString(), doneEarly: true });
 

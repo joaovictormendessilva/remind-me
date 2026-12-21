@@ -1,4 +1,4 @@
-import { addDays, clockTimeOf, minutesPerDay, type ClockTime } from "@/shared/utils/date-time";
+import { addDays, clockTimeOf, minutesPerDay, wallClockOf, type ClockTime } from "@/shared/utils/date-time";
 
 import type { EditFields, NewOccurrence, Occurrence, PostponeFields } from "./occurrence-types";
 
@@ -210,8 +210,8 @@ const actionsFor = (params: ActionsForParams): EntryAction[] => {
 
 const occurrencesDoneEarlyOn = ({ occurrences, day, dayEnd }: OccurrencesDoneEarlyOnParams) =>
   occurrences.filter(
-    ({ doneEarly, confirmedAt }) =>
-      doneEarly && confirmedAt !== null && scheduleRules.toAppDay({ moment: new Date(confirmedAt), dayEnd }) === day,
+    ({ doneEarly, confirmedAt, confirmedTz }) =>
+      doneEarly && confirmedAt !== null && scheduleRules.toAppDay({ moment: new Date(confirmedAt), timeZone: confirmedTz, dayEnd }) === day,
   );
 
 const isFutureTime = ({ now, ...params }: IsFutureTimeParams) => scheduleRules.momentOf(params) > now;
@@ -250,19 +250,19 @@ const editFieldsOf = ({ entry }: EntryFieldsParams): EditFields => ({
 });
 
 const recordedNoteOf = ({ occurrence, dayEnd }: RecordedNoteParams): RecordedNoteResult => {
-  const { recordedAt, confirmedAt, day } = occurrence;
+  const { recordedAt, confirmedAt, confirmedTz, day } = occurrence;
 
   if (!recordedAt) return null;
 
   const recorded = new Date(recordedAt);
-  const recordedDay = scheduleRules.toAppDay({ moment: recorded, dayEnd });
+  const recordedDay = scheduleRules.toAppDay({ moment: recorded, timeZone: confirmedTz, dayEnd });
 
   if (recordedDay > day) return { kind: "otherDay", day: recordedDay };
   if (!confirmedAt) return null;
 
   const minutesApart = Math.abs(recorded.getTime() - new Date(confirmedAt).getTime()) / (60 * 1000);
 
-  return minutesApart >= 1 ? { kind: "later", time: clockTimeOf(recorded) } : null;
+  return minutesApart >= 1 ? { kind: "later", time: wallClockOf({ moment: recorded, timeZone: confirmedTz }).time } : null;
 };
 
 export const occurrenceRules = {

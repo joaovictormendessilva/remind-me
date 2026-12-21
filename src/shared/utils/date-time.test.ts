@@ -1,4 +1,4 @@
-import { isOffsetOutdated, monthWeeks } from "./date-time";
+import { isOffsetOutdated, monthWeeks, wallClockOf } from "./date-time";
 
 const momentWithOffset = (iso: string, offsetMinutes: number) => Object.assign(new Date(iso), { getTimezoneOffset: () => offsetMinutes });
 
@@ -29,6 +29,24 @@ describe("isOffsetOutdated, the phone moves from São Paulo to Manaus on Friday 
 
   it("is not outdated when the new time zone has the same offset, Buenos Aires", () => {
     expect(isOffsetOutdated({ moment: momentWithOffset("2026-12-18T23:00:00Z", 180), timeZone: "America/Argentina/Buenos_Aires" })).toBe(false);
+  });
+});
+
+describe("wallClockOf, the clock on the wall at 03:30 UTC on Saturday Dec 19", () => {
+  const moment = new Date("2026-12-19T03:30:45Z");
+
+  it("reads Friday 23:30 in Manaus", () => {
+    expect(wallClockOf({ moment, timeZone: "America/Manaus" })).toEqual({ date: "2026-12-18", time: "23:30" });
+  });
+
+  it("reads Saturday 00:30 in São Paulo", () => {
+    expect(wallClockOf({ moment, timeZone: "America/Sao_Paulo" })).toEqual({ date: "2026-12-19", time: "00:30" });
+  });
+
+  it("reads the phone clock with no time zone", () => {
+    const local = new Date(2026, 11, 18, 8, 5);
+
+    expect(wallClockOf({ moment: local, timeZone: null })).toEqual({ date: "2026-12-18", time: "08:05" });
   });
 });
 

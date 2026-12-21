@@ -431,6 +431,12 @@ describe("occurrenceRules.occurrencesDoneEarlyOn, Saturday Dec 5, day ending at 
     expect(occurrenceRules.occurrencesDoneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toHaveLength(1);
   });
 
+  it("keeps one done on Dec 6 at 03:30 in Manaus, when it is already 04:30 in São Paulo", () => {
+    const occurrences = [{ ...early("cleaning", "2026-12-06T07:30:00.000Z"), confirmedTz: "America/Manaus" }];
+
+    expect(occurrenceRules.occurrencesDoneEarlyOn({ occurrences, day: "2026-12-05", dayEnd: "04:00" })).toHaveLength(1);
+  });
+
   it("leaves out one done on Dec 4, and one done on time", () => {
     const occurrences = [
       early("yesterday", doneAt("2026-12-04", "10:00")),
@@ -591,6 +597,18 @@ describe("occurrenceRules.recordedNoteOf, for the 07:00 walk on Sunday Dec 13", 
 
   it("says it was recorded on Dec 14 for a skip fixed on Monday", () => {
     expect(noteOf(walk({ status: "skipped", recordedAt: at("2026-12-14", "22:10") }))).toEqual({ kind: "otherDay", day: "2026-12-14" });
+  });
+
+  it("says nothing for a walk done and marked on Sunday at 23:30 in Manaus, when it is already Monday in São Paulo", () => {
+    const moment = "2026-12-14T03:30:00.000Z";
+
+    expect(noteOf(walk({ status: "done", confirmedAt: moment, recordedAt: moment, confirmedTz: "America/Manaus" }))).toBeNull();
+  });
+
+  it("says it was recorded at 08:30, the time in Manaus, for a walk done there at 07:00", () => {
+    const occurrence = walk({ status: "done", confirmedAt: "2026-12-13T11:00:00.000Z", recordedAt: "2026-12-13T12:30:00.000Z", confirmedTz: "America/Manaus" });
+
+    expect(noteOf(occurrence)).toEqual({ kind: "later", time: "08:30" });
   });
 
   it("says nothing for a skip on the same day", () => {

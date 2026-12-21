@@ -1,12 +1,11 @@
 import {
   addDays,
-  calendarDateOf,
   daysPerWeek,
   minutesPerDay,
   parseClockTime,
-  toClockTime,
   toLocalDate,
   weekdayOf,
+  wallClockOf,
   weekOf,
   type ClockTime,
   type WeekdayIndex,
@@ -21,6 +20,7 @@ import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
 
 export type ToAppDayParams = {
   moment: Date;
+  timeZone?: string | null;
   dayEnd: ClockTime;
 };
 
@@ -122,13 +122,12 @@ const toMinutes = (time: ClockTime) => {
 const minutesIntoDay = (time: ClockTime, dayEnd: ClockTime) =>
   (toMinutes(time) - toMinutes(dayEnd) + minutesPerDay) % minutesPerDay;
 
-/** Uses the device clock, so the same moment can fall on another day after a timezone change. */
-const toAppDay = ({ moment, dayEnd }: ToAppDayParams): AppDay => {
-  const momentMinutes = moment.getHours() * 60 + moment.getMinutes();
-  const clockDate = calendarDateOf(moment);
-  const isBeforeDayEnd = momentMinutes < toMinutes(dayEnd);
+/** With no time zone, uses the device clock, so the same moment can fall on another day after a timezone change. */
+const toAppDay = ({ moment, timeZone, dayEnd }: ToAppDayParams): AppDay => {
+  const { date, time } = wallClockOf({ moment, timeZone });
+  const isBeforeDayEnd = toMinutes(time) < toMinutes(dayEnd);
 
-  return isBeforeDayEnd ? addDays(clockDate, -1) : clockDate;
+  return isBeforeDayEnd ? addDays(date, -1) : date;
 };
 
 const momentOf = ({ day, time, dayEnd }: MomentOfParams) => {
@@ -194,8 +193,8 @@ const lastOnTimeMinute = (params: DayClockParams) => {
   return periodEndMinute(timing.period, params) - 1;
 };
 
-const minuteOfDay = ({ moment, dayEnd }: ToAppDayParams) =>
-  minutesIntoDay(toClockTime({ hours: moment.getHours(), minutes: moment.getMinutes() }), dayEnd);
+const minuteOfDay = ({ moment, timeZone, dayEnd }: ToAppDayParams) =>
+  minutesIntoDay(wallClockOf({ moment, timeZone }).time, dayEnd);
 
 const statusOn = ({ day, now, ...params }: StatusOnParams): OccurrenceStatus => {
   const today = toAppDay({ moment: now, dayEnd: params.dayEnd });

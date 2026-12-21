@@ -323,3 +323,15 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. A week with nothing shows "Nada para contar ainda". In dark mode the ring, the dots and the bars stay readable.
 
 **Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78. The previous week showed "Semana completa" and "4 de 14", and an October week showed the empty state.
+
+## Done time after a timezone change
+
+**Checks:** a done activity keeps the time of the place where it was marked, and the week counts stay the same.
+
+1. Turn off the automatic timezone: `adb shell settings put global auto_time_zone 0`. Mark an activity as done in one timezone, with `adb shell service call alarm 3 s16 Atlantic/Azores`.
+2. Switch to `America/Sao_Paulo` and open that day and its week in "Resumo".
+3. Switch to `America/Manaus` and open both again. Turn the automatic timezone back on.
+
+**Expected:** the "Feita às" time and the counts are the same in every timezone.
+
+**Last result:** 2026-12-20, emulator Android 17: as expected. On Dec 13, "Cha" and "Jantar", done in the Azores, showed 18:51 and 19:01 in São Paulo and in Manaus. The week of Dec 13 to 19 showed 3 on time and 1 after the time in both.

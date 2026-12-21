@@ -24,12 +24,12 @@ const isDoneOnTime = ({ entry, ...params }: DoneOnTimeParams) => {
 
   if (!confirmedAt) return true;
 
-  const confirmed = new Date(confirmedAt);
-  const confirmedDay = scheduleRules.toAppDay({ moment: confirmed, dayEnd: params.dayEnd });
+  const confirmed = { moment: new Date(confirmedAt), timeZone: entry.occurrence?.confirmedTz, dayEnd: params.dayEnd };
+  const confirmedDay = scheduleRules.toAppDay(confirmed);
 
   if (confirmedDay !== entry.day) return confirmedDay < entry.day;
 
-  return scheduleRules.minuteOfDay({ moment: confirmed, dayEnd: params.dayEnd }) <= scheduleRules.lastOnTimeMinute({ ...params, timing: plannedTimingOf(entry) });
+  return scheduleRules.minuteOfDay(confirmed) <= scheduleRules.lastOnTimeMinute({ ...params, timing: plannedTimingOf(entry) });
 };
 
 const dayMarkOf = (entries: DatedEntry[]): DayMark => {

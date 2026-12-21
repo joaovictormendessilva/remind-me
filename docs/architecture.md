@@ -214,7 +214,7 @@ occurrences                                 → every past day, and today only w
   id, activity_id, origin_day (the day the rule generated it),
   day (current app day, indexed), planned_time / planned_period / planned_tolerance_minutes (the rule on that day),
   time / period (now, after postpones or edits), status ('pending' | 'done' | 'skipped' | 'not_done' | 'rescheduled'),
-  confirmed_at (the time the user gave), confirmed_tz, recorded_at (the moment of the tap),
+  confirmed_at (the time the user gave), confirmed_tz (the time zone to read it in), recorded_at (the moment of the tap),
   postpone_count, rescheduled_from_id, time_edited_at, done_early
 
 settings                                    → periods, day end, week start, frozen_until

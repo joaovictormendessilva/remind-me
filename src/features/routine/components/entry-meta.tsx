@@ -5,7 +5,7 @@ import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
 import { colors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
-import { calendarDateOf, clockTimeOf } from "@/shared/utils/date-time";
+import { wallClockOf } from "@/shared/utils/date-time";
 import { useFormatDay } from "@/shared/utils/use-format-day";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
@@ -26,10 +26,12 @@ export function EntryMeta({ entry, category }: EntryMetaProps) {
   const formatDay = useFormatDay();
   const { occurrence, status } = entry;
   const movedTo = entry.moved?.day;
-  const confirmedAt = occurrence?.confirmedAt ? new Date(occurrence.confirmedAt) : null;
+  const confirmed = occurrence?.confirmedAt
+    ? wallClockOf({ moment: new Date(occurrence.confirmedAt), timeZone: occurrence.confirmedTz })
+    : null;
   const isDoneEarly = status === "done" && Boolean(occurrence?.doneEarly);
-  const doneTime = confirmedAt ? formatTime(clockTimeOf(confirmedAt)) : undefined;
-  const doneEarlyTime = confirmedAt ? `${formatDay(calendarDateOf(confirmedAt))}, ${doneTime}` : undefined;
+  const doneTime = confirmed ? formatTime(confirmed.time) : undefined;
+  const doneEarlyTime = confirmed ? `${formatDay(confirmed.date)}, ${doneTime}` : undefined;
   const isMoved = status === "rescheduled";
   const badgeStatus = status === "pending" || isMoved ? null : isDoneEarly ? "doneEarly" : status;
   const postponeCount = isMoved ? 0 : (occurrence?.postponeCount ?? 0);
