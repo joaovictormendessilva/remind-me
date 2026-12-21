@@ -203,7 +203,8 @@ O dashboard mostra a semana do calendário por padrão e compara o horário prog
 **Período**
 
 - Semana do calendário, com navegação entre semanas. O primeiro dia segue a configuração regional do celular (domingo no Brasil) e pode ser trocado nas configurações.
-- Só entram no cálculo os dias até hoje, com a indicação "Semana em andamento · 2 de 7 dias".
+- Só entram no cálculo os dias até hoje, com a indicação "Em andamento · 2 de 7 dias". A semana passada mostra "Semana completa", e não dá para avançar além da semana atual.
+- O que ainda está aberto hoje fica fora da conta até ser marcado como feito, pulado ou não realizado.
 
 **Regras de cálculo**
 
@@ -211,14 +212,22 @@ O dashboard mostra a semana do calendário por padrão e compara o horário prog
 - **No horário (atividade de período):** confirmada dentro do período. Depois dele, "1 h depois do período".
 - **Referência:** o horário original da ocorrência. Adiamentos não mudam a referência. "Editar só esta" muda a referência, e isso fica registrado nos detalhes.
 - **Antes do planejado:** descrito sem julgamento ("2 h antes do planejado", "1 dia antes do planejado" para "Já fiz").
-- **Cumprimento:** as puladas não entram na conta ("4 de 4 realizadas") e aparecem de forma discreta ("2 puladas esta semana").
+- **Cumprimento:** contagens, não porcentagens. As puladas não entram na conta ("4 de 4 realizadas") e aparecem de forma discreta, numa linha própria.
+- **Período:** cada ocorrência conta no período em que estava planejada naquela vez. O remédio da manhã feito à noite conta na manhã, como feito depois do horário.
 - **Mudanças de fato** aparecem como marcações no gráfico da atividade. Mudanças de rótulo não aparecem.
 
-**Estrutura proposta** (ainda não confirmada)
+**Estrutura**
 
-1. Visão geral da semana: taxa de cumprimento, confirmadas, puladas e não realizadas.
-2. Por categoria (ex.: "Saúde: 95% · Estudos: 60%").
-3. Por atividade: histórico com o gráfico de programado versus confirmado, mudanças de horário e adiamentos.
+1. Semana:
+   - um anel com as realizadas do que foi planejado ("13 de 14");
+   - os dias da semana, com ponto cheio no dia em que tudo foi feito e ponto vazio no dia em que ficou alguma não realizada;
+   - no horário, depois do horário, não realizadas e puladas, cada uma com até 3 nomes e o dia ("Remédio (seg.)") e "e mais N";
+   - por período: quantas ficaram no horário, do que foi planejado.
+2. Por categoria, com contagens (ex.: "Saúde: 12 de 14").
+3. Por atividade: uma lista que abre os detalhes da atividade.
+4. "Atividades sem categoria · Organizar", com a troca de categoria em lote.
+
+O indicador de adiamentos fica para quando o dashboard for aprofundado.
 
 **Tom:** descrever a rotina em vez de julgá-la. Nada de vermelho para falhas, rankings ou "você piorou 20%". Preferível: "Você costuma estudar inglês 40 minutos depois do planejado".
 
@@ -294,7 +303,6 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 
 ## Pontos em aberto
 
-- [ ] Estrutura do dashboard: começar com poucos dados e aprofundar depois. O indicador de adiamentos fica para quando o dashboard for aprofundado.
 - [ ] Importar dados: substitui todos os dados do app no aparelho, como uma migração. Detalhar depois, incluindo uma confirmação clara antes de sobrescrever.
 - [ ] Escolher os 30 a 40 ícones do conjunto e conferir os nomes no Lucide.
 - [ ] Backup: confirmar que o banco entra no backup automático do sistema (iCloud e Android Auto Backup). Desinstalar o app apaga os dados.

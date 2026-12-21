@@ -310,3 +310,16 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** in step 1, today keeps the morning with "Late", and tomorrow shows the afternoon. In step 2, the repetition shows a lock with "Once. To repeat it, use Duplicate.", and the row shows the new name and period. In step 3, the start can change and the activity shows tomorrow, not today. For the activity that already started, the start shows "Already started. Past days stay as they are." In step 4, the morning one shows "Today's time has passed" with tomorrow's date at the top of the form, and the afternoon one shows no notice. In step 5, the changes screen shows "17/12 · Period · Morning → Evening" and then "Created" with the first rule. The summary shows the new rule and "2 changes", and the recent days still show the morning. The X with no change closes the form right away.
 
 **Last result:** 2026-12-16, emulator Android 17: as expected. Pilates moved from Manhã to Tarde kept "Manhã · Atrasada" on Dec 15. "04 Água" showed "...a partir de amanhã, 17/12." at 07:41, and its log read "17/12 · Período · Manhã → Noite" and "12/12 · Criada · Manhã · Todo dia · Desde 12/11".
+
+## Week summary
+
+**Checks:** the summary tab shows the week with done out of planned, the day marks, the counts with names, and each period. Today's open activities stay out of the count.
+
+1. Tap "Resumo" on the tab bar.
+2. Tap the left arrow to go to the previous week, then the right arrow to come back. On the current week, the right arrow is off.
+3. Tap the left arrow until a week before the first activity.
+4. Turn on dark mode with `adb shell cmd uimode night yes`, open "Resumo" again, and turn it off with `adb shell cmd uimode night no`.
+
+**Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. A week with nothing shows "Nada para contar ainda". In dark mode the ring, the dots and the bars stay readable.
+
+**Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78. The previous week showed "Semana completa" and "4 de 14", and an October week showed the empty state.
