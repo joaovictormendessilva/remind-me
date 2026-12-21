@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "remind-me",
+    "name": "Diem",
     "slug": "remind-me",
     "version": "1.0.0",
     "scheme": "remindme",
@@ -8,13 +8,19 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/ios-dark.png",
+        "tinted": "./assets/ios-tinted.png"
+      }
     },
     "android": {
       "package": "com.joaovictor.planner",
+      "versionCode": 1,
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#5468D4",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,10 +34,21 @@
       "expo-router",
       ["expo-localization", { "supportedLocales": ["pt-BR", "en"] }],
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-center-light.png",
+          "imageWidth": 160,
+          "backgroundColor": "#F1F4FC",
+          "dark": {
+            "image": "./assets/splash-center-dark.png",
+            "backgroundColor": "#12151F"
+          }
+        }
+      ],
       "expo-sqlite",
       ["expo-navigation-bar", { "enforceContrast": false }],
-      "expo-notifications",
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#5468D4" }],
       "expo-background-task"
     ],
     "experiments": {

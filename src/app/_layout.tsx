@@ -7,13 +7,13 @@ import { NavigationBar } from "expo-navigation-bar";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useNotificationSync } from "@/features/routine/model/notifications/use-notification-sync";
 import { useRoutineStartup } from "@/features/routine/model/use-routine-startup";
+import { AnimatedSplash } from "@/shared/components/animated-splash";
 import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
 import { useDatabaseReady } from "@/shared/db/use-database-ready";
@@ -25,6 +25,7 @@ import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import { useReloadOnTimeZoneChange } from "@/shared/utils/use-reload-on-time-zone-change";
 
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 0 });
 
 export default function RootLayout() {
   useDeviceLanguageSync();
@@ -46,51 +47,39 @@ export default function RootLayout() {
   const fontsDone = fontsLoaded || !!fontsError;
   const startupDone = startup.ready || !!startupError;
 
-  useEffect(() => {
-    if (fontsDone && startupDone) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsDone, startupDone]);
-
-  if (!fontsDone || !startupDone) {
-    return null;
-  }
-
-  if (startupError) {
-    return (
-      <ThemeProvider>
-        <View className="flex-1 justify-center bg-background">
-          <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={startupError.message} />
-        </View>
-        <StatusBar style="auto" />
-        <NavigationBar style="auto" />
-      </ThemeProvider>
-    );
-  }
+  const appReady = fontsDone && startupDone;
 
   return (
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors[scheme].background },
-            }}
-          >
-            <Stack.Screen
-              name="activity/new"
-              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-            />
-            <Stack.Screen
-              name="activity/[id]/edit"
-              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-            />
-            <Stack.Screen
-              name="notification-permission"
-              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-            />
-          </Stack>
+          {appReady && startupError && (
+            <View className="flex-1 justify-center bg-background">
+              <EmptyState icon="circle-alert" title={t("startup.databaseError")} description={startupError.message} />
+            </View>
+          )}
+          {appReady && !startupError && (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors[scheme].background },
+              }}
+            >
+              <Stack.Screen
+                name="activity/new"
+                options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+              />
+              <Stack.Screen
+                name="activity/[id]/edit"
+                options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+              />
+              <Stack.Screen
+                name="notification-permission"
+                options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+              />
+            </Stack>
+          )}
+          <AnimatedSplash appReady={appReady} />
           <StatusBar style="auto" />
           <NavigationBar style="auto" />
         </ThemeProvider>
