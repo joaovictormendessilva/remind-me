@@ -51,7 +51,11 @@ export default function DashboardScreen() {
           <WeekPeriodsCard periods={summary.periods} />
         </>
       ) : (
-        <EmptyState icon="chart-column" title={t("dashboard.emptyTitle")} description={t("dashboard.emptyDescription")} />
+        <EmptyState
+          icon="chart-column"
+          title={hasNext ? t("dashboard.emptyPastTitle") : t("dashboard.emptyTitle")}
+          description={hasNext ? undefined : t("dashboard.emptyDescription")}
+        />
       )}
     </Screen>
   );

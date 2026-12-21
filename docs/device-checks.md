@@ -320,9 +320,9 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 3. Tap the left arrow until a week before the first activity.
 4. Turn on dark mode with `adb shell cmd uimode night yes`, open "Resumo" again, and turn it off with `adb shell cmd uimode night no`.
 
-**Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. A week with nothing shows "Nada para contar ainda". In dark mode the ring, the dots and the bars stay readable.
+**Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. A past week with nothing shows "Nenhuma atividade nesta semana". In English the title shows "Dec 13 – Dec 19". In dark mode the ring, the dots and the bars stay readable.
 
-**Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78. The previous week showed "Semana completa" and "4 de 14", and an October week showed the empty state.
+**Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78, and dark mode was readable. On 2026-12-20, light mode: the week of Dec 13 to 19 showed "Semana completa" and "4 de 134", an October week showed "Nenhuma atividade nesta semana", and the English title showed "Oct 18 – Oct 24".
 
 ## Done time after a timezone change
 

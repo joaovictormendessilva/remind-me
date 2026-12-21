@@ -12,10 +12,11 @@ type WeekStripProps = {
   today: AppDay;
   fullDotDays: AppDay[];
   hollowDotDays?: AppDay[];
+  dayNotes?: Record<AppDay, string>;
   onSelect?: (day: AppDay) => void;
 };
 
-export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], onSelect }: WeekStripProps) {
+export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], dayNotes = {}, onSelect }: WeekStripProps) {
   const { i18n } = useTranslation();
   const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
   const labelFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
@@ -35,7 +36,7 @@ export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], o
           <Pressable
             key={weekDay}
             accessibilityRole={onSelect ? "button" : undefined}
-            accessibilityLabel={labelFormat.format(date)}
+            accessibilityLabel={[labelFormat.format(date), dayNotes[weekDay]].filter(Boolean).join(", ")}
             accessibilityState={{ selected }}
             disabled={!onSelect}
             onPress={() => onSelect?.(weekDay)}

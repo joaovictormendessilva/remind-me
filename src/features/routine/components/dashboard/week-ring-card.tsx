@@ -26,7 +26,7 @@ function WeekRing({ done, total }: WeekRingProps) {
   const filled = total > 0 ? (ringLength * done) / total : 0;
 
   return (
-    <View className="size-26 items-center justify-center">
+    <View className="items-center justify-center" style={{ width: ringSize, height: ringSize }}>
       <Svg width={ringSize} height={ringSize} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
         <Circle cx={ringSize / 2} cy={ringSize / 2} r={ringRadius} fill="none" stroke={palette.surface} strokeWidth={ringWidth} />
         {filled > 0 && (
@@ -64,6 +64,13 @@ export function WeekRingCard({ week, today, done, counted, dayMarks }: WeekRingC
   const { t } = useTranslation();
   const passedDays = week.filter((day) => day <= today).length;
   const isCurrent = week.includes(today);
+  const dayNotes = Object.fromEntries(
+    week.flatMap((day) => {
+      const mark = dayMarks[day];
+
+      return mark ? [[day, t(`dashboard.dayMarks.${mark}`)]] : [];
+    }),
+  );
 
   return (
     <View className="gap-4 rounded-xl bg-accent-soft p-4">
@@ -85,6 +92,7 @@ export function WeekRingCard({ week, today, done, counted, dayMarks }: WeekRingC
         today={today}
         fullDotDays={week.filter((day) => dayMarks[day] === "allDone")}
         hollowDotDays={week.filter((day) => dayMarks[day] === "missing")}
+        dayNotes={dayNotes}
       />
     </View>
   );

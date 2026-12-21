@@ -321,6 +321,8 @@ export const en = {
     nothingPlanned: "Nothing planned",
     emptyTitle: "Nothing to count yet",
     emptyDescription: "When you mark this week’s activities, the summary shows here.",
+    emptyPastTitle: "No activities this week",
+    dayMarks: { allDone: "all done", missing: "some not done" },
   },
   datePicker: {
     today: "Today",

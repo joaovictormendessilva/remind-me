@@ -319,6 +319,8 @@ export const ptBR = {
     nothingPlanned: "Nada planejado",
     emptyTitle: "Nada para contar ainda",
     emptyDescription: "Quando você marcar as atividades desta semana, o resumo aparece aqui.",
+    emptyPastTitle: "Nenhuma atividade nesta semana",
+    dayMarks: { allDone: "tudo feito", missing: "ficou alguma" },
   },
   datePicker: {
     today: "Hoje",

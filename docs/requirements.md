@@ -204,7 +204,7 @@ O dashboard mostra a semana do calendário por padrão e compara o horário prog
 
 - Semana do calendário, com navegação entre semanas. O primeiro dia segue a configuração regional do celular (domingo no Brasil) e pode ser trocado nas configurações.
 - Só entram no cálculo os dias até hoje, com a indicação "Em andamento · 2 de 7 dias". A semana passada mostra "Semana completa", e não dá para avançar além da semana atual.
-- O que ainda está aberto hoje fica fora da conta até ser marcado como feito, pulado ou não realizado.
+- O que ainda está aberto hoje fica fora da conta. Entra quando for feito, ou quando o dia terminar sem ele. Pulado, não entra.
 
 **Regras de cálculo**
 
