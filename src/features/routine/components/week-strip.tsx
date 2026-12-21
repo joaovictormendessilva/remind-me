@@ -48,7 +48,7 @@ export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], d
             <Text variant="body-strong" color={textColor}>
               {parseCalendarDate(weekDay).day}
             </Text>
-            <View className={`size-1 rounded-full ${dot}`} />
+            <View key={dot} className={`size-1 rounded-full ${dot}`} />
           </Pressable>
         );
       })}
