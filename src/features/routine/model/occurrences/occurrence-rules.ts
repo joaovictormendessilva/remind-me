@@ -97,6 +97,7 @@ const toNewOccurrence = (activity: Activity, day: AppDay, status: NewOccurrence[
     day,
     plannedTime,
     plannedPeriod,
+    plannedToleranceMinutes: activity.timing.kind === "time" ? activity.timing.toleranceMinutes : null,
     time: plannedTime,
     period: plannedPeriod,
     status,

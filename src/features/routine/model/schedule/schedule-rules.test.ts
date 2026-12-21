@@ -328,6 +328,7 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     day,
     plannedTime: "08:00",
     plannedPeriod: null,
+    plannedToleranceMinutes: 15,
     time: "08:00",
     period: null,
     status: "pending",
@@ -392,6 +393,15 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     ]);
   });
 
+  it("keeps the 10:20 medicine pending at 10:30 with its own 15 minutes, after the activity goes to 5", () => {
+    const occurrences = [row({ time: "10:20", timeEditedAt: "2026-12-02T10:00:00.000Z" })];
+    const shorter: Activity = { ...medicine, timing: { kind: "time", time: "08:00", toleranceMinutes: 5 } };
+
+    expect(ids(scheduleRules.daySections({ ...base, activities: [shorter], occurrences }))).toEqual([
+      ["morning", ["medicine@10:20:pending"]],
+    ]);
+  });
+
   it("shows the medicine postponed to 10:00 as late at 10:30, after its 15 minutes", () => {
     const occurrences = [row({ time: "10:00", postponeCount: 1 })];
 
@@ -433,6 +443,7 @@ describe("scheduleRules.daySections on Thursday Dec 3, for a medicine ended on W
     day: "2026-12-03",
     plannedTime: "08:00",
     plannedPeriod: null,
+    plannedToleranceMinutes: 15,
     time: "08:00",
     period: null,
     status: "pending",
@@ -478,6 +489,7 @@ describe("scheduleRules.daysWithEntries, the week from Sunday Nov 29 to Saturday
     day: "2026-12-03",
     plannedTime: "19:00",
     plannedPeriod: null,
+    plannedToleranceMinutes: 15,
     time: "19:00",
     period: null,
     status: "pending",
@@ -534,6 +546,7 @@ describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday
     day: "2026-12-03",
     plannedTime: "19:00",
     plannedPeriod: null,
+    plannedToleranceMinutes: 15,
     time: "19:00",
     period: null,
     status: "pending",
@@ -603,6 +616,7 @@ describe("scheduleRules.activityWeeks, the 07:00 walk since Dec 1, on Monday Dec
     day,
     plannedTime: "07:00",
     plannedPeriod: null,
+    plannedToleranceMinutes: 15,
     time: "07:00",
     period: null,
     status: "notDone",

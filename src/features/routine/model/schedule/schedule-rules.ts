@@ -212,9 +212,7 @@ type SavedTimingParams = {
 };
 
 const savedTiming = ({ activity, occurrence }: SavedTimingParams): ActivityTiming => {
-  const toleranceMinutes = activity.timing.kind === "time" ? activity.timing.toleranceMinutes : 0;
-
-  if (occurrence.time) return { kind: "time", time: occurrence.time, toleranceMinutes };
+  if (occurrence.time) return { kind: "time", time: occurrence.time, toleranceMinutes: occurrence.plannedToleranceMinutes ?? 0 };
   if (occurrence.period) return { kind: "period", period: occurrence.period };
 
   return activity.timing;

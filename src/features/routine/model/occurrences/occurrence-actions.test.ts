@@ -33,6 +33,7 @@ const today = (changes: Partial<NewOccurrence> = {}): NewOccurrence => ({
   day: saturday,
   plannedTime: "08:00",
   plannedPeriod: null,
+  plannedToleranceMinutes: 15,
   time: "08:00",
   period: null,
   status: "pending",
@@ -282,8 +283,17 @@ describe("occurrenceActions.reschedule, on Saturday Dec 5 at 09:00", () => {
     expect(result).toEqual({
       ok: true,
       origin: saved({ id: "sat", status: "rescheduled" }),
-      moved: today({ day: wednesday, time: "15:00", recordedAt: now.toISOString(), rescheduledFromId: "sat" }),
+      moved: today({ day: wednesday, plannedTime: "15:00", time: "15:00", recordedAt: now.toISOString(), rescheduledFromId: "sat" }),
     });
+  });
+
+  it("moving a morning activity to Wednesday afternoon plans it for the afternoon", () => {
+    const occurrence = saved({ id: "sat", plannedTime: null, time: null, plannedPeriod: "morning", period: "morning" });
+    const result = occurrenceActions.reschedule({ ...params, occurrence, toDay: wednesday, timing: { kind: "period", period: "afternoon" } });
+
+    expect(result).toEqual(
+      expect.objectContaining({ moved: expect.objectContaining({ plannedTime: null, plannedPeriod: "afternoon", period: "afternoon" }) }),
+    );
   });
 
   it("moving to Wednesday at 08:00 is blocked: Wednesday already has the medicine at 08:00", () => {

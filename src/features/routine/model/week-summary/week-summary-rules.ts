@@ -8,13 +8,13 @@ type DoneOnTimeParams = Omit<DayClockParams, "timing"> & {
   entry: DatedEntry;
 };
 
-const plannedTimingOf = ({ activity, occurrence, timing }: DatedEntry): ActivityTiming => {
+const plannedTimingOf = ({ occurrence, timing }: DatedEntry): ActivityTiming => {
   if (!occurrence || occurrence.timeEditedAt) return timing;
 
-  const toleranceMinutes = activity.timing.kind === "time" ? activity.timing.toleranceMinutes : 0;
+  const { plannedTime, plannedPeriod, plannedToleranceMinutes } = occurrence;
 
-  if (occurrence.plannedTime) return { kind: "time", time: occurrence.plannedTime, toleranceMinutes };
-  if (occurrence.plannedPeriod) return { kind: "period", period: occurrence.plannedPeriod };
+  if (plannedTime) return { kind: "time", time: plannedTime, toleranceMinutes: plannedToleranceMinutes ?? 0 };
+  if (plannedPeriod) return { kind: "period", period: plannedPeriod };
 
   return timing;
 };

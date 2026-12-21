@@ -210,7 +210,8 @@ O dashboard mostra a semana do calendário por padrão e compara o horário prog
 
 - **No horário (atividade com horário):** confirmada antes do horário programado ou até o fim da tolerância da atividade (máximo 15 min). Depois disso, mostra a diferença real ("40 min depois do planejado").
 - **No horário (atividade de período):** confirmada dentro do período. Depois dele, "1 h depois do período".
-- **Referência:** o horário original da ocorrência. Adiamentos não mudam a referência. "Editar só esta" muda a referência, e isso fica registrado nos detalhes.
+- **Referência:** o horário original da ocorrência. Adiamentos não mudam a referência. "Editar só esta" muda a referência, e isso fica registrado nos detalhes. Na reagendada, a referência é o dia e o horário escolhidos.
+- **Tolerância:** vale a que a atividade tinha naquele dia. Mudar a tolerância depois não altera os dias passados.
 - **Antes do planejado:** descrito sem julgamento ("2 h antes do planejado", "1 dia antes do planejado" para "Já fiz").
 - **Cumprimento:** contagens, não porcentagens. As puladas não entram na conta ("4 de 4 realizadas") e aparecem de forma discreta, numa linha própria.
 - **Período:** cada ocorrência conta no período em que estava planejada naquela vez. O remédio da manhã feito à noite conta na manhã, como feito depois do horário.

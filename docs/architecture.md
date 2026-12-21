@@ -212,7 +212,7 @@ activities                                  → labels, identity and the current
 
 occurrences                                 → every past day, and today only when something happens
   id, activity_id, origin_day (the day the rule generated it),
-  day (current app day, indexed), planned_time / planned_period (the rule on that day),
+  day (current app day, indexed), planned_time / planned_period / planned_tolerance_minutes (the rule on that day),
   time / period (now, after postpones or edits), status ('pending' | 'done' | 'skipped' | 'not_done' | 'rescheduled'),
   confirmed_at (the time the user gave), confirmed_tz, recorded_at (the moment of the tap),
   postpone_count, rescheduled_from_id, time_edited_at, done_early
@@ -238,7 +238,7 @@ activity_changes                            → the change log, one row per chan
 - **Today, before a rule change:** today's occurrence is also written if it is resolved or its time has passed, with its current status. It keeps the old time, and only later occurrences use the new rule.
 - A rule change never touches the past, so there are no fact versions to choose from.
 - D1 (correcting a past day) changes the `not_done` row. Its `recorded_at`, on a later day, shows "registrado em 27/11". On the same day, a `recorded_at` different from `confirmed_at` shows "registrado às 10:00".
-- A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`. This also covers two occurrences of the same activity on one day (D3).
+- A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`, and the new row takes the chosen time as its planned time. This also covers two occurrences of the same activity on one day (D3).
 
 ## Notifications
 

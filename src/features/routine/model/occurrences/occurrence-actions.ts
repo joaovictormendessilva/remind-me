@@ -170,6 +170,7 @@ const reschedule = (params: RescheduleParams): RescheduleResult => {
   if (isTaken(params)) return blocked("sameTimeTaken");
 
   const { id, ...fields } = occurrence;
+  const { time, period } = timingFields(timing);
 
   return {
     ok: true,
@@ -177,7 +178,10 @@ const reschedule = (params: RescheduleParams): RescheduleResult => {
     moved: {
       ...fields,
       day: toDay,
-      ...timingFields(timing),
+      plannedTime: time,
+      plannedPeriod: period,
+      time,
+      period,
       postponeCount: 0,
       timeEditedAt: null,
       recordedAt: now.toISOString(),

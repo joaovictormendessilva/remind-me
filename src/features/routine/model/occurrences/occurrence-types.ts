@@ -11,6 +11,7 @@ export type Occurrence = {
   day: AppDay;
   plannedTime: ClockTime | null;
   plannedPeriod: Period | null;
+  plannedToleranceMinutes: number | null;
   time: ClockTime | null;
   period: Period | null;
   status: SavedOccurrenceStatus;

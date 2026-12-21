@@ -16,6 +16,7 @@ const toOccurrence = (row: OccurrenceRow): Occurrence => ({
   day: row.day as AppDay,
   plannedTime: row.plannedTime as ClockTime | null,
   plannedPeriod: row.plannedPeriod,
+  plannedToleranceMinutes: row.plannedToleranceMinutes,
   time: row.time as ClockTime | null,
   period: row.period,
   status: toStatus(row.status),

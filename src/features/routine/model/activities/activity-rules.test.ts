@@ -43,6 +43,7 @@ const row = (changes: Partial<Occurrence>): Occurrence => ({
   day: saturday,
   plannedTime: "08:00",
   plannedPeriod: null,
+  plannedToleranceMinutes: 15,
   time: "08:00",
   period: null,
   status: "pending",

@@ -14,6 +14,7 @@ export const occurrences = sqliteTable(
     day: text("day").notNull(),
     plannedTime: text("planned_time"),
     plannedPeriod: text("planned_period", { enum: ["morning", "afternoon", "evening"] }),
+    plannedToleranceMinutes: integer("planned_tolerance_minutes"),
     time: text("time"),
     period: text("period", { enum: ["morning", "afternoon", "evening"] }),
     status: text("status", { enum: ["pending", "done", "skipped", "not_done", "rescheduled"] }).notNull(),

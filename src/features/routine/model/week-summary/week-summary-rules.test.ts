@@ -3,6 +3,7 @@ import { parseClockTime, toLocalDate, weekOf, type CalendarDate, type ClockTime 
 import { weekSummaryRules } from "./week-summary-rules";
 
 import type { Activity } from "../activities/activity-types";
+import { occurrenceActions } from "../occurrences/occurrence-actions";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import type { DatedEntry } from "../schedule/schedule-rules";
 import { defaultPeriodStarts } from "../settings/settings-constants";
@@ -38,6 +39,7 @@ const row = (activity: Activity, day: AppDay, changes: Partial<Occurrence> = {})
   day,
   plannedTime: activity.timing.kind === "time" ? activity.timing.time : null,
   plannedPeriod: activity.timing.kind === "period" ? activity.timing.period : null,
+  plannedToleranceMinutes: activity.timing.kind === "time" ? activity.timing.toleranceMinutes : null,
   time: activity.timing.kind === "time" ? activity.timing.time : null,
   period: activity.timing.kind === "period" ? activity.timing.period : null,
   status: "notDone",
@@ -144,6 +146,37 @@ describe("weekSummaryRules.weekSummary, measured against the planned time", () =
     const edited = doneAt(medicine, "2026-12-18", "09:10", { time: "09:00", timeEditedAt: clock("2026-12-18", "07:00").toISOString() });
 
     expect(only([edited]).doneOnTime).toHaveLength(1);
+  });
+
+  it("keeps Friday's 07:10 walk on time after the tolerance goes from 15 to 5 min", () => {
+    const shorter: Activity = { ...walk, timing: { kind: "time", time: "07:00", toleranceMinutes: 5 } };
+
+    expect(only([doneAt(walk, "2026-12-18", "07:10")], [shorter]).doneOnTime).toHaveLength(1);
+  });
+
+  it("keeps Friday's 07:10 walk on time after the walk changes from 07:00 to the evening", () => {
+    const evening: Activity = { ...walk, timing: { kind: "period", period: "evening" } };
+
+    expect(only([doneAt(walk, "2026-12-18", "07:10")], [evening]).doneOnTime).toHaveLength(1);
+  });
+
+  it("measures Tuesday's 07:00 walk, moved to Friday at 19:00, against 19:00, in the evening", () => {
+    const rescheduled = occurrenceActions.reschedule({
+      occurrence: row(walk, "2026-12-15", { status: "pending" }),
+      activity: walk,
+      toDay: "2026-12-18",
+      timing: { kind: "time", time: "19:00" },
+      toDayOccurrences: [],
+      now: clock("2026-12-15", "06:00"),
+      dayEnd: "00:00",
+    });
+
+    if (!rescheduled.ok) throw new Error(rescheduled.reason);
+
+    const summary = only([{ ...rescheduled.moved, id: "moved", status: "done", confirmedAt: clock("2026-12-18", "19:05").toISOString() }], [walk]);
+
+    expect(summary.doneOnTime).toHaveLength(1);
+    expect(summary.periods.map(({ counted }) => counted)).toEqual([0, 0, 1]);
   });
 
   it("counts Friday's medicine done early on Thursday at 20:00 as on time", () => {
