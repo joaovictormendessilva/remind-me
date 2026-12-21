@@ -1,4 +1,4 @@
-# Remind.me — Development plan
+# Diem — Development plan
 
 Status: draft for review. Each phase ends with something usable on a device, plus lint and typecheck passing. Product rules: [requirements.md](requirements.md). Validation: [scenarios.md](scenarios.md). Technical design: [architecture.md](architecture.md).
 
@@ -96,6 +96,15 @@ The rules found while using the screens, as pure functions with tests.
 - By activity: a list that opens the activity details.
 - "Atividades sem categoria · Organizar" and the batch recategorization screen.
 
+## Visual identity
+
+Comes before the next dashboard steps, so the app can be used every day on a phone.
+
+- App name: Diem. ✅
+- App icon (Android adaptive and themed, iOS light, dark and tinted), favicon and notification icon. ✅
+- Splash screen in light and dark, with the petals opening one by one. ✅
+- Signed Android release built locally. ✅
+
 ## Phase 9 — Settings and export
 
 - Periods, day end, first day of week, language (Automatic, Português, English) and theme (Automatic, Light, Dark), both saved with the other settings, notification status.
@@ -103,7 +112,7 @@ The rules found while using the screens, as pure functions with tests.
 
 ## Phase 10 — Release
 
-- App icon and splash, store metadata, backup check (Android Auto Backup).
+- Store metadata, backup check (Android Auto Backup).
 - EAS: `eas.json` with the preview and production profiles (acervo note), and the Android preview and production builds.
 - iOS build, Time Sensitive and iCloud backup check wait for access to a Mac and an Apple Developer account.
 

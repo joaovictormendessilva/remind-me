@@ -1,4 +1,4 @@
-# Remind.me — Cenários
+# Diem — Cenários
 
 Histórias de uso para testar as regras antes de virarem código. Cada história diz o que acontece com as regras atuais:
 
@@ -9,7 +9,7 @@ Histórias de uso para testar as regras antes de virarem código. Cada história
 
 As regras dos [requisitos](requirements.md), mais as decisões registradas no fim deste documento:
 
-- **Princípio:** o Remind.me é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear. As regras existem para manter o histórico coerente, não para impedir trapaça.
+- **Princípio:** o Diem é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear. As regras existem para manter o histórico coerente, não para impedir trapaça.
 - **Fim do dia:** configurável em Rotina ("Meu dia termina às"), padrão 00:00.
 - **Notificações:** sem botões. Tocar abre a tela Hoje. Badge no ícone com o número de atrasadas. No Android, a notificação fica fixa até a atividade ser resolvida.
 - **Confirmar:** a qualquer hora do dia, inclusive antes do horário. O horário informado é editável (mesmo dia, nunca no futuro). Se ele for diferente do momento do toque, os detalhes mostram "registrado às 10:00".
@@ -173,7 +173,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 ## Fila de notificações
 
 **39. Ela tem 8 atividades com horário por dia e não abre o app por 10 dias.**
-→ A fila cobre cerca de 7 dias (63 espaços). Depois disso chega o aviso "Abra o Remind.me para continuar recebendo seus lembretes". ✅
+→ A fila cobre cerca de 7 dias (63 espaços). Depois disso chega o aviso "Abra o Diem para continuar recebendo seus lembretes". ✅
 
 **40. Ela recusa a permissão de notificações.**
 → O app funciona e mostra "Lembretes desativados · Ativar". Sem permissão também não há badge. ✅

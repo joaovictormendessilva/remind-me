@@ -1,4 +1,4 @@
-# Remind.me — Requisitos
+# Diem — Requisitos
 
 Nov 24, 2026 · @João · atualizado em 26/11/2026
 
@@ -6,7 +6,7 @@ As regras abaixo foram validadas contra as histórias de uso em [scenarios.md](s
 
 ## Princípio
 
-O Remind.me é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear: quem burla só engana a si mesmo. As regras existem para manter o histórico coerente (o passado não é reescrito por uma mudança de regra), não para impedir trapaça.
+O Diem é um planner, não um coach. Ele confia no usuário e descreve em vez de bloquear: quem burla só engana a si mesmo. As regras existem para manter o histórico coerente (o passado não é reescrito por uma mudança de regra), não para impedir trapaça.
 
 ## Navegação
 
@@ -54,7 +54,7 @@ No lugar de "sem horário", a atividade pode ser marcada para um período do dia
 O iOS permite até 64 notificações locais agendadas por app, então o app mantém uma fila das próximas ocorrências e a renova continuamente.
 
 1. **Janela deslizante:** agenda as próximas notificações até o limite, das mais próximas para as mais distantes, e recalcula a fila a cada abertura do app, a cada ação e a cada mudança de fuso.
-2. **Aviso de segurança:** o último espaço da fila fica reservado para "Abra o Remind.me para continuar recebendo seus lembretes", programado depois da última notificação.
+2. **Aviso de segurança:** o último espaço da fila fica reservado para "Abra o Diem para continuar recebendo seus lembretes", programado depois da última notificação.
 3. **Background refresh:** usado como reforço para reagendar a fila, o badge e os lembretes que estão na barra, mesmo sem abrir o app. Roda no máximo a cada 15 minutos, na hora que o sistema escolher (economia de bateria pode atrasar), então não é a base.
 
 - **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
@@ -238,7 +238,7 @@ O indicador de adiamentos fica para quando o dashboard for aprofundado.
 O app abre direto na tela Hoje e pede a permissão de notificações no primeiro cadastro, quando o pedido faz sentido para o usuário.
 
 - **Sem telas de apresentação:** a tela Hoje vazia mostra "Seu dia está livre. Cadastre sua primeira atividade.", com o botão de cadastro em destaque.
-- **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Remind.me precisa enviar notificações."). O pedido inclui o badge.
+- **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Diem precisa enviar notificações."). O pedido inclui o badge.
 - **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
 - **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar as notificações depois nos ajustes do celular, o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.

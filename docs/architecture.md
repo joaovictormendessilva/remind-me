@@ -1,4 +1,4 @@
-# Remind.me — Architecture
+# Diem — Architecture
 
 Status: draft for review. Product rules live in [requirements.md](requirements.md) (pt-BR) and are validated in [scenarios.md](scenarios.md). This document describes how the app is built.
 
@@ -30,8 +30,25 @@ This table is the target stack, not a shopping list. Each library is installed o
 
 ### Devices and builds
 
-- **Android:** the development build is compiled locally (`npx expo run:android`). Preview and production builds go through EAS (free plan) in Phase 10.
+- **Android:** the development build is compiled locally (`npx expo run:android`). Preview and production builds go through EAS (free plan) in Phase 10. Until then, the release for daily use is built locally (see [Local Android release](#local-android-release)).
 - **iOS (iPhone and iPad 9):** there is no Apple Developer account and no Mac, so iOS is tested only in **Expo Go**. Every library must work in Expo Go, or the iOS experience cannot be checked. Native iOS builds (and features that need them, such as Time Sensitive) wait until there is access to a Mac and an account.
+
+### Local Android release
+
+The release runs without Metro. The signing key and its password stay outside the repository. Android only accepts an update signed with the same key, so losing the key means uninstalling the app and losing its data.
+
+1. Raise `version` and `android.versionCode` in `app.json`.
+2. Generate the native project: `npx expo prebuild --platform android`. It changes the `ios` script in `package.json`; undo that change.
+3. Build, inside `android/`: `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` (add `,x86_64` to run it on the emulator).
+4. Sign the APK with `apksigner`, from the Android SDK `build-tools` folder. Without this step the APK has the debug signature:
+
+```bash
+apksigner sign --ks <key.jks> --ks-pass file:<password.txt> --out diem.apk android/app/build/outputs/apk/release/app-release.apk
+```
+
+The release removes unused native code (R8). It also removed the constructor of the WorkManager database, used by `expo-background-task`, and the app closed on open. The `extraProguardRules` of `expo-build-properties` in `app.json` keeps it. This only happens in the release, so always open a new APK on the emulator before installing it on a phone.
+
+The development build has the same app id and another signature, so the two cannot be installed on the same device.
 
 ## Folder structure
 
@@ -289,6 +306,11 @@ A temporary test screen scheduled `date` triggers 2 minutes ahead and compared t
 ## Design system
 
 **Direction:** delicate and modern. Cool pastel tones, **blue-lavender** (periwinkle): soft, never saturated and never washed out. One dominant base hue with a single accent. White cards on a lightly tinted background, large radius, no borders, almost no shadow, generous whitespace, thin line icons. Typeface: **Manrope**. The category shows in the **icon tile** of the card (a tinted square with the category icon), not in a side bar; category colors also appear as calendar dots, so the interface stays nearly monochrome. No greetings, no illustrations, no gamification. References are inspiration, not something to copy.
+
+### App icon and splash
+
+- **Symbol:** a flower with seven petals, one for each day of the week, each with its own color. The vector source is `assets/icon.svg`.
+- **Splash:** the system splash shows only the yellow center, because it cannot animate. `AnimatedSplash` (`src/shared/components/animated-splash.tsx`) draws the same center in the same place, opens the petals one by one while the app loads, and fades out. The center in `assets/splash-center-*.png` and the sizes in the component must match. With reduced motion on, the app opens right after the center, without the petals.
 
 ### Same experience on both platforms
 

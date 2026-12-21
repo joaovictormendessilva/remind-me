@@ -1,4 +1,4 @@
-# Remind.me — Device checks
+# Diem — Device checks
 
 Checks that only work on a device or emulator, with no unit test to cover them. Each check says what it confirms, how to run it, the expected result and the last result. Product rules are validated in [scenarios.md](scenarios.md), and technical decisions live in [architecture.md](architecture.md).
 
@@ -335,3 +335,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the "Feita às" time and the counts are the same in every timezone.
 
 **Last result:** 2026-12-20, emulator Android 17: as expected. On Dec 13, "Cha" and "Jantar", done in the Azores, showed 18:51 and 19:01 in São Paulo and in Manaus. The week of Dec 13 to 19 showed 3 on time and 1 after the time in both.
+
+## Release build, icon and splash
+
+**Checks:** the signed release opens without Metro, shows the icon and the animated splash, delivers a reminder, and keeps the data after an update.
+
+1. Use an emulator without the development build. Build and sign the APK (see "Local Android release" in [architecture.md](architecture.md)), and install it with `adb install -r diem.apk`.
+2. Open the app from the home screen, in the light theme and in the dark theme. Record it with `adb shell screenrecord --time-limit 5 /sdcard/splash.mp4`.
+3. Create a daily activity a few minutes ahead, allow the reminders, go to the home screen and wait.
+4. Install a new APK over the first one and open the app.
+5. Set `adb shell settings put global animator_duration_scale 0`, open the app again, and set it back to `1`.
+
+**Expected:** the icon is the flower on the indigo background. The splash shows the yellow center, the seven petals open one by one, and the Today screen fades in. The reminder arrives on time with the Diem icon. The activity is still there after the update. With the animations off, the app opens without the petals.
+
+**Last result:** 2026-12-20, emulator Android 17: as expected. The reminder set for 23:45 arrived at 23:45.
