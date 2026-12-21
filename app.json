@@ -19,6 +19,11 @@
       "package": "com.joaovictor.planner",
       "versionCode": 1,
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#5468D4",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -49,7 +54,15 @@
       "expo-sqlite",
       ["expo-navigation-bar", { "enforceContrast": false }],
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#5468D4" }],
-      "expo-background-task"
+      "expo-background-task",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { void <init>(); }"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
