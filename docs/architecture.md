@@ -224,6 +224,7 @@ categories                                  → name in the device language on f
 activities                                  → labels, identity and the current rule
   id, name, category_id (nullable: "sem categoria"),
   timing_kind ('time' | 'period'), time (HH:mm), tolerance_minutes, period,
+  remind_before_minutes (0 to 30),
   repeat_kind ('once' | 'daily' | 'weekdays'), date (once), weekdays (JSON, weekdays),
   start_on, end_on (nullable: no end), ended_on (nullable: active), created_at
 
@@ -265,6 +266,7 @@ The queue is split into a pure **planner** and an impure **reconciler**:
    - **Input:** `now`, activities, occurrences, settings (day end, period starts, period alert times), the frozen day and the limit (64 on both platforms).
    - **Output:** a sorted list of desired notifications for the next 30 days, each with a deterministic id (`activity:<activityId>:<originDay>:<day>`, `period:<day>:<period>`, `safety`), trigger instant, badge number and content (activity, period or safety). Titles and bodies are built from the content when scheduling.
    - Covers grouping by period, skipping resolved or skipped occurrences, the badge count at delivery time and the final safety notice, 60 minutes after the last reminder.
+   - **Early reminders:** an activity with a time can be reminded up to 30 min early. The trigger moves; the badge still counts the activity from its own time, and an early reminder stays on screen from the moment it arrives. Period reminders keep the alert time of the period.
 2. **Reconciler:** reads what is scheduled, cancels what is no longer desired, schedules what is missing, and dismisses presented notifications of resolved occurrences (Android sticky).
 3. **Triggers:** app start and foreground, every mutation, timezone change, and the background task (best effort). The task runs the same steps as the app start (migrations, past days, sync). It is defined in `index.ts`, the app entry, because with the app closed no route loads.
 
@@ -292,6 +294,8 @@ A temporary test screen scheduled `date` triggers 2 minutes ahead and compared t
 | `delivery: 'alarmClock'` | 22:43:05 | 22:43:05 | On time, registered as the device's next alarm clock |
 
 - **Channel:** reminders use their own channel, so the user can change their sound and importance in the system settings.
+- **Alarm sound (not used):** a channel with the alarm audio usage is not enough on Android 15 and later. The system changes the usage to notification unless the notification has the `alarm` category ([`NotificationChannelExtractor`](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/notification/NotificationChannelExtractor.java)), and `expo-notifications` does not set a category. Seen on the Android 17 emulator on 2026-12-22: the notification arrived on vibrate with `usage=USAGE_NOTIFICATION` and made no sound.
+- **Watches:** Android does not send ongoing notifications to Wear OS watches, so the sticky reminders stay on the phone.
 - **Exact alarms:** use `SCHEDULE_EXACT_ALARM`. It starts denied on Android 17, and `requestExactAlarmPermissionsAsync` opens the "Alarms & reminders" screen of the app. `USE_EXACT_ALARM` is not used, because Google Play allows it only for alarm, timer and calendar apps. Without the permission, reminders can arrive late (90 s on the emulator, more on real devices).
 - **Timezone:** Android keeps the scheduled instant, not the local clock time. An 08:00 reminder scheduled in São Paulo shows at 07:00 in Manaus. This confirms that the queue must be recalculated on every timezone change. While the app is closed, reminders keep the old instant until the app opens or the background task runs.
 - **Timezone change while the app runs:** `getCalendars()` and `Intl` see the new timezone at once, but Hermes keeps the old offset in `Date` until the JavaScript restarts (it has `resetTimezoneCache()`, which React Native does not call). Returning to the app does not fix it. Local times computed then (the app day, an 08:00 trigger) use the old timezone. The app compares the `Intl` offset of the current timezone with `Date`; when they differ it reloads the JavaScript with `reloadAppAsync()` from `expo`, and the background task skips the sync. The app saves the timezone it was in, and the Today screen shows the timezone notice while the device is in another one.

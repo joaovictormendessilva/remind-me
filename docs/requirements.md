@@ -58,6 +58,8 @@ O iOS permite até 64 notificações locais agendadas por app, então o app mant
 3. **Background refresh:** usado como reforço para reagendar a fila, o badge e os lembretes que estão na barra, mesmo sem abrir o app. Roda no máximo a cada 15 minutos, na hora que o sistema escolher (economia de bateria pode atrasar), então não é a base.
 
 - **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
+- **Avisar antes:** o aviso de uma atividade com horário pode chegar até 30 min antes. Ele substitui o aviso da hora, e o texto diz o horário: "Reunião · 10:00 (em 5 min)". O horário da atividade não muda, então o Resumo e a tolerância continuam medindo pelas 10:00. O badge conta a atividade só quando o horário dela chega.
+- **Aviso não é regra:** mudar o aviso vale para os próximos lembretes e não entra em "Alterações", porque não muda o histórico.
 - **Um aviso por ocorrência.** Não há repetição. Para a atividade atrasada não passar despercebida:
   - **Badge no ícone do app**, com o número de atividades de hoje cujo horário já chegou e que ainda não foram resolvidas. No iPhone ele não some ao limpar as notificações, só quando as atividades são resolvidas no app. No Android depende do celular: a maioria mostra um ponto enquanto há lembrete na barra, e alguns (como Samsung) mostram o número. Cada notificação agendada já leva o número que o badge deve mostrar quando ela chegar.
   - **Android:** a notificação fica fixa (não pode ser dispensada com um toque) e o app a remove quando a ocorrência é resolvida. A partir do Android 14, o sistema deixa o usuário dispensar mesmo assim.
@@ -131,6 +133,7 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 | Data | Só para "não repete": a data da atividade |
 | Início e fim | Só para as recorrentes. Início obrigatório, fim opcional (ex.: tratamento até 30/12) |
 | Tolerância | Em "Mais opções", recolhida. De 0 a 15 min, padrão 15 min. Só para atividades com horário |
+| Avisar | Em "Mais opções". 0, 5, 15 ou 30 min antes do horário, padrão 0 min. Só para atividades com horário |
 
 - **Vários horários:** cada horário é uma atividade separada ("Remédio X – manhã" e "Remédio X – noite"). Assim dá para mudar ou encerrar um sem afetar o outro.
 - **Duplicar:** opção no menu da atividade que abre o cadastro preenchido com os dados dela, para criar outra rapidamente.
@@ -302,6 +305,7 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 - **Pausar** uma atividade (ou todas) de uma data até outra, com as ocorrências do intervalo já como "puladas". Na primeira versão, a pessoa pula pelo calendário.
 - Repetições como "a cada 3 dias" ou "todo dia 10 do mês".
 - Sons personalizados e widgets.
+- **Tocar como alarme** com o celular no vibrar. No Android 15 ou mais recente, o sistema só usa o som de alarme quando a notificação tem a categoria "alarm", e a biblioteca de notificações não permite definir essa categoria. No iPhone exige uma autorização especial da Apple. Um relógio também pode resolver: ele vibra no pulso, mas as notificações fixas do app não são enviadas para relógios Wear OS.
 
 ## Pontos em aberto
 

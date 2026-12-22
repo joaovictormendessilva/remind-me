@@ -349,3 +349,16 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the icon is the flower on the indigo background. The splash shows the yellow center, the seven petals open one by one, and the Today screen fades in. The reminder arrives on time with the Diem icon. The activity is still there after the update. With the animations off, the app opens without the petals.
 
 **Last result:** 2026-12-20, emulator Android 17: as expected. The reminder set for 23:45 arrived at 23:45.
+
+## Early reminder
+
+**Checks:** an activity reminds a few minutes early, the text says the time and how many minutes are left, and an activity without an early reminder still arrives on time.
+
+1. Create an activity for today at 10:30 with "Avisar" set to 5 min, and another one at 10:25 with 0 min. Check the hint under "Avisar": "O lembrete chega às 10:25, 5 min antes. A atividade continua às 10:30."
+2. Check the triggers: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" | grep -o "origWhen=[0-9-]* [0-9:]*" | sort | head -3`.
+3. Go to the home screen and wait until 10:25. Open the notifications.
+4. Open the details of the 10:30 activity.
+
+**Expected:** both triggers at 10:25. At 10:25 one notification says "10:25" and the other "10:30 (em 5 min)". The details show "Aviso 5 min antes". An app that had the activities table before keeps its activities, with 0 min.
+
+**Last result:** 2026-12-22, emulator Android 17: as expected. Both notifications arrived at 10:25:00, and the migration kept the existing activities with 0 min.
