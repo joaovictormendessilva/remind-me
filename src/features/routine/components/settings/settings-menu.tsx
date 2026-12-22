@@ -8,7 +8,7 @@ import { ListRow } from "@/shared/components/list-row";
 import { Text } from "@/shared/components/text";
 import { routes } from "@/shared/constants/routes";
 
-import { useCategories } from "../model/categories/use-categories";
+import { useCategories } from "../../model/categories/use-categories";
 
 export function SettingsMenu() {
   const { t } = useTranslation();

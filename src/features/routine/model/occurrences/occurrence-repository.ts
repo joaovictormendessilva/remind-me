@@ -64,6 +64,8 @@ type MarkNotDoneParams = {
   tx: DbTransaction;
 };
 
+const findAll = () => db.select().from(occurrences);
+
 const findById = ({ id }: FindByIdParams) => db.select().from(occurrences).where(eq(occurrences.id, id)).get();
 
 const findByDay = ({ day }: FindByDayParams) => db.select().from(occurrences).where(eq(occurrences.day, day));
@@ -118,6 +120,7 @@ const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
 };
 
 export const occurrenceRepository = {
+  findAll,
   findById,
   findByDay,
   findShownOnDay,

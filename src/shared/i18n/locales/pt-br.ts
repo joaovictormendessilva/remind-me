@@ -51,6 +51,10 @@ export const ptBR = {
     label: "Seu jeito de usar",
     organization: "Organização",
     categories: "Categorias",
+    data: "Seus dados",
+    saveCopy: "Salvar uma cópia",
+    saveCopyDescription: "Um arquivo com suas atividades, categorias e histórico.",
+    saveCopyError: "Não deu para salvar a cópia. Tente de novo.",
   },
   categoryList: {
     categoryCount_one: "{{count}} categoria",

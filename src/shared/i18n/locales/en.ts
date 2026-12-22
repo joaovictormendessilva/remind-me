@@ -53,6 +53,10 @@ export const en = {
     label: "Make it yours",
     organization: "Organization",
     categories: "Categories",
+    data: "Your data",
+    saveCopy: "Save a copy",
+    saveCopyDescription: "A file with your activities, categories and history.",
+    saveCopyError: "Could not save the copy. Try again.",
   },
   categoryList: {
     categoryCount_one: "{{count}} category",

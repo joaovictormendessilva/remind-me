@@ -13,6 +13,8 @@ type InsertManyParams = {
   tx: DbTransaction;
 };
 
+const findAll = () => db.select().from(activityChanges);
+
 const findByActivity = ({ activityId }: FindByActivityParams) =>
   db.select().from(activityChanges).where(eq(activityChanges.activityId, activityId));
 
@@ -23,6 +25,7 @@ const insertMany = ({ rows, tx }: InsertManyParams) => {
 };
 
 export const activityChangeRepository = {
+  findAll,
   findByActivity,
   insertMany,
 };
