@@ -10,6 +10,7 @@ export type ActivityFormValues = {
   time: ClockTime | null;
   period: Period | null;
   toleranceMinutes: number;
+  remindBeforeMinutes: number;
   repeatKind: ActivityRepeat["kind"] | null;
   date: AppDay | null;
   weekdays: WeekdayIndex[];

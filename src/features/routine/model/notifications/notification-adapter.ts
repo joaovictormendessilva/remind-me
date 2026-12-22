@@ -18,7 +18,11 @@ type ToScheduledNotificationParams = NotificationTextParams & {
 };
 
 const textsOf = ({ notification: { content }, t, language, uses24HourClock }: ToScheduledNotificationParams) => {
-  if (content.kind === "activity") return { title: content.activityName, body: formatTime({ time: content.time, language, uses24HourClock }) };
+  if (content.kind === "activity") {
+    const time = formatTime({ time: content.time, language, uses24HourClock });
+
+    return { title: content.activityName, body: content.minutesBefore > 0 ? t("notifications.before", { time, count: content.minutesBefore }) : time };
+  }
   if (content.kind === "period") return { title: t(`periods.${content.period}`), body: content.activityNames.join(", ") };
 
   return { title: t("notifications.safety"), body: "" };

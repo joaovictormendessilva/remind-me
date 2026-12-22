@@ -17,6 +17,7 @@ export const emptyValues: ActivityFormValues = {
   time: null,
   period: null,
   toleranceMinutes: 15,
+  remindBeforeMinutes: 0,
   repeatKind: null,
   date: null,
   weekdays: [],
@@ -35,13 +36,13 @@ const repeatValuesOf = ({ activity: { repeat }, today }: CopyValuesParams) => {
   };
 };
 
-const sameValuesOf = ({ activity: { name, categoryId, timing } }: EditValuesParams) => ({
+const sameValuesOf = ({ activity: { name, categoryId, timing, reminder } }: EditValuesParams) => ({
   ...emptyValues,
   name,
   categoryId,
   timingKind: timing.kind,
   ...(timing.kind === "time"
-    ? { time: timing.time, toleranceMinutes: timing.toleranceMinutes }
+    ? { time: timing.time, toleranceMinutes: timing.toleranceMinutes, remindBeforeMinutes: reminder.minutesBefore }
     : { period: timing.period }),
 });
 

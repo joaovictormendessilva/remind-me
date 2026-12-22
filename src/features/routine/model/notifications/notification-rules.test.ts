@@ -23,6 +23,7 @@ const activity = (id: string, timing: Activity["timing"], repeat: Activity["repe
   categoryId: null,
   timing,
   repeat,
+  reminder: { minutesBefore: 0 },
   createdAt: "2026-12-01T00:00:00.000Z",
   endedOn: null,
 });
@@ -201,6 +202,33 @@ describe("notificationRules.plannedNotifications, badge numbers", () => {
   });
 });
 
+describe("notificationRules.plannedNotifications, a meeting at 10:00 that reminds 5 min early", () => {
+  const meeting = { ...activity("meeting", atTime("10:00")), reminder: { minutesBefore: 5 } };
+  const morning = activity("desk", { kind: "period", period: "morning" });
+
+  it("reminds at 09:55, and still says the meeting is at 10:00 in 5 min", () => {
+    const [first] = plan({ activities: [meeting] });
+
+    expect(summary([first!])).toEqual(["15/12 09:55 meeting (0)"]);
+    expect(first?.content).toEqual({ kind: "activity", activityName: "meeting", time: "10:00", minutesBefore: 5 });
+  });
+
+  it("does not count the meeting on the app icon at 09:55, because its time did not come yet", () => {
+    expect(summary(plan({ activities: [medicine, meeting] })).slice(0, 2)).toEqual(["15/12 08:00 medicine (1)", "15/12 09:55 meeting (1)"]);
+  });
+
+  it("plans nothing today at 09:56, because the early reminder already came", () => {
+    expect(summary(plan({ activities: [meeting], now: clock("2026-12-15", "09:56") }))[0]).toBe("16/12 09:55 meeting (0)");
+  });
+
+  it("keeps the period reminder at 08:00, even if the activity asks to remind early", () => {
+    const early = { ...morning, reminder: { minutesBefore: 30 } };
+
+    expect(summary(plan({ activities: [early] }))[0]).toBe("15/12 08:00 morning: desk (1)");
+  });
+
+});
+
 describe("notificationRules.plannedNotifications, limit and safety notice", () => {
   const vitamin = activity("vitamin", atTime("09:00"));
   const walk = activity("walk", atTime("18:00"));
@@ -355,6 +383,13 @@ describe("notificationRules.due, what should still be on screen on Tuesday Dec 1
     expect(due({ activities: [activity("walk", atTime("09:00"))] })).toEqual([]);
   });
 
+  it("keeps a 10:00 meeting that reminded 5 min early, from 09:55 on", () => {
+    const meeting = { ...activity("meeting", atTime("10:00")), reminder: { minutesBefore: 5 } };
+
+    expect(due({ activities: [meeting], now: clock("2026-12-15", "09:54") })).toEqual([]);
+    expect(due({ activities: [meeting], now: clock("2026-12-15", "09:56") }).map(({ id }) => id)).toEqual(["activity:meeting:2026-12-15:2026-12-15"]);
+  });
+
   it("does not include yesterday's medicine on Wednesday morning", () => {
     expect(due({ activities: [medicine], now: clock("2026-12-16", "07:00") })).toEqual([]);
   });
@@ -445,6 +480,12 @@ describe("notificationRules.badge, the number on the app icon on Tuesday Dec 15"
 
   it("counts each activity of the morning reminder", () => {
     expect(badge({ activities: [desk, papers] })).toBe(2);
+  });
+
+  it("does not count a 10:00 meeting at 09:56, even after its early reminder came", () => {
+    const meeting = { ...activity("meeting", atTime("10:00")), reminder: { minutesBefore: 5 } };
+
+    expect(badge({ activities: [meeting], now: clock("2026-12-15", "09:56") })).toBe(0);
   });
 
   it("does not count yesterday's open activities on Wednesday morning", () => {

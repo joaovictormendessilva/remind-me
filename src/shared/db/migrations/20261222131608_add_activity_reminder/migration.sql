@@ -1,0 +1,1 @@
+ALTER TABLE `activities` ADD `remind_before_minutes` integer DEFAULT 0 NOT NULL;

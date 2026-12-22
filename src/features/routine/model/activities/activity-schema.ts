@@ -9,6 +9,7 @@ export const activities = sqliteTable("activities", {
   timingKind: text("timing_kind", { enum: ["time", "period"] }).notNull(),
   time: text("time"),
   toleranceMinutes: integer("tolerance_minutes"),
+  remindBeforeMinutes: integer("remind_before_minutes").notNull().default(0),
   period: text("period", { enum: ["morning", "afternoon", "evening"] }),
   repeatKind: text("repeat_kind", { enum: ["once", "daily", "weekdays"] }).notNull(),
   date: text("date"),

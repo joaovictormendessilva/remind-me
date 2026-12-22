@@ -53,6 +53,7 @@ type NotificationsOfParams = {
 type Reminder = {
   entry: DayEntry;
   at: Date;
+  notifyAt: Date;
 };
 
 const isOpen = ({ status }: DayEntry) => status === "pending" || status === "late";
@@ -65,9 +66,12 @@ const dayReminders = ({ day, now, activities, occurrences, settings, frozenUntil
     .flatMap(({ entries }) => entries)
     .filter(isOpen)
     .map((entry) => {
-      const time = entry.timing.kind === "time" ? entry.timing.time : periodAlerts[entry.timing.period];
+      const { timing, activity } = entry;
+      const time = timing.kind === "time" ? timing.time : periodAlerts[timing.period];
+      const at = scheduleRules.momentOf({ day, time, dayEnd });
+      const minutesBefore = timing.kind === "time" ? activity.reminder.minutesBefore : 0;
 
-      return { entry, at: scheduleRules.momentOf({ day, time, dayEnd }) };
+      return { entry, at, notifyAt: new Date(at.getTime() - minutesBefore * 60 * 1000) };
     });
 };
 
@@ -86,16 +90,16 @@ const notificationsOf = ({ day, reminders, badgeAt }: NotificationsOfParams): Pl
     }];
   });
 
-  const activityNotifications = reminders.flatMap(({ entry, at }): PlannedNotification[] => {
+  const activityNotifications = reminders.flatMap(({ entry, notifyAt }): PlannedNotification[] => {
     const { activity, occurrence, timing } = entry;
 
     if (timing.kind === "period") return [];
 
     return [{
       id: `activity:${activity.id}:${occurrence?.originDay ?? day}:${day}`,
-      at,
-      badge: badgeAt(at),
-      content: { kind: "activity", activityName: activity.name, time: timing.time },
+      at: notifyAt,
+      badge: badgeAt(notifyAt),
+      content: { kind: "activity", activityName: activity.name, time: timing.time, minutesBefore: activity.reminder.minutesBefore },
     }];
   });
 
@@ -108,7 +112,7 @@ const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
   const { day, now } = params;
   const reminders = dayReminders(params);
 
-  return notificationsOf({ day, reminders: reminders.filter(({ at }) => at > now), badgeAt: countUpTo(reminders) });
+  return notificationsOf({ day, reminders: reminders.filter(({ notifyAt }) => notifyAt > now), badgeAt: countUpTo(reminders) });
 };
 
 const todayReminders = (params: DueParams) => {
@@ -120,7 +124,7 @@ const todayReminders = (params: DueParams) => {
 const due = (params: DueParams): PlannedNotification[] => {
   const { day, reminders } = todayReminders(params);
 
-  return notificationsOf({ day, reminders: reminders.filter(({ at }) => at <= params.now), badgeAt: countUpTo(reminders) });
+  return notificationsOf({ day, reminders: reminders.filter(({ notifyAt }) => notifyAt <= params.now), badgeAt: countUpTo(reminders) });
 };
 
 const badge = (params: DueParams) => countUpTo(todayReminders(params).reminders)(params.now);

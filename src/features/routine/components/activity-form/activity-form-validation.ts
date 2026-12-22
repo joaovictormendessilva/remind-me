@@ -5,8 +5,8 @@ import type { WeekdayIndex } from "@/shared/utils/date-time";
 
 import type { ActivityFormValues } from "./activity-form-types";
 
-import { repeatKinds, timingKinds } from "../../model/activities/activity-constants";
-import type { ActivityRepeat, ActivityTiming, NewActivityParams } from "../../model/activities/activity-types";
+import { defaultReminder, repeatKinds, timingKinds } from "../../model/activities/activity-constants";
+import type { ActivityReminder, ActivityRepeat, ActivityTiming, NewActivityParams } from "../../model/activities/activity-types";
 import { periods } from "../../model/settings/settings-constants";
 
 export type ActivityFormError = keyof Translation["activityForm"]["errors"];
@@ -20,6 +20,7 @@ const valuesSchema = z.object({
   time: nullableText,
   period: z.enum(periods).nullable(),
   toleranceMinutes: z.number(),
+  remindBeforeMinutes: z.number(),
   repeatKind: z.enum(repeatKinds).nullable(),
   date: nullableText,
   weekdays: z.array(z.custom<WeekdayIndex>((value) => typeof value === "number")),
@@ -52,6 +53,9 @@ const toTiming = (values: ActivityFormValues): ActivityTiming =>
     ? { kind: "time", time: values.time!, toleranceMinutes: values.toleranceMinutes }
     : { kind: "period", period: values.period! };
 
+const toReminder = (values: ActivityFormValues): ActivityReminder =>
+  values.timingKind === "time" ? { minutesBefore: values.remindBeforeMinutes } : defaultReminder;
+
 const toRepeat = (values: ActivityFormValues): ActivityRepeat => {
   if (values.repeatKind === "once") {
     return { kind: "once", date: values.date! };
@@ -76,5 +80,6 @@ export const activityFormSchema = valuesSchema
       categoryId: values.categoryId!,
       timing: toTiming(values),
       repeat: toRepeat(values),
+      reminder: toReminder(values),
     }),
   );

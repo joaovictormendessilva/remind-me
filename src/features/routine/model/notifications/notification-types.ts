@@ -5,7 +5,7 @@ import type { ClockTime } from "@/shared/utils/date-time";
 import type { Period } from "../settings/settings-types";
 
 export type NotificationContent =
-  | { kind: "activity"; activityName: string; time: ClockTime }
+  | { kind: "activity"; activityName: string; time: ClockTime; minutesBefore: number }
   | { kind: "period"; period: Period; activityNames: string[] }
   | { kind: "safety" };
 

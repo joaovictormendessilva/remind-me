@@ -1,5 +1,6 @@
 import { addDays, clockTimeOf, minutesPerDay, weekdayOf, type ClockTime } from "@/shared/utils/date-time";
 
+import { defaultReminder } from "../activities/activity-constants";
 import type { Activity, ActivityRepeat, ActivityTiming } from "../activities/activity-types";
 import { occurrenceRules } from "../occurrences/occurrence-rules";
 import type { Occurrence } from "../occurrences/occurrence-types";
@@ -46,6 +47,7 @@ export const seedScenarios = ({ now, dayEnd, categoryIds }: SeedScenariosParams)
     categoryId: categoryIds.length > 0 ? categoryIds[number % categoryIds.length] : null,
     timing,
     repeat,
+    reminder: defaultReminder,
     createdAt: now.toISOString(),
     endedOn: null,
   });

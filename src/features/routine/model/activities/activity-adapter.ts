@@ -26,12 +26,14 @@ const toActivity = (row: ActivityRow): Activity => ({
   categoryId: row.categoryId,
   timing: toTiming(row),
   repeat: toRepeat(row),
+  reminder: { minutesBefore: row.remindBeforeMinutes },
   createdAt: row.createdAt,
   endedOn: row.endedOn,
 });
 
-const toActivityRow = ({ timing, repeat, ...activity }: Activity): ActivityRow => ({
+const toActivityRow = ({ timing, repeat, reminder, ...activity }: Activity): ActivityRow => ({
   ...activity,
+  remindBeforeMinutes: reminder.minutesBefore,
   timingKind: timing.kind,
   time: timing.kind === "time" ? timing.time : null,
   toleranceMinutes: timing.kind === "time" ? timing.toleranceMinutes : null,

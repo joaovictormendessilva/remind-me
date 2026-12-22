@@ -10,12 +10,13 @@ const medicine: Activity = {
   categoryId: "health",
   timing: { kind: "time", time: "08:00", toleranceMinutes: 30 },
   repeat: { kind: "weekdays", weekdays: [1, 3, 5], startOn: "2026-11-01", endOn: "2027-01-31" },
+  reminder: { minutesBefore: 15 },
   createdAt: "2026-11-01T10:00:00.000Z",
   endedOn: null,
 };
 
 describe("copyValuesOf, on Saturday Dec 5", () => {
-  it("copies name, category, time, tolerance and weekdays of the medicine, starting today", () => {
+  it("copies name, category, time, tolerance, reminder and weekdays of the medicine, starting today", () => {
     expect(copyValuesOf({ activity: medicine, today })).toEqual({
       name: "Medicine",
       categoryId: "health",
@@ -23,6 +24,7 @@ describe("copyValuesOf, on Saturday Dec 5", () => {
       time: "08:00",
       period: null,
       toleranceMinutes: 30,
+      remindBeforeMinutes: 15,
       repeatKind: "weekdays",
       date: null,
       weekdays: [1, 3, 5],
@@ -46,7 +48,7 @@ describe("copyValuesOf, on Saturday Dec 5", () => {
   it("moves a one-off on Dec 1 to today, and keeps one on Dec 10", () => {
     const once = (date: string): Activity => ({ ...medicine, timing: { kind: "period", period: "evening" }, repeat: { kind: "once", date } });
 
-    expect(copyValuesOf({ activity: once("2026-12-01"), today })).toMatchObject({ repeatKind: "once", date: today, period: "evening", time: null, toleranceMinutes: 15 });
+    expect(copyValuesOf({ activity: once("2026-12-01"), today })).toMatchObject({ repeatKind: "once", date: today, period: "evening", time: null, toleranceMinutes: 15, remindBeforeMinutes: 0 });
     expect(copyValuesOf({ activity: once("2026-12-10"), today })).toMatchObject({ date: "2026-12-10" });
   });
 });
@@ -60,6 +62,7 @@ describe("editValuesOf, on Saturday Dec 5", () => {
       time: "08:00",
       period: null,
       toleranceMinutes: 30,
+      remindBeforeMinutes: 15,
       repeatKind: "weekdays",
       date: null,
       weekdays: [1, 3, 5],

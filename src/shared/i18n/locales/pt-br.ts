@@ -22,6 +22,7 @@ export const ptBR = {
   },
   notifications: {
     channel: "Lembretes",
+    before: "{{time}} (em {{count}} min)",
     safety: "Abra o app para continuar recebendo seus lembretes",
   },
   startup: {
@@ -123,6 +124,11 @@ export const ptBR = {
     moreOptions: "Mais opções",
     tolerance: "Tolerância",
     toleranceHint: "Até quanto tempo depois do horário ainda conta como no horário.",
+    remindBefore: "Avisar",
+    remindAtTime: "O lembrete chega às {{time}}.",
+    remindEarly: "O lembrete chega às {{remindAt}}, {{count}} min antes. A atividade continua às {{time}}.",
+    remindAtTimeNoTime: "O lembrete chega no horário da atividade.",
+    remindEarlyNoTime: "O lembrete chega {{count}} min antes do horário.",
     minutes: "{{count}} min",
     optional: "{{label}} (opcional)",
     errors: {
@@ -258,6 +264,7 @@ export const ptBR = {
     onDate: "Em {{date}}",
     since: "Desde {{date}}",
     between: "{{first}} a {{last}}",
+    remindEarly: "Aviso {{count}} min antes",
     occurrences: "Ocorrências",
     changes: "Alterações",
     lastDays: "Últimos {{count}} dias",

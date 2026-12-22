@@ -11,12 +11,17 @@ export type ActivityRepeat =
   | { kind: "daily"; startOn: AppDay; endOn: AppDay | null }
   | { kind: "weekdays"; weekdays: WeekdayIndex[]; startOn: AppDay; endOn: AppDay | null };
 
+export type ActivityReminder = {
+  minutesBefore: number;
+};
+
 export type Activity = {
   id: string;
   name: string;
   categoryId: string | null;
   timing: ActivityTiming;
   repeat: ActivityRepeat;
+  reminder: ActivityReminder;
   createdAt: string;
   endedOn: AppDay | null;
 };

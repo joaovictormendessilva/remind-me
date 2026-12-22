@@ -23,6 +23,7 @@ const medicine: Activity = {
   categoryId: "health",
   timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
   repeat: { kind: "daily", startOn: "2026-12-01", endOn: "2026-12-10" },
+  reminder: { minutesBefore: 0 },
   createdAt: "2026-12-01T10:00:00.000Z",
   endedOn: null,
 };
@@ -221,7 +222,7 @@ describe("activityRules.canEdit, on Saturday Dec 5 at 09:00", () => {
 
 describe("activityRules.checkEdit, on Saturday Dec 5 at 09:00", () => {
   const params = { ...base, occurrences: [] as Occurrence[], periodStarts: defaultPeriodStarts };
-  const changesOf = ({ name, categoryId, timing, repeat }: Activity) => ({ name, categoryId, timing, repeat });
+  const changesOf = ({ name, categoryId, timing, repeat, reminder }: Activity) => ({ name, categoryId, timing, repeat, reminder });
   const result = (activity: Activity, changes: Partial<ReturnType<typeof changesOf>>) =>
     activityRules.checkEdit({ ...params, activity, changes: { ...changesOf(activity), ...changes } });
 

@@ -24,6 +24,7 @@ export const en = {
   },
   notifications: {
     channel: "Reminders",
+    before: "{{time}} (in {{count}} min)",
     safety: "Open the app to keep getting your reminders",
   },
   startup: {
@@ -125,6 +126,11 @@ export const en = {
     moreOptions: "More options",
     tolerance: "Tolerance",
     toleranceHint: "How long after the time still counts as on time.",
+    remindBefore: "Remind",
+    remindAtTime: "The reminder arrives at {{time}}.",
+    remindEarly: "The reminder arrives at {{remindAt}}, {{count}} min early. The activity stays at {{time}}.",
+    remindAtTimeNoTime: "The reminder arrives at the activity time.",
+    remindEarlyNoTime: "The reminder arrives {{count}} min before the time.",
     minutes: "{{count}} min",
     optional: "{{label}} (optional)",
     errors: {
@@ -260,6 +266,7 @@ export const en = {
     onDate: "On {{date}}",
     since: "Since {{date}}",
     between: "{{first}} to {{last}}",
+    remindEarly: "Reminder {{count}} min early",
     occurrences: "Occurrences",
     changes: "Changes",
     lastDays: "Last {{count}} days",

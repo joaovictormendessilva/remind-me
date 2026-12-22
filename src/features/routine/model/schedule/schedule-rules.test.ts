@@ -99,6 +99,7 @@ describe("scheduleRules.happensOn, a daily medicine ended on Saturday Dec 5", ()
     categoryId: "health",
     timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
     repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-12-01T00:00:00.000Z",
     endedOn: "2026-12-05",
   };
@@ -120,6 +121,7 @@ describe("scheduleRules.lastDayOf", () => {
     categoryId: "health",
     timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
     repeat,
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-12-01T00:00:00.000Z",
     endedOn,
   });
@@ -254,6 +256,7 @@ describe("scheduleRules.daySections, on Wednesday Dec 2 at 10:30", () => {
     categoryId: "home",
     timing,
     repeat,
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-11-01T00:00:00.000Z",
     endedOn: null,
   });
@@ -317,6 +320,7 @@ describe("scheduleRules.daySections with saved occurrences, on Wednesday Dec 2 a
     categoryId: "health",
     timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
     repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-11-01T00:00:00.000Z",
     endedOn: null,
   };
@@ -433,6 +437,7 @@ describe("scheduleRules.daySections on Thursday Dec 3, for a medicine ended on W
     categoryId: "health",
     timing: { kind: "time", time: "08:00", toleranceMinutes: 15 },
     repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-11-01T00:00:00.000Z",
     endedOn: "2026-12-02",
   };
@@ -479,6 +484,7 @@ describe("scheduleRules.daysWithEntries, the week from Sunday Nov 29 to Saturday
     categoryId: "study",
     timing: { kind: "time", time: "19:00", toleranceMinutes: 15 },
     repeat: { kind: "once", date: "2026-12-03" },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-11-01T00:00:00.000Z",
     endedOn: null,
   };
@@ -526,6 +532,7 @@ describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday
     categoryId: "health",
     timing: { kind: "time", time: "07:00", toleranceMinutes: 15 },
     repeat: { kind: "daily", startOn: "2026-11-01", endOn: null },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-11-01T00:00:00.000Z",
     endedOn: null,
     ...changes,
@@ -606,6 +613,7 @@ describe("scheduleRules.activityWeeks, the 07:00 walk since Dec 1, on Monday Dec
     categoryId: "health",
     timing: { kind: "time", time: "07:00", toleranceMinutes: 15 },
     repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+    reminder: { minutesBefore: 0 },
     createdAt: "2026-12-01T10:00:00.000Z",
     endedOn: null,
   };

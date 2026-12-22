@@ -1,4 +1,4 @@
-import { isOffsetOutdated, monthWeeks, wallClockOf } from "./date-time";
+import { clockTimeBefore, isOffsetOutdated, monthWeeks, wallClockOf } from "./date-time";
 
 const momentWithOffset = (iso: string, offsetMinutes: number) => Object.assign(new Date(iso), { getTimezoneOffset: () => offsetMinutes });
 
@@ -47,6 +47,20 @@ describe("wallClockOf, the clock on the wall at 03:30 UTC on Saturday Dec 19", (
     const local = new Date(2026, 11, 18, 8, 5);
 
     expect(wallClockOf({ moment: local, timeZone: null })).toEqual({ date: "2026-12-18", time: "08:05" });
+  });
+});
+
+describe("clockTimeBefore, the time of an early reminder", () => {
+  it("is 09:55 for 5 min before 10:00", () => {
+    expect(clockTimeBefore({ time: "10:00", minutes: 5 })).toBe("09:55");
+  });
+
+  it("goes back to the day before, 23:40 for 30 min before 00:10", () => {
+    expect(clockTimeBefore({ time: "00:10", minutes: 30 })).toBe("23:40");
+  });
+
+  it("stays the same for 0 min", () => {
+    expect(clockTimeBefore({ time: "08:00", minutes: 0 })).toBe("08:00");
   });
 });
 

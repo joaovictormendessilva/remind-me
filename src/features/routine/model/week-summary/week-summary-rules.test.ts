@@ -23,6 +23,7 @@ const daily = (id: string, time: ClockTime): Activity => ({
   categoryId: null,
   timing: { kind: "time", time, toleranceMinutes: 15 },
   repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+  reminder: { minutesBefore: 0 },
   createdAt: "2026-12-01T10:00:00.000Z",
   endedOn: null,
 });

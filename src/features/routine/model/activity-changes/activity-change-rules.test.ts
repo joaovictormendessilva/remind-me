@@ -9,6 +9,7 @@ const walk: Activity = {
   categoryId: "health",
   timing: { kind: "time", time: "07:00", toleranceMinutes: 15 },
   repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+  reminder: { minutesBefore: 0 },
   createdAt: "2026-12-01T10:00:00.000Z",
   endedOn: null,
 };
