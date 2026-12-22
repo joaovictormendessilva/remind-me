@@ -274,9 +274,11 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Geral | Tema: Automático (tema do celular), Claro ou Escuro |
 | Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
 | Notificações | Status da permissão, com atalho para os ajustes do celular |
-| Dados | Exportar dados pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
+| Seus dados | Salvar uma cópia pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
+| Seus dados | Restaurar uma cópia, que substitui o que está no app |
 
-- **Exportação:** dois formatos. JSON, como backup completo (base da futura importação), e CSV das ocorrências, para abrir em planilha.
+- **Cópia dos dados:** um arquivo JSON com tudo: categorias, atividades, histórico, alterações e configurações. O nome traz o dia, "Diem 2026-12-22.json", para achar o arquivo no seletor do celular. Ele não tem senha: quem recebe consegue ler.
+- **Planilha:** CSV das ocorrências, para abrir em planilha. Não serve como cópia.
 - **Tema:** segue o celular por padrão ("Automático"), e o usuário pode fixar "Claro" ou "Escuro" em Configurações. A escolha fica salva com as outras configurações.
 - Ficam fora da primeira versão: sons personalizados e widgets.
 

@@ -362,3 +362,15 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** both triggers at 10:25. At 10:25 one notification says "10:25" and the other "10:30 (em 5 min)". The details show "Aviso 5 min antes". An app that had the activities table before keeps its activities, with 0 min.
 
 **Last result:** 2026-12-22, emulator Android 17: as expected. Both notifications arrived at 10:25:00, and the migration kept the existing activities with 0 min.
+
+## Save a copy of the data
+
+**Checks:** the share sheet opens with a named file, the file has every row of the database, and the file is easy to find later.
+
+1. Open "Ajustes" and tap "Salvar uma cópia". Close the share sheet and tap it again.
+2. Read the file: `adb exec-out "run-as com.joaovictor.planner sh -c 'cat cache/backup/*.json'" > copy.json`. Copy the database with `adb exec-out run-as com.joaovictor.planner cat files/SQLite/remind-me.db > copy.db`, and the same for `remind-me.db-wal`. Compare each table with the file.
+3. Put the file in the Download folder and open the system picker: `adb shell am start -a android.intent.action.OPEN_DOCUMENT -c android.intent.category.OPENABLE -t application/json`.
+
+**Expected:** the share sheet shows "Diem <date>.json", both times. Every table has the same rows in the file and in the database. The picker shows the file in the recent files.
+
+**Last result:** 2026-12-22, emulator Android 17: as expected, with 5 categories, 30 activities, 194 occurrences, 1 change and 2 settings.
