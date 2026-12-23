@@ -4,12 +4,10 @@ import { View } from "react-native";
 
 import { Card } from "@/shared/components/card";
 import { Divider } from "@/shared/components/divider";
-import { LabelChip } from "@/shared/components/label-chip";
-import { Text } from "@/shared/components/text";
 import { calendarDateOf } from "@/shared/utils/date-time";
-import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { ChangeRow } from "./change-row";
+import { LogRow } from "./log-row";
 import { useRuleParts } from "./use-rule-parts";
 
 import type { Activity } from "../../model/activities/activity-types";
@@ -23,7 +21,6 @@ type ChangeLogProps = {
 
 export function ChangeLog({ activity, changes }: ChangeLogProps) {
   const { t } = useTranslation();
-  const formatShortDate = useFormatShortDate();
   const ruleParts = useRuleParts();
   const firstRule = activityChangeRules.ruleAtCreation({ activity, changes });
 
@@ -36,15 +33,11 @@ export function ChangeLog({ activity, changes }: ChangeLogProps) {
             <Divider />
           </Fragment>
         ))}
-        <View className="flex-row items-center gap-3 py-2.5">
-          <LabelChip label={formatShortDate(calendarDateOf(new Date(activity.createdAt)))} />
-          <View className="flex-1 gap-1">
-            <Text variant="body">{t("activityDetails.created")}</Text>
-            <Text variant="small" color="text-muted">
-              {ruleParts({ activity: firstRule }).join(" · ")}
-            </Text>
-          </View>
-        </View>
+        <LogRow
+          day={calendarDateOf(new Date(activity.createdAt))}
+          title={t("activityDetails.created")}
+          detail={ruleParts({ activity: firstRule }).join(" · ")}
+        />
       </View>
     </Card>
   );

@@ -1,10 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 
-import { LabelChip } from "@/shared/components/label-chip";
-import { Text } from "@/shared/components/text";
-import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
-
+import { LogRow } from "./log-row";
 import { useFactText } from "./use-fact-text";
 
 import type { ActivityChange } from "../../model/activity-changes/activity-change-types";
@@ -15,7 +11,6 @@ type ChangeRowProps = {
 
 export function ChangeRow({ change }: ChangeRowProps) {
   const { t } = useTranslation();
-  const formatShortDate = useFormatShortDate();
   const { timingText, daysText, dayText } = useFactText();
 
   const textsOf = () => {
@@ -42,15 +37,5 @@ export function ChangeRow({ change }: ChangeRowProps) {
 
   const { title, detail } = textsOf();
 
-  return (
-    <View className="flex-row items-center gap-3 py-2.5">
-      <LabelChip label={formatShortDate(change.fromDay)} />
-      <View className="flex-1 gap-1">
-        <Text variant="body">{title}</Text>
-        <Text variant="small" color="text-muted">
-          {detail}
-        </Text>
-      </View>
-    </View>
-  );
+  return <LogRow day={change.fromDay} title={title} detail={detail} />;
 }
