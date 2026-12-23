@@ -7,15 +7,13 @@ import { DaySummary } from "@/features/routine/components/today/day-summary";
 import { DoneEarlyNote } from "@/features/routine/components/today/done-early-note";
 import { EntryActionsHandle, EntryActionsSheet } from "@/features/routine/components/today/entry-actions-sheet";
 import { PeriodSection } from "@/features/routine/components/today/period-section";
-import { RemindersLateBanner } from "@/features/routine/components/today/reminders-late-banner";
-import { RemindersOffBanner } from "@/features/routine/components/today/reminders-off-banner";
+import { RemindersBanner } from "@/features/routine/components/today/reminders-banner";
 import { TimeZoneNotice } from "@/features/routine/components/today/time-zone-notice";
 import { TodayHeader } from "@/features/routine/components/today/today-header";
 import { WeekStrip } from "@/features/routine/components/week-strip";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
-import { useExactAlarmPermission } from "@/features/routine/model/notifications/use-exact-alarm-permission";
-import { useNotificationPermission } from "@/features/routine/model/notifications/use-notification-permission";
+import { useReminderStatus } from "@/features/routine/model/notifications/use-reminder-status";
 import { useDayOccurrences } from "@/features/routine/model/occurrences/use-day-occurrences";
 import { useDoneEarlyOn } from "@/features/routine/model/occurrences/use-done-early-on";
 import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
@@ -64,8 +62,7 @@ export default function TodayScreen() {
   const skippedCount = entries.filter(({ status }) => status === "skipped").length;
   const totalCount = entries.filter(({ status }) => status !== "rescheduled").length;
   const entryActions = useRef<EntryActionsHandle>(null);
-  const { data: permission } = useNotificationPermission();
-  const { data: canUseExactAlarms = true } = useExactAlarmPermission();
+  const reminderStatus = useReminderStatus();
   const { data: savedTimeZone = null } = useTimeZone();
   const saveTimeZone = useSaveTimeZone();
   const { timeZone } = readDeviceCalendar();
@@ -83,8 +80,7 @@ export default function TodayScreen() {
         onSelect={showDay}
       />
       {showsTimeZoneNotice && <TimeZoneNotice onClose={() => saveTimeZone.mutate({ timeZone })} />}
-      {permission && permission !== "allowed" && activities.length > 0 && <RemindersOffBanner permission={permission} />}
-      {permission === "allowed" && !canUseExactAlarms && activities.length > 0 && <RemindersLateBanner />}
+      {reminderStatus && reminderStatus !== "on" && activities.length > 0 && <RemindersBanner status={reminderStatus} />}
       {totalCount > 0 && (
         <DaySummary
           doneCount={doneCount}

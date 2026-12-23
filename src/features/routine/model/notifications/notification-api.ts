@@ -4,6 +4,7 @@ import {
   dismissNotificationAsync,
   getAllScheduledNotificationsAsync,
   getExactAlarmPermissionsAsync,
+  getNotificationChannelAsync,
   getPermissionsAsync,
   getPresentedNotificationsAsync,
   requestExactAlarmPermissionsAsync,
@@ -41,6 +42,8 @@ const showWhileOpen = () =>
 const createChannel = ({ name }: CreateChannelParams) =>
   setNotificationChannelAsync(reminderChannelId, { name, importance: AndroidImportance.HIGH });
 
+const readChannel = () => getNotificationChannelAsync(reminderChannelId);
+
 const readPermission = () => getPermissionsAsync();
 
 const askPermission = () => requestPermissionsAsync();
@@ -64,6 +67,7 @@ const setBadge = ({ count }: SetBadgeParams) => setBadgeCountAsync(count);
 export const notificationApi = {
   showWhileOpen,
   createChannel,
+  readChannel,
   readPermission,
   askPermission,
   readExactAlarmPermission,

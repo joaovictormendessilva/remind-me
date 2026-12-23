@@ -1,4 +1,4 @@
-import { SchedulableTriggerInputTypes, type Notification, type NotificationPermissionsStatus, type NotificationRequest } from "expo-notifications";
+import { AndroidImportance, SchedulableTriggerInputTypes, type Notification, type NotificationChannel, type NotificationPermissionsStatus, type NotificationRequest } from "expo-notifications";
 import type { TFunction } from "i18next";
 
 import { notificationAdapter } from "./notification-adapter";
@@ -102,12 +102,21 @@ describe("notificationAdapter, what goes to the system and comes back", () => {
 });
 
 describe("notificationAdapter.toNotificationPermission", () => {
-  const permission = (granted: boolean, canAskAgain: boolean) =>
-    notificationAdapter.toNotificationPermission({ granted, canAskAgain } as NotificationPermissionsStatus);
+  const permission = (granted: boolean, canAskAgain: boolean, importance?: AndroidImportance) =>
+    notificationAdapter.toNotificationPermission({
+      permissions: { granted, canAskAgain } as NotificationPermissionsStatus,
+      channel: importance === undefined ? null : ({ importance } as NotificationChannel),
+    });
 
   it("is allowed, can still be asked, or is blocked", () => {
     expect(permission(true, true)).toBe("allowed");
     expect(permission(false, true)).toBe("canAsk");
     expect(permission(false, false)).toBe("blocked");
+  });
+
+  it("is blocked when only the reminders channel is turned off", () => {
+    expect(permission(true, true, AndroidImportance.NONE)).toBe("blocked");
+    expect(permission(true, true, AndroidImportance.HIGH)).toBe("allowed");
+    expect(permission(false, true, AndroidImportance.NONE)).toBe("canAsk");
   });
 });

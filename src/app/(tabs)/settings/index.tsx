@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { DataSection } from "@/features/routine/components/settings/data-section";
 import { GeneralSection } from "@/features/routine/components/settings/general-section";
+import { NotificationsSection } from "@/features/routine/components/settings/notifications-section";
 import { RoutineSection } from "@/features/routine/components/settings/routine-section";
 import { SettingsMenu } from "@/features/routine/components/settings/settings-menu";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
@@ -21,6 +22,7 @@ export default function SettingsScreen() {
       <RoutineSection />
       <GeneralSection />
       <SettingsMenu />
+      <NotificationsSection />
       <DataSection />
       {__DEV__ && (
         <Button

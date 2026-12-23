@@ -492,3 +492,19 @@ describe("notificationRules.badge, the number on the app icon on Tuesday Dec 15"
     expect(badge({ activities: [medicine], now: clock("2026-12-16", "07:00") })).toBe(0);
   });
 });
+
+describe("notificationRules.reminderStatus", () => {
+  it("is on with the notifications and the exact alarms allowed", () => {
+    expect(notificationRules.reminderStatus({ permission: "allowed", canUseExactAlarms: true })).toBe("on");
+  });
+
+  it("is late without the exact alarms", () => {
+    expect(notificationRules.reminderStatus({ permission: "allowed", canUseExactAlarms: false })).toBe("late");
+  });
+
+  it("is off without the notifications, even with the exact alarms allowed", () => {
+    expect(notificationRules.reminderStatus({ permission: "canAsk", canUseExactAlarms: true })).toBe("off");
+    expect(notificationRules.reminderStatus({ permission: "blocked", canUseExactAlarms: true })).toBe("off");
+    expect(notificationRules.reminderStatus({ permission: "blocked", canUseExactAlarms: false })).toBe("off");
+  });
+});

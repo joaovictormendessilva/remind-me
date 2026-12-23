@@ -15,12 +15,18 @@ export type SyncParams = NotificationTextParams & {
   now: Date;
 };
 
-const getPermission = async () => notificationAdapter.toNotificationPermission(await notificationApi.readPermission());
+const getPermission = async () =>
+  notificationAdapter.toNotificationPermission({
+    permissions: await notificationApi.readPermission(),
+    channel: await notificationApi.readChannel(),
+  });
 
 const canUseExactAlarms = async () => (await notificationApi.readExactAlarmPermission()).granted;
 
 const askPermission = async () => {
-  const permission = notificationAdapter.toNotificationPermission(await notificationApi.askPermission());
+  await notificationApi.askPermission();
+
+  const permission = await getPermission();
 
   if (permission !== "allowed") return permission;
 
@@ -30,7 +36,7 @@ const askPermission = async () => {
 };
 
 const syncOnce = async ({ now, ...texts }: SyncParams) => {
-  if ((await getPermission()) !== "allowed") return;
+  if (!(await notificationApi.readPermission()).granted) return;
 
   await notificationApi.createChannel({ name: texts.t("notifications.channel") });
 

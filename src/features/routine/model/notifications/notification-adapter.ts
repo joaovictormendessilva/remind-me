@@ -1,6 +1,8 @@
 import {
+  AndroidImportance,
   SchedulableTriggerInputTypes,
   type Notification,
+  type NotificationChannel,
   type NotificationContentInput,
   type NotificationPermissionsStatus,
   type NotificationRequest,
@@ -17,6 +19,11 @@ const exactDelivery = "alarmClock";
 type ToScheduledNotificationParams = NotificationTextParams & {
   exact: boolean;
   notification: PlannedNotification;
+};
+
+type ToNotificationPermissionParams = {
+  permissions: NotificationPermissionsStatus;
+  channel: NotificationChannel | null;
 };
 
 const textsOf = ({ notification: { content }, t, language, uses24HourClock }: ToScheduledNotificationParams) => {
@@ -79,10 +86,10 @@ const toShowNowRequest = (notification: ScheduledNotification): NotificationRequ
   trigger: { channelId: reminderChannelId },
 });
 
-const toNotificationPermission = ({ granted, canAskAgain }: NotificationPermissionsStatus): NotificationPermission => {
-  if (granted) return "allowed";
+const toNotificationPermission = ({ permissions: { granted, canAskAgain }, channel }: ToNotificationPermissionParams): NotificationPermission => {
+  if (!granted) return canAskAgain ? "canAsk" : "blocked";
 
-  return canAskAgain ? "canAsk" : "blocked";
+  return channel?.importance === AndroidImportance.NONE ? "blocked" : "allowed";
 };
 
 export const notificationAdapter = {

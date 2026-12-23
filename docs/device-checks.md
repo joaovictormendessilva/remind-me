@@ -472,3 +472,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the screens and the bars change together, and the choice stays. With "Automático" the app follows the phone. The restored copy brings its theme. In step 5 the yellow center shows on the light background of the phone theme, the background changes once to dark, and the petals open one time.
 
 **Last result:** 2026-12-23, emulator Android 17: as expected, also with the font at 1.3×.
+
+## Reminder status in the settings
+
+**Checks:** "Ajustes" shows if the reminders are on, may be late or are off, in line with the notice on the Today screen, and the row opens the right place.
+
+1. With notifications and exact alarms allowed, look at "Lembretes" in "Ajustes" and tap it.
+2. Turn the exact alarms off and open the app again: `adb shell appops set --uid com.joaovictor.planner SCHEDULE_EXACT_ALARM deny`. Tap the row, turn the option on and go back.
+3. Turn off only the "Lembretes" category and go back to the app: `adb shell am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE com.joaovictor.planner --es android.provider.extra.CHANNEL_ID reminders`. Look at "Ajustes" and at Hoje, and tap "Ativar". With the category still off, change the app language, open the app and read the stored alarms (see "Background refresh"). Turn the category on again.
+4. Remove the notification permission (see "Permission request on the first save"). Tap the row and allow the notifications.
+5. Look at the row in the dark theme, in English and with the font at 1.3×.
+
+**Expected:** step 1 shows "Ligados" and opens the app info screen. Step 2 shows "Podem atrasar", opens "Alarms & reminders", and shows "Ligados" after going back. In step 3 the row shows "Desligados", Hoje shows "Lembretes desativados · Ativar", "Ativar" opens the app info screen, the stored alarms change to the new language, and the notice is gone after the category is on again. Step 4 shows "Desligados", opens the app screen that asks for the permission, and shows "Ligados" after it. No text is cut.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected.

@@ -253,7 +253,7 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 - **Sem telas de apresentação:** a tela Hoje vazia mostra "Seu dia está livre. Cadastre sua primeira atividade.", com o botão de cadastro em destaque.
 - **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Diem precisa enviar notificações."). O pedido inclui o badge.
 - **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
-- **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar as notificações depois nos ajustes do celular, o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
+- **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar depois, nos ajustes do celular, as notificações ou só a categoria "Lembretes", o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
 - **Lembretes atrasados (Android):** com as notificações ligadas e "Alarmes e lembretes" desligado, o sistema pode segurar os lembretes. A tela Hoje mostra "Lembretes podem atrasar · Ativar", que abre essa opção nos ajustes do celular (ou os ajustes do Diem, se o aparelho não tiver essa tela). O aviso some quando ela é ligada.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
 
@@ -284,11 +284,12 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Geral | Idioma: Automático (idioma do celular), Português ou English |
 | Geral | Tema: Automático (tema do celular), Claro ou Escuro |
 | Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
-| Notificações | Status da permissão, com atalho para os ajustes do celular |
+| Notificações | Lembretes: ligados, podem atrasar ou desligados, com atalho para ligar ou abrir os ajustes do celular |
 | Seus dados | Salvar uma cópia pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
 | Seus dados | Restaurar uma cópia, que substitui o que está no app |
 
 - **Primeiro dia da semana:** muda a ordem dos dias em Hoje, no calendário, no resumo da semana, nas ocorrências e nos campos de data e de dias. As atividades e os lembretes não mudam.
+- **Status dos lembretes:** a linha "Lembretes" mostra a mesma situação dos avisos da tela Hoje, e o toque faz o mesmo que "Ativar". Com tudo ligado, abre os ajustes do Diem no celular. O status se atualiza quando a pessoa volta para o app.
 - **Cópia dos dados:** um arquivo JSON com tudo: categorias, atividades, histórico, alterações e configurações. O nome traz o dia, "Diem 2026-12-22.json", para achar o arquivo no seletor do celular. Ele não tem senha: quem recebe consegue ler.
 - **Restaurar uma cópia:** o usuário escolhe o arquivo no seletor do celular, e a cópia substitui tudo o que está no app.
   - Com atividades no app, uma confirmação mostra a data e a hora da cópia e avisa que o que foi registrado depois será perdido. Sem atividades (celular novo), restaura direto.

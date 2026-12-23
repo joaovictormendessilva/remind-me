@@ -1,7 +1,7 @@
 import { addDays } from "@/shared/utils/date-time";
 
 import { planDays, safetyDelayMinutes } from "./notification-constants";
-import type { PlannedNotification, ScheduledNotification, ShownNotification } from "./notification-types";
+import type { PlannedNotification, ReminderStatus, ReminderStatusParams, ScheduledNotification, ShownNotification } from "./notification-types";
 
 import type { Activity } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
@@ -179,10 +179,17 @@ const shownChanges = ({ due, shown }: ShownChangesParams): ShownChangesResult =>
   };
 };
 
+const reminderStatus = ({ permission, canUseExactAlarms }: ReminderStatusParams): ReminderStatus => {
+  if (permission !== "allowed") return "off";
+
+  return canUseExactAlarms ? "on" : "late";
+};
+
 export const notificationRules = {
   plannedNotifications,
   due,
   badge,
   changes,
   shownChanges,
+  reminderStatus,
 };

@@ -18,7 +18,7 @@ export const ptBR = {
     allow: "Permitir lembretes",
     later: "Agora não",
     off: "Lembretes desativados",
-    mayBeLate: "Lembretes podem atrasar",
+    late: "Lembretes podem atrasar",
     turnOn: "Ativar",
   },
   notifications: {
@@ -69,6 +69,13 @@ export const ptBR = {
     saveError: "Não deu para salvar. Tente de novo.",
     organization: "Organização",
     categories: "Categorias",
+    notifications: "Notificações",
+    reminders: "Lembretes",
+    reminderStatus: {
+      on: "Ligados. Toque para abrir os ajustes do celular",
+      late: "Podem atrasar. Toque para ligar \"Alarmes e lembretes\"",
+      off: "Desligados. Toque para ligar",
+    },
     data: "Seus dados",
     saveCopy: "Salvar uma cópia",
     saveCopyDescription: "Um arquivo com suas atividades, categorias e histórico.",

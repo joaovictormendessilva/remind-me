@@ -33,4 +33,11 @@ export type NotificationTextParams = {
 
 export type NotificationPermission = "allowed" | "canAsk" | "blocked";
 
+export type ReminderStatus = "on" | "late" | "off";
+
+export type ReminderStatusParams = {
+  permission: NotificationPermission;
+  canUseExactAlarms: boolean;
+};
+
 export type ShownNotification = Pick<ScheduledNotification, "id" | "title" | "body">;

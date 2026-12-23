@@ -20,7 +20,7 @@ export const en = {
     allow: "Allow reminders",
     later: "Not now",
     off: "Reminders are off",
-    mayBeLate: "Reminders may be late",
+    late: "Reminders may be late",
     turnOn: "Turn on",
   },
   notifications: {
@@ -71,6 +71,13 @@ export const en = {
     saveError: "Could not save. Try again.",
     organization: "Organization",
     categories: "Categories",
+    notifications: "Notifications",
+    reminders: "Reminders",
+    reminderStatus: {
+      on: "On. Tap to open the phone settings",
+      late: "May be late. Tap to turn on \"Alarms & reminders\"",
+      off: "Off. Tap to turn on",
+    },
     data: "Your data",
     saveCopy: "Save a copy",
     saveCopyDescription: "A file with your activities, categories and history.",
