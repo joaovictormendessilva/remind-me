@@ -2,10 +2,10 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Card } from "@/shared/components/card";
 import { Divider } from "@/shared/components/divider";
 import type { IconName } from "@/shared/components/icon";
 import { IconTile } from "@/shared/components/icon-tile";
+import { SectionCard } from "@/shared/components/section-card";
 import { Text } from "@/shared/components/text";
 import { toLocalDate } from "@/shared/utils/date-time";
 
@@ -46,7 +46,7 @@ export function WeekCountsCard({ summary }: WeekCountsCardProps) {
   ] satisfies CountRow[];
 
   return (
-    <Card>
+    <SectionCard label={t("dashboard.weekCounts")}>
       <View>
         {rows.map((row, index) => {
           const detail = row.hint ?? namesOf(row.entries);
@@ -59,7 +59,7 @@ export function WeekCountsCard({ summary }: WeekCountsCardProps) {
                 <View className="flex-1 gap-0.5">
                   <Text variant="body">{row.label}</Text>
                   {detail.length > 0 && (
-                    <Text variant="caption" color="text-muted" numberOfLines={2}>
+                    <Text variant="small" color="text-muted" numberOfLines={2}>
                       {detail}
                     </Text>
                   )}
@@ -70,6 +70,6 @@ export function WeekCountsCard({ summary }: WeekCountsCardProps) {
           );
         })}
       </View>
-    </Card>
+    </SectionCard>
   );
 }

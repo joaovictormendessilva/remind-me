@@ -13,6 +13,7 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
 import { Screen } from "@/shared/components/screen";
+import { SectionCard } from "@/shared/components/section-card";
 import { SegmentedControl } from "@/shared/components/segmented-control";
 import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { SnackbarPosition, SnackbarProvider, useSnackbar } from "@/shared/components/snackbar";
@@ -244,6 +245,18 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
               <Button label="Adiar" variant="secondary" onPress={noop} />
             </View>
           </Card>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            SectionCard · com e sem explicação
+          </Text>
+          <SectionCard label="Organização">
+            <ListRow title="Categorias" icon="tag" onPress={noop} />
+          </SectionCard>
+          <SectionCard label="Por período" hint="no horário, do que foi planejado">
+            <ListRow title="Manhã" icon="sun" value="11 de 14" />
+          </SectionCard>
         </View>
 
         <View className="gap-3">

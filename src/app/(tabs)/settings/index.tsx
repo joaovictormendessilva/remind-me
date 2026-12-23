@@ -13,7 +13,7 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
 
   return (
-    <Screen hasTabBar className="gap-6">
+    <Screen hasTabBar className="gap-4">
       <BackgroundBubbles />
       <PageHeader label={t("settings.label")} labelIcon="sparkles" title={t("tabs.settings")} />
       <SettingsMenu />

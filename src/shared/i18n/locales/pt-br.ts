@@ -274,6 +274,7 @@ export const ptBR = {
     removedMessage: "{{name}} excluída",
   },
   activityDetails: {
+    history: "Histórico",
     kind: "Atividade",
     kindIn: "Atividade · {{category}}",
     onDate: "Em {{date}}",
@@ -333,6 +334,7 @@ export const ptBR = {
     doneLate: "Depois do horário",
     notDone: "Não realizadas",
     skipped: "Puladas, fora da conta",
+    weekCounts: "Como foi a semana",
     onDay: "{{name}} ({{day}})",
     andMore: "e mais {{count}}",
     byPeriod: "Por período",

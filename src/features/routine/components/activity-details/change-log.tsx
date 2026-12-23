@@ -39,8 +39,8 @@ export function ChangeLog({ activity, changes }: ChangeLogProps) {
         <View className="flex-row items-center gap-3 py-2.5">
           <LabelChip label={formatShortDate(calendarDateOf(new Date(activity.createdAt)))} />
           <View className="flex-1 gap-1">
-            <Text variant="body-strong">{t("activityDetails.created")}</Text>
-            <Text variant="caption" color="text-muted">
+            <Text variant="body">{t("activityDetails.created")}</Text>
+            <Text variant="small" color="text-muted">
               {ruleParts({ activity: firstRule }).join(" · ")}
             </Text>
           </View>

@@ -9,6 +9,7 @@ import { Button } from "@/shared/components/button";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { Icon } from "@/shared/components/icon";
 import { Screen } from "@/shared/components/screen";
+import { SectionCard } from "@/shared/components/section-card";
 import { Text } from "@/shared/components/text";
 
 import type { ActivityFormValues } from "./activity-form-types";
@@ -16,7 +17,6 @@ import { activityFormSchema } from "./activity-form-validation";
 import { emptyValues } from "./activity-form-values";
 import { CategoryField } from "./category-field";
 import { FormHero } from "./form-hero";
-import { FormSection } from "./form-section";
 import { MoreOptions } from "./more-options";
 import { NameField } from "./name-field";
 import { RepetitionField } from "./repetition-field";
@@ -133,27 +133,27 @@ export function ActivityForm({ title, initialValues, isEditing = false, notice, 
           }}
         >
           <View onLayout={(event) => saveSectionTop("name", event)}>
-            <FormSection label={t("activityForm.name")}>
+            <SectionCard label={t("activityForm.name")}>
               <NameField />
-            </FormSection>
+            </SectionCard>
           </View>
 
           <View onLayout={(event) => saveSectionTop("category", event)}>
-            <FormSection label={t("activityForm.category")}>
+            <SectionCard label={t("activityForm.category")}>
               <CategoryField />
-            </FormSection>
+            </SectionCard>
           </View>
 
           <View onLayout={(event) => saveSectionTop("when", event)}>
-            <FormSection label={t("activityForm.when")}>
+            <SectionCard label={t("activityForm.when")}>
               <TimingField />
-            </FormSection>
+            </SectionCard>
           </View>
 
           <View onLayout={(event) => saveSectionTop("repetition", event)}>
-            <FormSection label={t("activityForm.repetition")}>
+            <SectionCard label={t("activityForm.repetition")}>
               <RepetitionField today={today} isEditing={isEditing} />
-            </FormSection>
+            </SectionCard>
           </View>
 
           {timingKind === "time" && <MoreOptions />}

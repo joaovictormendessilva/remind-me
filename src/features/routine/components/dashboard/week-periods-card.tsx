@@ -2,9 +2,9 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { Card } from "@/shared/components/card";
 import { Divider } from "@/shared/components/divider";
 import { Icon } from "@/shared/components/icon";
+import { SectionCard } from "@/shared/components/section-card";
 import { Text } from "@/shared/components/text";
 
 import type { PeriodCount } from "../../model/week-summary/week-summary-types";
@@ -18,13 +18,7 @@ export function WeekPeriodsCard({ periods }: WeekPeriodsCardProps) {
   const { t } = useTranslation();
 
   return (
-    <Card>
-      <View className="flex-row items-center justify-between">
-        <Text variant="body-strong">{t("dashboard.byPeriod")}</Text>
-        <Text variant="caption" color="text-muted">
-          {t("dashboard.byPeriodHint")}
-        </Text>
-      </View>
+    <SectionCard label={t("dashboard.byPeriod")} hint={t("dashboard.byPeriodHint")}>
       <View>
         {periods.map(({ period, doneOnTime, done, counted }, index) => (
           <Fragment key={period}>
@@ -49,6 +43,6 @@ export function WeekPeriodsCard({ periods }: WeekPeriodsCardProps) {
           </Fragment>
         ))}
       </View>
-    </Card>
+    </SectionCard>
   );
 }

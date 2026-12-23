@@ -10,13 +10,13 @@ import { activityRules } from "@/features/routine/model/activities/activity-rule
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { BackButton } from "@/shared/components/back-button";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
-import { Card } from "@/shared/components/card";
 import { Divider } from "@/shared/components/divider";
 import { EmptyState } from "@/shared/components/empty-state";
 import { HeaderButton } from "@/shared/components/header-button";
 import { IconTile } from "@/shared/components/icon-tile";
 import { ListRow } from "@/shared/components/list-row";
 import { Screen } from "@/shared/components/screen";
+import { SectionCard } from "@/shared/components/section-card";
 import { routes } from "@/shared/constants/routes";
 
 const recentDayCount = 7;
@@ -48,7 +48,7 @@ export default function ActivityDetailsScreen() {
       ) : (
         <EmptyState icon="calendar" title={t("activityDetails.emptyTitle")} description={t("activityDetails.emptyDescription")} />
       )}
-      <Card>
+      <SectionCard label={t("activityDetails.history")}>
         <View>
           <ListRow
             leading={<IconTile icon="list" />}
@@ -64,7 +64,7 @@ export default function ActivityDetailsScreen() {
             onPress={() => router.push({ pathname: routes.activityChanges, params: { id } })}
           />
         </View>
-      </Card>
+      </SectionCard>
     </Screen>
   );
 }

@@ -46,8 +46,8 @@ export function ChangeRow({ change }: ChangeRowProps) {
     <View className="flex-row items-center gap-3 py-2.5">
       <LabelChip label={formatShortDate(change.fromDay)} />
       <View className="flex-1 gap-1">
-        <Text variant="body-strong">{title}</Text>
-        <Text variant="caption" color="text-muted">
+        <Text variant="body">{title}</Text>
+        <Text variant="small" color="text-muted">
           {detail}
         </Text>
       </View>

@@ -276,6 +276,7 @@ export const en = {
     removedMessage: "{{name}} deleted",
   },
   activityDetails: {
+    history: "History",
     kind: "Activity",
     kindIn: "Activity · {{category}}",
     onDate: "On {{date}}",
@@ -335,6 +336,7 @@ export const en = {
     doneLate: "After the time",
     notDone: "Not done",
     skipped: "Skipped, not counted",
+    weekCounts: "How the week went",
     onDay: "{{name}} ({{day}})",
     andMore: "and {{count}} more",
     byPeriod: "By period",
