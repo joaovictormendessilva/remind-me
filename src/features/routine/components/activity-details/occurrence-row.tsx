@@ -11,6 +11,7 @@ import { useFormatTime } from "@/shared/utils/use-format-time";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DatedEntry } from "../../model/schedule/schedule-rules";
 import { EntryMeta } from "../entry-meta";
+import { useFormatTiming } from "../use-format-timing";
 
 type OccurrenceRowProps = {
   entry: DatedEntry;
@@ -22,9 +23,9 @@ export function OccurrenceRow({ entry, dayEnd }: OccurrenceRowProps) {
   const formatShortDate = useFormatShortDate();
   const formatShortWeekday = useFormatShortWeekday();
   const formatTime = useFormatTime();
+  const formatTiming = useFormatTiming();
   const localDay = toLocalDate(entry.day);
   const dayNumber = new Intl.DateTimeFormat(i18n.language, { day: "2-digit" }).format(localDay);
-  const plannedTime = entry.timing.kind === "time" ? formatTime(entry.timing.time) : t(`periods.${entry.timing.period}`);
   const note = entry.occurrence ? occurrenceRules.recordedNoteOf({ occurrence: entry.occurrence, dayEnd }) : null;
 
   return (
@@ -50,7 +51,7 @@ export function OccurrenceRow({ entry, dayEnd }: OccurrenceRowProps) {
         )}
       </View>
       <Text variant="small" color="text-muted">
-        {plannedTime}
+        {formatTiming(entry.timing)}
       </Text>
     </View>
   );

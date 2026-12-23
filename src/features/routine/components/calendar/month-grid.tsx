@@ -5,6 +5,7 @@ import { Text } from "@/shared/components/text";
 import { colors } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import { anyDateOnWeekday, parseCalendarDate, toLocalDate, type WeekdayIndex, weekdaysStartingOn } from "@/shared/utils/date-time";
+import { useFormatWeekdayLetter } from "@/shared/utils/use-format-weekday-letter";
 
 import type { Category } from "../../model/categories/category-types";
 import type { CategoriesByDay } from "../../model/schedule/schedule-rules";
@@ -24,7 +25,7 @@ type MonthGridProps = {
 export function MonthGrid({ weeks, today, firstWeekday, categoriesByDay, categories, onSelect }: MonthGridProps) {
   const { t, i18n } = useTranslation();
   const palette = colors[useAppColorScheme()];
-  const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
+  const formatWeekdayLetter = useFormatWeekdayLetter();
   const labelFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
   const dotColor = (categoryId: string | null) => {
     const category = categories.find(({ id }) => id === categoryId);
@@ -38,7 +39,7 @@ export function MonthGrid({ weeks, today, firstWeekday, categoriesByDay, categor
         {weekdaysStartingOn(firstWeekday).map((weekday) => (
           <View key={weekday} className="flex-1">
             <Text variant="caption" color="text-muted" align="center">
-              {letterFormat.format(anyDateOnWeekday(weekday)).toLocaleUpperCase(i18n.language)}
+              {formatWeekdayLetter(anyDateOnWeekday(weekday))}
             </Text>
           </View>
         ))}

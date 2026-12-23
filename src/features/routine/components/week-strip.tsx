@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/components/text";
 import { parseCalendarDate, toLocalDate } from "@/shared/utils/date-time";
+import { useFormatWeekdayLetter } from "@/shared/utils/use-format-weekday-letter";
 
 import type { AppDay } from "../model/settings/settings-types";
 
@@ -18,7 +19,7 @@ type WeekStripProps = {
 
 export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], dayNotes = {}, onSelect }: WeekStripProps) {
   const { i18n } = useTranslation();
-  const letterFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "narrow" });
+  const formatWeekdayLetter = useFormatWeekdayLetter();
   const labelFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -43,7 +44,7 @@ export function WeekStrip({ week, day, today, fullDotDays, hollowDotDays = [], d
             className={`min-h-15 flex-1 items-center justify-center gap-0.5 rounded-md ${selected ? "bg-accent" : "bg-surface active:bg-accent-soft"}`}
           >
             <Text variant="caption" color={selected ? "on-accent" : "text-muted"}>
-              {letterFormat.format(date).toLocaleUpperCase(i18n.language)}
+              {formatWeekdayLetter(date)}
             </Text>
             <Text variant="body-strong" color={textColor}>
               {parseCalendarDate(weekDay).day}

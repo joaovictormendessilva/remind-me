@@ -3,13 +3,12 @@ import { Pressable, View } from "react-native";
 
 import { Icon } from "@/shared/components/icon";
 import { Text } from "@/shared/components/text";
-import { toLocalDate } from "@/shared/utils/date-time";
-import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import type { Category } from "../../model/categories/category-types";
 import type { AppDay } from "../../model/settings/settings-types";
 import type { ActivityCount } from "../../model/week-summary/week-summary-types";
 import { CategoryTile } from "../category-tile";
+import { useFormatTiming } from "../use-format-timing";
 
 const markLooks = {
   done: "size-2 rounded-full bg-accent",
@@ -19,22 +18,22 @@ const markLooks = {
 
 type WeekActivityRowProps = {
   week: AppDay[];
+  dayNames: Record<AppDay, string>;
   activityCount: ActivityCount;
   category?: Category;
   onPress: () => void;
 };
 
-export function WeekActivityRow({ week, activityCount, category, onPress }: WeekActivityRowProps) {
-  const { t, i18n } = useTranslation();
-  const formatTime = useFormatTime();
+export function WeekActivityRow({ week, dayNames, activityCount, category, onPress }: WeekActivityRowProps) {
+  const { t } = useTranslation();
+  const formatTiming = useFormatTiming();
   const { activity, timing, done, counted, marks } = activityCount;
-  const weekdayFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "long" });
-  const plannedText = timing.kind === "time" ? formatTime(timing.time) : t(`periods.${timing.period}`);
+  const plannedText = formatTiming(timing);
   const countText = counted > 0 ? t("dashboard.doneOf", { done, counted }) : t("dashboard.onlySkipped", { count: Object.keys(marks).length });
   const markTexts = week.flatMap((day) => {
     const mark = marks[day];
 
-    return mark ? [`${weekdayFormat.format(toLocalDate(day))} ${t(`dashboard.marks.${mark}`)}`] : [];
+    return mark ? [`${dayNames[day]} ${t(`dashboard.marks.${mark}`)}`] : [];
   });
 
   return (

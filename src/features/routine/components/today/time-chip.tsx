@@ -1,9 +1,7 @@
-import { useTranslation } from "react-i18next";
-
 import { LabelChip } from "@/shared/components/label-chip";
-import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import type { ActivityTiming } from "../../model/activities/activity-types";
+import { useFormatTiming } from "../use-format-timing";
 
 type TimeChipProps = {
   timing: ActivityTiming;
@@ -11,8 +9,7 @@ type TimeChipProps = {
 };
 
 export function TimeChip({ timing, isFaded = false }: TimeChipProps) {
-  const { t } = useTranslation();
-  const formatTime = useFormatTime();
+  const formatTiming = useFormatTiming();
 
-  return <LabelChip label={timing.kind === "time" ? formatTime(timing.time) : t(`periods.${timing.period}`)} isFaded={isFaded} />;
+  return <LabelChip label={formatTiming(timing)} isFaded={isFaded} />;
 }
