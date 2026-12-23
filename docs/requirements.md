@@ -250,6 +250,7 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 - **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Diem precisa enviar notificações."). O pedido inclui o badge.
 - **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
 - **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar as notificações depois nos ajustes do celular, o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
+- **Lembretes atrasados (Android):** com as notificações ligadas e "Alarmes e lembretes" desligado, o sistema pode segurar os lembretes. A tela Hoje mostra "Lembretes podem atrasar · Ativar", que abre essa opção nos ajustes do celular. O aviso some quando ela é ligada.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
 
 ## Idioma e formatos
@@ -325,6 +326,5 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 - [ ] Escolher os 30 a 40 ícones do conjunto e conferir os nomes no Lucide.
 - [ ] Backup: confirmar que o banco entra no backup automático do sistema (iCloud e Android Auto Backup). Desinstalar o app apaga os dados.
 - [ ] Técnico: testar como as notificações agendadas se comportam quando o fuso muda, no iOS e no Android.
-- [ ] Técnico: no Android 14 ou mais recente, verificar a permissão de alarmes exatos para os lembretes não atrasarem.
 - [ ] Técnico: confirmar se o nível "Time Sensitive" do iOS exige configuração na conta da Apple. Fica para quando houver build de iOS.
 - [ ] iOS: sem conta Apple Developer, o iOS é testado só no Expo Go. O build de iOS fica para quando houver acesso a um Mac e a uma conta.

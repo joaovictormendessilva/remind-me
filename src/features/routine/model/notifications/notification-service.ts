@@ -17,6 +17,8 @@ export type SyncParams = NotificationTextParams & {
 
 const getPermission = async () => notificationAdapter.toNotificationPermission(await notificationApi.readPermission());
 
+const canUseExactAlarms = async () => (await notificationApi.readExactAlarmPermission()).granted;
+
 const askPermission = async () => {
   const permission = notificationAdapter.toNotificationPermission(await notificationApi.askPermission());
 
@@ -37,7 +39,7 @@ const syncOnce = async ({ now, ...texts }: SyncParams) => {
   const today = scheduleRules.toAppDay({ moment: now, dayEnd: settings.dayEnd });
   const activities = await activityService.list();
   const occurrences = await occurrenceService.listBetween({ first: today, last: addDays(today, planDays - 1) });
-  const { granted: exact } = await notificationApi.readExactAlarmPermission();
+  const exact = await canUseExactAlarms();
 
   const dayParams = { now, activities, occurrences, settings, frozenUntil };
   const toScheduled = (notification: PlannedNotification) => notificationAdapter.toScheduledNotification({ notification, exact, ...texts });
@@ -83,6 +85,8 @@ const sync = (params: SyncParams): Promise<void> => {
 export const notificationService = {
   showWhileOpen: notificationApi.showWhileOpen,
   getPermission,
+  canUseExactAlarms,
   askPermission,
+  askExactAlarmPermission: notificationApi.askExactAlarmPermission,
   sync,
 };

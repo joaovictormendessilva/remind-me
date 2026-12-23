@@ -18,6 +18,7 @@ export const ptBR = {
     allow: "Permitir lembretes",
     later: "Agora não",
     off: "Lembretes desativados",
+    mayBeLate: "Lembretes podem atrasar",
     turnOn: "Ativar",
   },
   notifications: {

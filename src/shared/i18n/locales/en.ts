@@ -20,6 +20,7 @@ export const en = {
     allow: "Allow reminders",
     later: "Not now",
     off: "Reminders are off",
+    mayBeLate: "Reminders may be late",
     turnOn: "Turn on",
   },
   notifications: {

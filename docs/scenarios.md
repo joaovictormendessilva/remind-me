@@ -176,7 +176,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 → A fila cobre cerca de 7 dias (63 espaços). Depois disso chega o aviso "Abra o Diem para continuar recebendo seus lembretes". ✅
 
 **40. Ela recusa a permissão de notificações.**
-→ O app funciona e mostra "Lembretes desativados · Ativar". Sem permissão também não há badge. ✅
+→ O app funciona e mostra "Lembretes desativados · Ativar". Sem permissão também não há badge. Se ela permite as notificações, mas deixa "Alarmes e lembretes" desligado no Android, a tela Hoje mostra "Lembretes podem atrasar · Ativar". ✅
 
 **41. Ela mora em São Paulo, tem "Caminhar 07:00" e chega em Manaus na sexta, 18/12, às 20:00.**
 → Ao abrir o app em Manaus, os lembretes passam a seguir o relógio de lá: no sábado, "Caminhar" toca às 07:00 de Manaus. A tela Hoje mostra "Você está em outro fuso. Seus lembretes seguem o horário local." até ela tocar no X. Se ela voltar para São Paulo, o aviso aparece de novo. ✅
