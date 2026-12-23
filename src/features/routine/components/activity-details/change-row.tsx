@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import { LogRow } from "./log-row";
-import { useFactText } from "./use-fact-text";
 
 import type { ActivityChange } from "../../model/activity-changes/activity-change-types";
+import { useFactText } from "../use-fact-text";
 
 type ChangeRowProps = {
   change: ActivityChange;

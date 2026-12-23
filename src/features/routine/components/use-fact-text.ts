@@ -6,9 +6,9 @@ import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 import { useFormatShortWeekday } from "@/shared/utils/use-format-short-weekday";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
-import type { ActivityTiming } from "../../model/activities/activity-types";
-import type { ActivityDays } from "../../model/activity-changes/activity-change-types";
-import type { AppDay } from "../../model/settings/settings-types";
+import type { ActivityTiming } from "../model/activities/activity-types";
+import type { ActivityDays } from "../model/activity-changes/activity-change-types";
+import type { AppDay } from "../model/settings/settings-types";
 
 export const useFactText = () => {
   const { t } = useTranslation();

@@ -1,10 +1,5 @@
-import { Stack } from "expo-router";
-
-import { colors } from "@/shared/theme/colors";
-import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
+import { TabStack } from "@/shared/components/tab-stack";
 
 export default function SettingsLayout() {
-  const scheme = useAppColorScheme();
-
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors[scheme].background } }} />;
+  return <TabStack />;
 }

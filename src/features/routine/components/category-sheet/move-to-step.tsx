@@ -6,6 +6,7 @@ import { ListRow } from "@/shared/components/list-row";
 import { StepHeader } from "@/shared/components/step-header";
 
 import type { Category } from "../../model/categories/category-types";
+import { CategoryOptions } from "../category-options";
 import { CategoryTile } from "../category-tile";
 
 type MoveToStepProps = {
@@ -21,15 +22,7 @@ export function MoveToStep({ categories, onBack, onChoose }: MoveToStepProps) {
     <>
       <StepHeader title={t("categorySheet.moveTo")} onBack={onBack} />
       <View>
-        {categories.map((category) => (
-          <ListRow
-            key={category.id}
-            leading={<CategoryTile category={category} size="sm" />}
-            title={category.name}
-            hasChevron={false}
-            onPress={() => onChoose(category)}
-          />
-        ))}
+        <CategoryOptions categories={categories} onChoose={onChoose} />
         {categories.length > 0 && <Divider />}
         <ListRow
           leading={<CategoryTile size="sm" />}
