@@ -1,4 +1,4 @@
-import type { ClockTime } from "@/shared/utils/date-time";
+import type { CalendarDate, ClockTime } from "@/shared/utils/date-time";
 
 import type { Activity, ActivityTiming, NewActivityParams } from "./activity-types";
 
@@ -68,6 +68,10 @@ export type WithoutCategoryParams = Omit<Clock, "now"> & {
   activities: Activity[];
   today: AppDay;
   periodStarts: PeriodStarts;
+};
+
+type CanEditOnceParams = ActivityTodayParams & {
+  date: CalendarDate;
 };
 
 const recordStatuses: Occurrence["status"][] = ["done", "skipped", "notDone"];
@@ -147,24 +151,36 @@ const currentTiming = (activity: Activity, row: Occurrence | undefined): Activit
   return activity.timing;
 };
 
-const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: ActivityTodayParams): ActivityCheck => {
-  const { repeat } = activity;
+const currentRows = ({ activity, occurrences }: ActivityTodayParams) =>
+  occurrences.filter((row) => row.activityId === activity.id && row.status !== "rescheduled");
+
+const canDeleteOnce = (params: ActivityTodayParams): ActivityCheck => {
+  const { repeat } = params.activity;
 
   if (repeat.kind !== "once") return blocked("recurring");
 
-  const rows = occurrences.filter((row) => row.activityId === activity.id && row.status !== "rescheduled");
+  const rows = currentRows(params);
 
   if (rows.some((row) => row.status !== "pending")) return blocked("resolved");
 
-  const today = todayOf(clock);
   const day = rows[0]?.day ?? repeat.date;
 
-  if (day > today) return allowed;
-  if (day < today) return blocked("timePassed");
+  return day < todayOf(params) ? blocked("timePassed") : allowed;
+};
 
-  const timing = currentTiming(activity, rows[0]);
-  const startMinute = scheduleRules.startMinute({ timing, dayEnd: clock.dayEnd, periodStarts });
-  const nowMinute = scheduleRules.minuteOfDay({ moment: clock.now, dayEnd: clock.dayEnd });
+const canEditOnce = ({ date, ...params }: CanEditOnceParams): ActivityCheck => {
+  const { activity, periodStarts, now, dayEnd } = params;
+  const check = canDeleteOnce(params);
+
+  if (!check.ok) return check;
+
+  const [row] = currentRows(params);
+  const day = row?.day ?? date;
+
+  if (day > todayOf(params)) return allowed;
+
+  const startMinute = scheduleRules.startMinute({ timing: currentTiming(activity, row), dayEnd, periodStarts });
+  const nowMinute = scheduleRules.minuteOfDay({ moment: now, dayEnd });
 
   return startMinute <= nowMinute ? blocked("timePassed") : allowed;
 };
@@ -172,7 +188,7 @@ const canDeleteOnce = ({ activity, occurrences, periodStarts, ...clock }: Activi
 const canEdit = (params: ActivityTodayParams): ActivityCheck => {
   const { activity } = params;
 
-  if (activity.repeat.kind === "once") return canDeleteOnce(params);
+  if (activity.repeat.kind === "once") return canEditOnce({ ...params, date: activity.repeat.date });
   if (activity.endedOn !== null) return blocked("alreadyEnded");
   if (activity.repeat.endOn !== null && activity.repeat.endOn < todayOf(params)) return blocked("plannedEnd");
 

@@ -114,7 +114,6 @@ Comes before the next dashboard steps, so the app can be used every day on a pho
 - Notification status. ✅
 - Save a copy of the data (JSON, full backup) through the share sheet, with `expo-file-system` and `expo-sharing`. ✅
 - Restore a copy, with a confirmation that shows its date. ✅
-- Export the occurrences as CSV through the share sheet.
 
 ## Phase 10 — Release
 

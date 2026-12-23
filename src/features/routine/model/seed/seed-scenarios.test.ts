@@ -60,9 +60,9 @@ describe("seedScenarios on Thursday Dec 10 at 14:00", () => {
     expect(entryOf(6, 2).entries).toHaveLength(2);
   });
 
-  it("07 can be deleted and 08 cannot", () => {
-    expect(activityActionsOf(7)).toContain("delete");
-    expect(activityActionsOf(8)).toEqual(["duplicate"]);
+  it("07 and 08 can be deleted, but only 07 can be edited", () => {
+    expect(activityActionsOf(7)).toEqual(["edit", "duplicate", "delete"]);
+    expect(activityActionsOf(8)).toEqual(["duplicate", "delete"]);
   });
 
   it("09 offers done early on Dec 12", () => {

@@ -17,7 +17,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 - **Editar só esta ocorrência:** enquanto ela estiver pendente, mesmo depois do horário.
 - **Editar a regra (fato):** vale daqui para frente. A ocorrência de hoje usa o valor novo só se estiver pendente e o horário dela ainda não tiver passado.
 - **Recorrente:** dá para encerrar (mantém o histórico) ou excluir (apaga tudo, com confirmação mostrando quantos registros).
-- **Avulsa atrasada:** não pode ser excluída, só pulada.
+- **Avulsa atrasada:** pode ser pulada ou excluída até o fim do dia dela.
 
 ---
 
@@ -160,7 +160,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 → Edita a data enquanto a tarefa está pendente. É o mesmo que reagendar. ✅
 
 **35. Ela cadastra por engano.**
-→ Se o horário ainda não passou, ela exclui. Se já passou, só pode pular, e a tarefa aparece de forma discreta como "pulada". ✅
+→ Ela exclui, mesmo que o horário já tenha passado, até o fim do dia da tarefa. Depois disso, a tarefa fica no histórico como não realizada. ✅
 
 **36. Não paga no dia 10, e no dia 11 quer lembrar de novo.**
 → A tarefa de 10/12 está "não realizada" e o passado é só leitura. Ela precisa cadastrar de novo, ou usar "Duplicar" na atividade. ✅ Funciona, mas pode ser mais direto: um atalho "Lembrar de novo" no card passado, que duplica a tarefa para hoje.

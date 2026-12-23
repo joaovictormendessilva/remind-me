@@ -188,9 +188,14 @@ describe("activityRules.actionsFor, on Saturday Dec 5 at 09:00", () => {
     expect(activityRules.actionsFor({ ...params, activity: { ...medicine, endedOn: "2026-12-03" } })).toEqual(["duplicate", "delete"]);
   });
 
-  it("offers edit and delete for a one-off at 15:00, and only duplicate for one at 08:00", () => {
+  it("offers edit and delete for a one-off at 15:00, and no edit for a late one at 08:00", () => {
     expect(activityRules.actionsFor({ ...params, activity: once(saturday) })).toEqual(["edit", "duplicate", "delete"]);
-    expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual(["duplicate"]);
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }) })).toEqual(["duplicate", "delete"]);
+  });
+
+  it("offers only duplicate for a one-off already done, or one on Dec 4", () => {
+    expect(activityRules.actionsFor({ ...params, activity: once(saturday), occurrences: [row({ activityId: "once", status: "done" })] })).toEqual(["duplicate"]);
+    expect(activityRules.actionsFor({ ...params, activity: once("2026-12-04") })).toEqual(["duplicate"]);
   });
 });
 
@@ -217,6 +222,21 @@ describe("activityRules.canEdit, on Saturday Dec 5 at 09:00", () => {
     expect(check(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("timePassed");
     expect(check(once(saturday), [row({ activityId: "once", status: "done" })])).toBe("resolved");
     expect(check(once("2026-12-04"))).toBe("timePassed");
+  });
+
+  it("does not let a one-off change at its exact time, but lets one of tomorrow at 08:00 change", () => {
+    expect(check(once(saturday, { kind: "time", time: "09:00", toleranceMinutes: 15 }))).toBe("timePassed");
+    expect(check(once("2026-12-06", { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("ok");
+  });
+
+  it("uses the new time or day of a one-off that was moved", () => {
+    const at8 = once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 });
+    const origin = row({ id: "origin", activityId: "once", time: "15:00", status: "rescheduled" });
+    const moved = { id: "moved", activityId: "once", rescheduledFromId: "origin" };
+
+    expect(check(at8, [row({ activityId: "once", time: "20:00", timeEditedAt: "x" })])).toBe("ok");
+    expect(check(once(saturday), [origin, row({ ...moved, time: "08:30" })])).toBe("timePassed");
+    expect(check(once(saturday), [origin, row({ ...moved, day: "2026-12-06", time: "08:00" })])).toBe("ok");
   });
 });
 
@@ -321,12 +341,15 @@ describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
     expect(canDelete(once(saturday))).toBe("ok");
   });
 
-  it("once today at 08:00, at 09:00: blocked, the time has passed", () => {
-    expect(canDelete(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("timePassed");
+  it("once today at 08:00, at 09:00: can be deleted, it is still pending", () => {
+    expect(canDelete(once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 }))).toBe("ok");
   });
 
-  it("once today at 09:00, at 09:00 exactly: blocked, the time has come", () => {
-    expect(canDelete(once(saturday, { kind: "time", time: "09:00", toleranceMinutes: 15 }))).toBe("timePassed");
+  it("once today at 08:00, with the day ending at 02:00: can be deleted at 01:59, blocked at 02:00", () => {
+    const at8 = once(saturday, { kind: "time", time: "08:00", toleranceMinutes: 15 });
+
+    expect(canDelete(at8, { now: clock("2026-12-06", "01:59"), dayEnd: "02:00" })).toBe("ok");
+    expect(canDelete(at8, { now: clock("2026-12-06", "02:00"), dayEnd: "02:00" })).toBe("timePassed");
   });
 
   it("once tomorrow at 08:00: can be deleted", () => {
@@ -341,8 +364,8 @@ describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
     expect(canDelete(once(saturday, { kind: "period", period: "afternoon" }))).toBe("ok");
   });
 
-  it("once today in the afternoon, at 13:00: blocked", () => {
-    expect(canDelete(once(saturday, { kind: "period", period: "afternoon" }), { now: clock(saturday, "13:00") })).toBe("timePassed");
+  it("once today in the afternoon, at 13:00: can be deleted", () => {
+    expect(canDelete(once(saturday, { kind: "period", period: "afternoon" }), { now: clock(saturday, "13:00") })).toBe("ok");
   });
 
   it("once today at 15:00, already done: blocked, it is a record now", () => {
@@ -366,8 +389,8 @@ describe("activityRules.canDeleteOnce, on Saturday Dec 5", () => {
       expect(canDelete(once(saturday), { occurrences: [origin, moved("2026-12-06", "08:00")] })).toBe("ok");
     });
 
-    it("to today at 08:30, at 09:00: blocked, the new time has passed", () => {
-      expect(canDelete(once(saturday), { occurrences: [origin, moved(saturday, "08:30")] })).toBe("timePassed");
+    it("to today at 08:30, at 09:00: can be deleted", () => {
+      expect(canDelete(once(saturday), { occurrences: [origin, moved(saturday, "08:30")] })).toBe("ok");
     });
 
     it("to tomorrow and already done early: blocked, it is a record now", () => {

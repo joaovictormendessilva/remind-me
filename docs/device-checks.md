@@ -486,3 +486,15 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** step 1 shows "Ligados" and opens the app info screen. Step 2 shows "Podem atrasar", opens "Alarms & reminders", and shows "Ligados" after going back. In step 3 the row shows "Desligados", Hoje shows "Lembretes desativados · Ativar", "Ativar" opens the app info screen, the stored alarms change to the new language, and the notice is gone after the category is on again. Step 4 shows "Desligados", opens the app screen that asks for the permission, and shows "Ligados" after it. No text is cut.
 
 **Last result:** 2026-12-23, emulator Android 17: as expected.
+
+## Deleting a late one-off
+
+**Checks:** a one-off whose time has passed can be deleted until its day ends, and its shown reminder leaves the notification bar.
+
+1. Create a one-off for today with a time that has passed. Open its sheet, choose "Excluir" and confirm.
+2. Create a one-off a few minutes ahead and wait for its reminder. Read the shown notifications (see "Reminders leave the notification bar when resolved"), delete the activity and read them again.
+3. Mark a one-off of today as done and open its sheet.
+
+**Expected:** in step 1 the late activity leaves the list and the counts of the day go down. In step 2 the reminder is gone after the activity is deleted. In step 3 there is no "Excluir".
+
+**Last result:** 2026-12-23, emulator Android 17: as expected.

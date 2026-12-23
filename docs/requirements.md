@@ -91,7 +91,7 @@ Toda ocorrência pertence ao seu dia e termina em um destes estados:
 | Reagendar | Sim (ver regra) | Sim | Menu de três pontos |
 | Pular | Sim | Sim | Menu de três pontos |
 | Voltar para pendente | No mesmo dia | No mesmo dia | Menu de três pontos e "Desfazer" |
-| Excluir ocorrência | Não | Só antes do horário | Menu de três pontos |
+| Excluir ocorrência | Não | Enquanto pendente, até o fim do dia dela | Menu de três pontos |
 
 **Confirmar:** o horário já vem preenchido com o momento atual, e o usuário pode alterar, desde que seja no mesmo dia e não no futuro. Dá para confirmar a qualquer hora do dia, inclusive antes do horário programado. O app guarda também o momento real do toque. Se os dois forem diferentes, os detalhes mostram "registrado às 10:00".
 
@@ -149,14 +149,14 @@ O formulário abre sempre limpo, só com as datas já em hoje, e o lembrete já 
 
 - **Encerrar** (recorrente): para as ocorrências a partir de amanhã e mantém todo o histórico. A ocorrência de hoje continua no dia. É a opção principal para parar uma atividade.
 - **Excluir** (recorrente): apaga a atividade e todo o histórico dela, com uma confirmação clara ("Isso apaga a atividade e os 34 registros dela"). Registros são os dias que já aconteceram: feitos, pulados e não realizados.
-- **Excluir** (avulsa): só enquanto o horário dela não passou. Depois disso, ela pode ser pulada.
+- **Excluir** (avulsa): enquanto está pendente, até o fim do dia dela, mesmo atrasada. Depois de feita ou pulada, ou quando o dia termina, ela é um registro e fica no histórico.
 
 ## Edição e histórico
 
 O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuário "conserte" o histórico ajustando a regra depois.
 
 - **Onde editar:** "Editar atividade" no grupo Atividade da folha, abaixo de "Ver detalhes", e o lápis no topo dos detalhes. O formulário é o mesmo da criação, já preenchido, com "Salvar alterações".
-- **Quem pode ser editada:** uma recorrente enquanto não foi encerrada e o fim dela não passou. Uma avulsa só enquanto o horário dela não passou, como para excluir.
+- **Quem pode ser editada:** uma recorrente enquanto não foi encerrada e o fim dela não passou. Uma avulsa só enquanto o horário dela não passou.
 - **O tipo de repetição fica fixo:** uma avulsa não vira recorrente, nem o contrário. Uma recorrente só troca entre "Todo dia" e dias da semana. Para mudar o tipo, existe "Duplicar".
 
 | Tipo | Campos | Efeito da mudança |
@@ -269,7 +269,6 @@ O app segue o idioma do celular por padrão, e o usuário pode escolher outro.
 - **Plurais:** cada idioma com a sua regra ("adiada 1 vez", "adiada 3x"; "1 pulada", "2 puladas").
 - **Categorias padrão:** criadas no primeiro uso, no idioma do celular (Saúde ou Health). Depois disso são dados do usuário: podem ser renomeadas, e trocar o idioma (no app ou no celular) não muda o nome delas.
 - **Notificações:** o texto sai no idioma do momento em que a fila foi calculada. Se o idioma do celular mudar, a fila é recalculada na próxima abertura do app. Se mudar pela escolha no app, é recalculada na hora.
-- **Exportação CSV:** os cabeçalhos das colunas saem no idioma do app.
 - **Tom:** os textos em inglês seguem o mesmo tom descritivo, sem julgamento ("You usually study English 40 minutes later than planned").
 
 ## Configurações e dados
@@ -295,7 +294,6 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
   - Com atividades no app, uma confirmação mostra a data e a hora da cópia e avisa que o que foi registrado depois será perdido. Sem atividades (celular novo), restaura direto.
   - Os dias entre a cópia e hoje entram como não realizados, e os lembretes são recalculados.
   - Um arquivo que não é uma cópia, ou de uma versão mais nova do app, mostra um aviso e não muda nada. Se a restauração falhar no meio, os dados continuam como estavam.
-- **Planilha:** CSV das ocorrências, para abrir em planilha. Não serve como cópia.
 - **Tema:** segue o celular por padrão ("Automático"), e o usuário pode fixar "Claro" ou "Escuro" em Configurações. A escolha fica salva com as outras configurações.
 - Ficam fora da primeira versão: sons personalizados e widgets.
 

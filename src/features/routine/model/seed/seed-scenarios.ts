@@ -134,7 +134,7 @@ export const seedScenarios = ({ now, dayEnd, categoryIds }: SeedScenariosParams)
       number: 8,
       activity: doctor,
       occurrences: [],
-      check: "Avulsa depois do horário: não tem Excluir nem Encerrar, só Duplicar.",
+      check: "Avulsa depois do horário: tem Duplicar e Excluir, e não tem Editar nem Encerrar.",
     },
     {
       number: 9,
