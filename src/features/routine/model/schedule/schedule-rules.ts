@@ -4,6 +4,7 @@ import {
   minutesPerDay,
   parseClockTime,
   toLocalDate,
+  toMinutes,
   weekdayOf,
   wallClockOf,
   weekOf,
@@ -16,7 +17,8 @@ import type { OccurrenceStatus } from "./schedule-types";
 import type { Activity, ActivityRepeat, ActivityTiming } from "../activities/activity-types";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import { periods } from "../settings/settings-constants";
-import type { AppDay, Period, PeriodStarts } from "../settings/settings-types";
+import { settingsRules } from "../settings/settings-rules";
+import type { AppDay, DayClock, PastDayClock, Period } from "../settings/settings-types";
 
 export type ToAppDayParams = {
   moment: Date;
@@ -50,10 +52,8 @@ export type IsAfterEndParams = {
   occurrence: Occurrence;
 };
 
-export type DayClockParams = {
+export type DayClockParams = DayClock & {
   timing: ActivityTiming;
-  dayEnd: ClockTime;
-  periodStarts: PeriodStarts;
 };
 
 export type StatusOnParams = DayClockParams & {
@@ -69,6 +69,10 @@ export type DaySectionsParams = Omit<StatusOnParams, "timing"> & {
 
 export type DaysWithEntriesParams = Omit<DaySectionsParams, "day"> & {
   days: AppDay[];
+};
+
+export type ShownDaysParams = DaysWithEntriesParams & {
+  pastDayClocks: PastDayClock[];
 };
 
 export type CategoriesByDay = Record<AppDay, (string | null)[]>;
@@ -116,12 +120,6 @@ export type DayEntry = {
 export type DaySection = {
   period: Period;
   entries: DayEntry[];
-};
-
-const toMinutes = (time: ClockTime) => {
-  const { hours, minutes } = parseClockTime(time);
-
-  return hours * 60 + minutes;
 };
 
 const minutesIntoDay = (time: ClockTime, dayEnd: ClockTime) =>
@@ -192,7 +190,7 @@ const startMinute = ({ timing, dayEnd, periodStarts }: DayClockParams) =>
 
 const startOrder = (params: DayClockParams) => startMinute(params) * 2 + (params.timing.kind === "period" ? 0 : 1);
 
-const periodEndMinute = (period: Period, { dayEnd, periodStarts }: Omit<DayClockParams, "timing">) => {
+const periodEndMinute = (period: Period, { dayEnd, periodStarts }: DayClock) => {
   if (period === "morning") return minutesIntoDay(periodStarts.afternoon, dayEnd);
   if (period === "afternoon") return minutesIntoDay(periodStarts.evening, dayEnd);
 
@@ -299,10 +297,10 @@ const daySections = (params: DaySectionsParams): DaySection[] => {
 const daysWithEntries = ({ days, ...params }: DaysWithEntriesParams) =>
   days.filter((day) => dayEntries({ ...params, day }).some(({ status }) => status !== "rescheduled"));
 
-const categoriesByDay = ({ days, ...params }: DaysWithEntriesParams): CategoriesByDay =>
+const categoriesByDay = ({ days, pastDayClocks, ...params }: ShownDaysParams): CategoriesByDay =>
   Object.fromEntries(
     days.map((day) => {
-      const entries = daySections({ ...params, day }).flatMap((section) => section.entries);
+      const entries = daySections({ ...params, ...settingsRules.clockOn({ ...params, pastDayClocks, day }), day }).flatMap((section) => section.entries);
       const shown = entries.filter(({ status }) => status !== "rescheduled");
 
       return [day, [...new Set(shown.map(({ activity }) => activity.categoryId))]];

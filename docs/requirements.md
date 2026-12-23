@@ -32,6 +32,7 @@ A tela Hoje é uma linha do tempo de cards, em ordem cronológica, e é a tela m
 - Uma ocorrência pertence ao dia do app, não ao dia do calendário. Com o fim do dia às 03:00, uma confirmação à 00:30 ainda conta para o dia anterior.
 - A tela de períodos explica: "Se você costuma dormir depois da meia-noite, seu dia pode terminar mais tarde."
 - Mudar o fim do dia vale daqui para frente, como qualquer mudança de fato.
+- **Mudança feita de madrugada:** às 00:20, passar o fim do dia de 00:00 para 03:00 reabre o dia que tinha acabado de fechar. O que estava "não realizada" volta a ficar pendente até as 03:00.
 
 ## Atividades por período
 
@@ -43,7 +44,10 @@ No lugar de "sem horário", a atividade pode ser marcada para um período do dia
 | Tarde | 12:00 – 18:00 | 14:00 |
 | Noite | 18:00 – fim do dia | 19:00 |
 
-- O usuário configura início, fim e horário do aviso de cada período. Essas mudanças valem daqui para frente.
+- O usuário configura o começo e o horário do aviso de cada período. O fim é o começo do período seguinte, e a noite termina com o dia, então não sobra intervalo nem há dois períodos no mesmo horário.
+- **Limites:** a manhã começa no fim do dia ou depois dele, a tarde fica entre a manhã e a noite, e a noite começa antes da meia-noite. O aviso fica dentro do período. Os horários vão de 5 em 5 minutos. Fora do limite, a folha mostra "Escolha entre 12:05 e 23:55." e não salva.
+- **O aviso acompanha:** se a mudança deixa o aviso fora do período, ele vai para 1 hora depois do começo (ou para o próprio começo, se não couber), e o app avisa: "O aviso da noite foi para 21:00."
+- **As mudanças valem de hoje em diante.** Os dias que passaram ficam com os períodos que tinham, na tela do dia, no calendário e no Resumo.
 - O aviso vem um pouco depois do início do período, para não acordar ninguém nem cair em horários de transição.
 - **Uma notificação por período**, listando só as atividades ainda pendentes (ex.: "Manhã: Organizar a mesa, Separar documentos").
 - O aviso não é agendado se o período não tem atividades, e é cancelado se todas já foram confirmadas antes dele.
@@ -274,8 +278,8 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 
 | Grupo | Opção |
 | --- | --- |
-| Rotina | Períodos do dia (início, fim e aviso de manhã, tarde e noite) |
-| Rotina | Meu dia termina às (padrão 00:00) |
+| Rotina | Períodos do dia (começo e aviso de manhã, tarde e noite) |
+| Rotina | Meu dia termina às (padrão 00:00), na tela Períodos do dia |
 | Rotina | Primeiro dia da semana (segue o celular por padrão) |
 | Geral | Idioma: Automático (idioma do celular), Português ou English |
 | Geral | Tema: Automático (tema do celular), Claro ou Escuro |

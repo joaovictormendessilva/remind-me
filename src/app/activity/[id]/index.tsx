@@ -44,7 +44,7 @@ export default function ActivityDetailsScreen() {
         }
       />
       {entries.length > 0 ? (
-        <OccurrenceList label={t("activityDetails.lastDays", { count: recentDayCount })} entries={entries} dayEnd={history.dayEnd} />
+        <OccurrenceList label={t("activityDetails.lastDays", { count: recentDayCount })} entries={entries} />
       ) : (
         <EmptyState icon="calendar" title={t("activityDetails.emptyTitle")} description={t("activityDetails.emptyDescription")} />
       )}

@@ -66,7 +66,7 @@ export type UndoRescheduleParams = Clock & { origin: Occurrence; moved: Occurren
 export type SimpleActionParams<T> = Clock & { occurrence: T };
 
 export type CorrectPastDayParams<T> = Clock & { occurrence: T; timezone: string } & (
-    | { result: "done"; doneAt: Date }
+    | { result: "done"; doneAt: Date; doneDayEnd: ClockTime }
     | { result: "skipped" }
   );
 
@@ -234,12 +234,12 @@ const backToNotDone = <T extends AnyOccurrence>({ occurrence, ...clock }: Simple
 };
 
 const correctPastDay = <T extends AnyOccurrence>(params: CorrectPastDayParams<T>): ActionResult<T> => {
-  const { occurrence, timezone, now, dayEnd } = params;
+  const { occurrence, timezone, now } = params;
 
   if (occurrence.day >= todayOf(params)) return blocked("notPastDay");
   if (occurrence.status !== "notDone") return blocked("notNotDone");
   if (params.result === "skipped") return done({ ...occurrence, status: "skipped", recordedAt: now.toISOString() });
-  if (scheduleRules.toAppDay({ moment: params.doneAt, dayEnd }) !== occurrence.day) return blocked("otherDay");
+  if (scheduleRules.toAppDay({ moment: params.doneAt, dayEnd: params.doneDayEnd }) !== occurrence.day) return blocked("otherDay");
 
   return done({ ...occurrence, ...doneFields(params.doneAt, timezone, now) });
 };

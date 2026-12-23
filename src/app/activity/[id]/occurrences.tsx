@@ -44,7 +44,7 @@ export default function ActivityOccurrencesScreen() {
         ]}
       />
       {weeks.length > 0 ? (
-        <OccurrenceWeeks weeks={weeks} today={today} dayEnd={history.dayEnd} />
+        <OccurrenceWeeks weeks={weeks} today={today} />
       ) : (
         <EmptyState icon="calendar" title={t("activityDetails.emptyTitle")} description={t("activityDetails.emptyDescription")} />
       )}

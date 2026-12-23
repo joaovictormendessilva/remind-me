@@ -130,12 +130,14 @@ src/features/routine/
     │   ├── schedule-rules.test.ts
     │   └── schedule-service.ts
     ├── settings/                      → periods, day end, week start
-    │   ├── settings-types.ts          → AppDay, Period, PeriodStarts
+    │   ├── settings-types.ts          → AppDay, Period, PeriodStarts, DayClock
     │   ├── settings-constants.ts      → default period starts and day end
     │   ├── settings-repository.ts
     │   ├── settings-adapter.ts        → rows → Settings, defaults when a key is missing
     │   ├── settings-service.ts
+    │   ├── settings-rules.ts          → clockOn: the periods and the day end of a day
     │   └── use-settings.ts
+    ├── day-periods/                   → changing the periods and the day end: limits, moved reminders, past days
     ├── notifications/                 → planner (rules) and reconciler (expo-notifications)
     ├── insights/                      → dashboard calculations
     └── use-routine-startup.ts         → app open: default categories, past days
@@ -216,7 +218,7 @@ Time is the main source of bugs in this app, so the rules are explicit:
 
 - **App day:** `toAppDay(instant, dayEnd)`. With the day ending at 03:00, 00:30 belongs to the previous day.
 - **Floating local time:** an occurrence at `08:00` means 08:00 in whatever timezone the device is in. The instant is computed when scheduling notifications, never stored as the plan.
-- Changes to facts (activity rules, periods, day end) apply from now on. They are not versioned, because past days are already written (see the data model).
+- Changes to facts (activity rules, periods, day end) apply from now on. Activity rules are not versioned, because past days are already written (see the data model). Periods and the day end are: a past day is grouped, sorted and measured with the ones it had.
 
 ## Data model
 
@@ -238,7 +240,7 @@ occurrences                                 → every past day, and today only w
   confirmed_at (the time the user gave), confirmed_tz (the time zone to read it in), recorded_at (the moment of the tap),
   postpone_count, rescheduled_from_id, time_edited_at, done_early
 
-settings                                    → periods, day end, week start, frozen_until
+settings                                    → periods, day end, past_day_clocks, week start, frozen_until
   key, value (JSON)
 
 activity_changes                            → the change log, one row per changed fact
@@ -267,6 +269,8 @@ After it, `writePastDays` fills the days between the copy and today.
 - **When past days are written:** on app open and before any rule change (activity, periods, day end), every day from `frozen_until` + 1 to yesterday. An occurrence with no row yet is written as `not_done`, and `frozen_until` moves to yesterday. No nightly job is needed, which mobile systems do not run reliably.
 - **Today, before a rule change:** today's occurrence is also written if it is resolved or its time has passed, with its current status. It keeps the old time, and only later occurrences use the new rule.
 - A rule change never touches the past, so there are no fact versions to choose from.
+- **Periods and day end of past days:** the `pastDayClocks` setting is a list of `{ until, dayEnd, periodStarts }`, oldest first. `settingsRules.clockOn({ ...settings, day })` gives the ones of a day: the first item whose `until` is that day or later, or the current ones. Changing the periods adds an item that ends yesterday, so several changes on one day add only one. It is a setting and not a column, because it belongs to the day, not to each occurrence, and it goes into the copy of the data with no extra work.
+- **Changing the day end after midnight can move today.** At 00:20, going from 00:00 to 03:00 makes yesterday the current day again: its `not_done` rows go back to `pending` and `frozen_until` goes back one day, in the same transaction. In the other direction, the day that just ended is written right after the change.
 - D1 (correcting a past day) changes the `not_done` row. Its `recorded_at`, on a later day, shows "registrado em 27/11". On the same day, a `recorded_at` different from `confirmed_at` shows "registrado às 10:00".
 - A rescheduled occurrence is a new row on the destination day pointing to its origin (`rescheduled_from_id`). The origin row gets status `rescheduled`, and the new row takes the chosen time as its planned time. This also covers two occurrences of the same activity on one day (D3).
 

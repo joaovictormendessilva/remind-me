@@ -2,11 +2,12 @@ import type { ActivityCount, ActivityMark, CategoryCount, DayMark, WeekSummary }
 
 import type { ActivityTiming } from "../activities/activity-types";
 import type { Category } from "../categories/category-types";
-import { scheduleRules, type DatedEntry, type DaysWithEntriesParams, type DayClockParams } from "../schedule/schedule-rules";
+import { scheduleRules, type DatedEntry, type ShownDaysParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
-import type { AppDay } from "../settings/settings-types";
+import { settingsRules } from "../settings/settings-rules";
+import type { AppDay, DayClock } from "../settings/settings-types";
 
-type DoneOnTimeParams = Omit<DayClockParams, "timing"> & {
+type DoneOnTimeParams = DayClock & {
   entry: DatedEntry;
 };
 
@@ -15,7 +16,7 @@ type CategoryCountsParams = {
   categories: Category[];
 };
 
-type ActivityCountsParams = Omit<DayClockParams, "timing"> & {
+type ActivityCountsParams = DayClock & {
   summary: WeekSummary;
 };
 
@@ -54,17 +55,17 @@ const dayMarkOf = (entries: DatedEntry[]): DayMark => {
   return null;
 };
 
-const weekSummary = ({ days, ...params }: DaysWithEntriesParams): WeekSummary => {
-  const { dayEnd, periodStarts } = params;
+const weekSummary = ({ days, pastDayClocks, ...params }: ShownDaysParams): WeekSummary => {
+  const clockOn = (day: AppDay) => settingsRules.clockOn({ ...params, pastDayClocks, day });
   const entriesByDay = days.map((day) =>
-    scheduleRules.daySections({ ...params, day }).flatMap(({ entries }) => entries.map((entry) => ({ ...entry, day }))),
+    scheduleRules.daySections({ ...params, ...clockOn(day), day }).flatMap(({ entries }) => entries.map((entry) => ({ ...entry, day }))),
   );
   const entries = entriesByDay.flat();
   const done = entries.filter(({ status }) => status === "done");
-  const doneOnTime = done.filter((entry) => isDoneOnTime({ entry, dayEnd, periodStarts }));
+  const doneOnTime = done.filter((entry) => isDoneOnTime({ entry, ...clockOn(entry.day) }));
   const notDone = entries.filter(({ status }) => status === "notDone");
   const counted = [...done, ...notDone];
-  const periodOf = (entry: DatedEntry) => scheduleRules.periodOf({ timing: plannedTimingOf(entry), dayEnd, periodStarts });
+  const periodOf = (entry: DatedEntry) => scheduleRules.periodOf({ timing: plannedTimingOf(entry), ...clockOn(entry.day) });
   const periodCounts = periods.map((period) => ({
     period,
     doneOnTime: doneOnTime.filter((entry) => periodOf(entry) === period).length,

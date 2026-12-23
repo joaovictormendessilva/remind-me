@@ -3,27 +3,31 @@ import { View } from "react-native";
 
 import { LabelChip } from "@/shared/components/label-chip";
 import { Text } from "@/shared/components/text";
-import { toLocalDate, type ClockTime } from "@/shared/utils/date-time";
+import { toLocalDate } from "@/shared/utils/date-time";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 import { useFormatShortWeekday } from "@/shared/utils/use-format-short-weekday";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DatedEntry } from "../../model/schedule/schedule-rules";
+import { defaultSettings } from "../../model/settings/settings-constants";
+import { settingsRules } from "../../model/settings/settings-rules";
+import { useSettings } from "../../model/settings/use-settings";
 import { EntryMeta } from "../entry-meta";
 import { useFormatTiming } from "../use-format-timing";
 
 type OccurrenceRowProps = {
   entry: DatedEntry;
-  dayEnd: ClockTime;
 };
 
-export function OccurrenceRow({ entry, dayEnd }: OccurrenceRowProps) {
+export function OccurrenceRow({ entry }: OccurrenceRowProps) {
   const { t, i18n } = useTranslation();
   const formatShortDate = useFormatShortDate();
   const formatShortWeekday = useFormatShortWeekday();
   const formatTime = useFormatTime();
   const formatTiming = useFormatTiming();
+  const { data: settings = defaultSettings } = useSettings();
+  const { dayEnd } = settingsRules.clockOn({ ...settings, day: entry.day });
   const localDay = toLocalDate(entry.day);
   const dayNumber = new Intl.DateTimeFormat(i18n.language, { day: "2-digit" }).format(localDay);
   const note = entry.occurrence ? occurrenceRules.recordedNoteOf({ occurrence: entry.occurrence, dayEnd }) : null;

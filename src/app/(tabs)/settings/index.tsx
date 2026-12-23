@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { DataSection } from "@/features/routine/components/settings/data-section";
+import { RoutineSection } from "@/features/routine/components/settings/routine-section";
 import { SettingsMenu } from "@/features/routine/components/settings/settings-menu";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Button } from "@/shared/components/button";
@@ -16,6 +17,7 @@ export default function SettingsScreen() {
     <Screen hasTabBar className="gap-4">
       <BackgroundBubbles />
       <PageHeader label={t("settings.label")} labelIcon="sparkles" title={t("tabs.settings")} />
+      <RoutineSection />
       <SettingsMenu />
       <DataSection />
       {__DEV__ && (

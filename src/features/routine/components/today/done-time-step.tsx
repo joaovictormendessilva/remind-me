@@ -13,6 +13,7 @@ import { useNow } from "@/shared/utils/use-now";
 import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
 import type { DayEntry } from "../../model/schedule/schedule-rules";
 import { defaultSettings } from "../../model/settings/settings-constants";
+import { settingsRules } from "../../model/settings/settings-rules";
 import type { AppDay } from "../../model/settings/settings-types";
 import { useSettings } from "../../model/settings/use-settings";
 
@@ -29,7 +30,7 @@ export function DoneTimeStep({ entry, day, disabled, onBack, onConfirm }: DoneTi
   const formatTime = useFormatTime();
   const now = useNow();
   const { data: settings = defaultSettings } = useSettings();
-  const { dayEnd, periodStarts } = settings;
+  const { dayEnd, periodStarts } = settingsRules.clockOn({ ...settings, day });
   const [time, setTime] = useState(() => occurrenceRules.firstDoneTime({ timing: entry.timing, day, now, dayEnd, periodStarts }));
   const isFuture = occurrenceRules.isFutureTime({ day, time, now, dayEnd });
 

@@ -443,7 +443,7 @@ describe("occurrenceActions.correctPastDay, on Saturday Dec 5 at 09:00", () => {
 
   it("Thursday Dec 3, not done, confirmed with 08:30: done at 08:30, recorded on Dec 5", () => {
     const doneAt = clock(thursday, "08:30");
-    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt });
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt, doneDayEnd: "00:00" });
 
     expect(result).toEqual({
       ok: true,
@@ -469,9 +469,17 @@ describe("occurrenceActions.correctPastDay, on Saturday Dec 5 at 09:00", () => {
   });
 
   it("a Friday Dec 4 time for Thursday Dec 3 is blocked", () => {
-    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt: clock("2026-12-04", "08:30") });
+    const result = occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt: clock("2026-12-04", "08:30"), doneDayEnd: "00:00" });
 
     expect(reason(result)).toBe("otherDay");
+  });
+
+  it("00:30 of Friday counts for Thursday Dec 3 when that day ended at 03:00, even if days now end at midnight", () => {
+    const doneAt = clock("2026-12-04", "00:30");
+    const correct = (doneDayEnd: string) => occurrenceActions.correctPastDay({ ...base, occurrence: notDone, result: "done", doneAt, doneDayEnd });
+
+    expect(correct("03:00").ok).toBe(true);
+    expect(reason(correct("00:00"))).toBe("otherDay");
   });
 
   it("today's is blocked: today uses 'confirm'", () => {

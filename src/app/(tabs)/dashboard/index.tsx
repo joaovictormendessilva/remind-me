@@ -40,7 +40,7 @@ export default function DashboardScreen() {
   const [chosenDay, setChosenDay] = useState<AppDay | null>(null);
   const week = weekOf(chosenDay ?? today, firstWeekday);
   const { data: occurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
-  const summary = weekSummaryRules.weekSummary({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days: week });
+  const summary = weekSummaryRules.weekSummary({ frozenUntil, now, ...settings, activities, occurrences, days: week });
   const categoryCounts = weekSummaryRules.categoryCounts({ summary, categories });
   const activityCounts = weekSummaryRules.activityCounts({ summary, dayEnd, periodStarts });
   const noCategoryCount = activityRules.countInCategory({ activities, categoryId: null });

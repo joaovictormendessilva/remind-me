@@ -13,6 +13,7 @@ export const routes = {
   editActivity: "/activity/[id]/edit",
   notificationPermission: "/notification-permission",
   categories: "/settings/categories",
+  dayPeriods: "/settings/periods",
   catalog: "/catalog",
   scenarios: "/scenarios",
 } as const satisfies Record<string, Href>;

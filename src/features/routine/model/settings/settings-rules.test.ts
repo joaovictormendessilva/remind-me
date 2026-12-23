@@ -1,3 +1,4 @@
+import { defaultSettings } from "./settings-constants";
 import { settingsRules } from "./settings-rules";
 
 describe("settingsRules.showsTimeZoneNotice, Ana lives in São Paulo and travels to Manaus on Friday Dec 18", () => {
@@ -19,5 +20,33 @@ describe("settingsRules.showsTimeZoneNotice, Ana lives in São Paulo and travels
 
   it("shows again when she goes back to São Paulo", () => {
     expect(settingsRules.showsTimeZoneNotice({ saved: "America/Manaus", current: "America/Sao_Paulo" })).toBe(true);
+  });
+});
+
+describe("settingsRules.clockOn, the evening moved to 19:00 on Monday Jan 4 and to 20:00 on Monday Jan 11", () => {
+  const starts = (evening: string) => ({ ...defaultSettings.periodStarts, evening });
+  const settings = {
+    dayEnd: "03:00",
+    periodStarts: starts("20:00"),
+    pastDayClocks: [
+      { until: "2027-01-03", dayEnd: "00:00", periodStarts: starts("18:00") },
+      { until: "2027-01-10", dayEnd: "00:00", periodStarts: starts("19:00") },
+    ],
+  };
+  const eveningOn = (day: string) => settingsRules.clockOn({ ...settings, day }).periodStarts.evening;
+
+  it("uses 18:00 until Sunday Jan 3, 19:00 until Sunday Jan 10 and 20:00 after it", () => {
+    expect(["2026-12-22", "2027-01-03", "2027-01-04", "2027-01-10", "2027-01-11"].map(eveningOn)).toEqual([
+      "18:00",
+      "18:00",
+      "19:00",
+      "19:00",
+      "20:00",
+    ]);
+  });
+
+  it("gives the day end of the same day", () => {
+    expect(settingsRules.clockOn({ ...settings, day: "2027-01-10" })).toEqual({ dayEnd: "00:00", periodStarts: starts("19:00") });
+    expect(settingsRules.clockOn({ ...settings, day: "2027-01-11" })).toEqual({ dayEnd: "03:00", periodStarts: starts("20:00") });
   });
 });

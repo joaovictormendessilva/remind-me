@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
-import { occurrenceRules } from "../../model/occurrences/occurrence-rules";
-import type { Period, PeriodStarts } from "../../model/settings/settings-types";
+import { occurrenceRules } from "../model/occurrences/occurrence-rules";
+import type { Period, PeriodStarts } from "../model/settings/settings-types";
 
 type UsePeriodRangeParams = {
   periodStarts: PeriodStarts;

@@ -416,3 +416,16 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the first two show their message, with no confirmation. The next two show the confirmation with the date of the copy, then "Não deu para restaurar", and every table is the same as before. The older copy shows only its activities, the days after it are written as not done, and the reminders are only from its activities. The large copy has every row. With no activities in the app, the copy is restored without a confirmation, and every table is the same as in the original data.
 
 **Last result:** 2026-12-22, emulator Android 17: as expected, with 3,800 occurrences in the large copy.
+
+## Changing the periods and the day end
+
+**Checks:** a change applies from today on, past days keep their periods, reminders follow, and a day end changed after midnight opens the day again.
+
+1. In "Ajustes", open "Períodos do dia" and tap "Começa às" of the evening. Choose 11:00, then 20:00, and save.
+2. Open today and yesterday, and compare the periods. See the evening reminder: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner"`.
+3. Move the clock to 00:20 of the next day (`adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <milliseconds>`) and open the app again. Change "Meu dia termina às" to 03:00, look at the Today screen, and change it back to 00:00.
+4. Restore the clock: `adb shell settings put global auto_time 1`.
+
+**Expected:** 11:00 cannot be saved and shows "Escolha entre 12:05 e 23:55." After 20:00, a message says that the reminder moved to 21:00, and the alarm is at 21:00. Today uses 20:00 and yesterday still uses 18:00. With the day end at 03:00, the Today screen goes back to the day before, with its activities pending. Back at 00:00, they are not done again.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected. The screens were also checked in the dark theme, in English, with the 12-hour clock and the font at 1.3×.

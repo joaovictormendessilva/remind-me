@@ -19,7 +19,7 @@ import { useNow } from "@/shared/utils/use-now";
 
 export default function CalendarScreen() {
   const { data: settings = defaultSettings } = useSettings();
-  const { dayEnd, periodStarts } = settings;
+  const { dayEnd } = settings;
   const { data: activities = [] } = useActivities();
   const { data: categories = [] } = useCategories();
   const { data: frozenUntil = null } = useFrozenUntil();
@@ -31,7 +31,7 @@ export default function CalendarScreen() {
   const weeks = monthWeeks({ month, firstWeekday });
   const days = weeks.flat().filter((day) => day !== null);
   const { data: occurrences = [] } = useOccurrencesBetween({ first: days[0], last: days[days.length - 1] });
-  const categoriesByDay = scheduleRules.categoriesByDay({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days });
+  const categoriesByDay = scheduleRules.categoriesByDay({ frozenUntil, now, ...settings, activities, occurrences, days });
 
   return (
     <Screen hasTabBar className="gap-3.5">

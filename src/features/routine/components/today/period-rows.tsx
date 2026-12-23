@@ -3,12 +3,11 @@ import { View } from "react-native";
 
 import { ListRow } from "@/shared/components/list-row";
 
-import { usePeriodRange } from "./use-period-range";
-
 import { defaultSettings, periods } from "../../model/settings/settings-constants";
 import type { Period } from "../../model/settings/settings-types";
 import { useSettings } from "../../model/settings/use-settings";
 import { periodLooks } from "../period-looks";
+import { usePeriodRange } from "../use-period-range";
 
 type PeriodRowsProps = {
   current?: Period;

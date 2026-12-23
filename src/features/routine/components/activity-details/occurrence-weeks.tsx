@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
-import { addDays, weekOf, type ClockTime } from "@/shared/utils/date-time";
+import { addDays, weekOf } from "@/shared/utils/date-time";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
@@ -13,10 +13,9 @@ import type { AppDay } from "../../model/settings/settings-types";
 type OccurrenceWeeksProps = {
   weeks: ActivityWeek[];
   today: AppDay;
-  dayEnd: ClockTime;
 };
 
-export function OccurrenceWeeks({ weeks, today, dayEnd }: OccurrenceWeeksProps) {
+export function OccurrenceWeeks({ weeks, today }: OccurrenceWeeksProps) {
   const { t } = useTranslation();
   const { firstWeekday } = useDeviceCalendar();
   const formatShortDate = useFormatShortDate();
@@ -34,7 +33,7 @@ export function OccurrenceWeeks({ weeks, today, dayEnd }: OccurrenceWeeksProps) 
   return (
     <View className="gap-4">
       {weeks.map((week) => (
-        <OccurrenceList key={week.first} label={labelOf(week)} entries={week.entries} dayEnd={dayEnd} />
+        <OccurrenceList key={week.first} label={labelOf(week)} entries={week.entries} />
       ))}
     </View>
   );

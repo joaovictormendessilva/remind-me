@@ -64,6 +64,11 @@ type MarkNotDoneParams = {
   tx: DbTransaction;
 };
 
+type ReopenDayParams = {
+  day: AppDay;
+  tx: DbTransaction;
+};
+
 const rowsPerInsert = 500;
 
 const findAll = () => db.select().from(occurrences);
@@ -123,6 +128,13 @@ const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
   tx.update(occurrences).set({ status: "not_done" }).where(inArray(occurrences.id, ids)).run();
 };
 
+const reopenDay = ({ day, tx }: ReopenDayParams) =>
+  tx
+    .update(occurrences)
+    .set({ status: "pending" })
+    .where(and(eq(occurrences.day, day), eq(occurrences.status, "not_done")))
+    .run();
+
 export const occurrenceRepository = {
   findAll,
   findById,
@@ -142,4 +154,5 @@ export const occurrenceRepository = {
   removeAll,
   waitForLinks,
   markNotDone,
+  reopenDay,
 };

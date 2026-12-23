@@ -18,8 +18,20 @@ export type TimeZoneNoticeParams = {
   current: string;
 };
 
-export type Settings = {
+export type DayClock = {
   dayEnd: ClockTime;
   periodStarts: PeriodStarts;
+};
+
+export type PastDayClock = DayClock & {
+  until: AppDay;
+};
+
+export type Settings = DayClock & {
   periodAlerts: PeriodAlerts;
+  pastDayClocks: PastDayClock[];
+};
+
+export type ClockOnParams = Omit<Settings, "periodAlerts"> & {
+  day: AppDay;
 };

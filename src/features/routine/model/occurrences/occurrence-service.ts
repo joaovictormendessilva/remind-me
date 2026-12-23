@@ -13,6 +13,7 @@ import { activityRepository } from "../activities/activity-repository";
 import type { Activity, ActivityParams } from "../activities/activity-types";
 import { scheduleRules } from "../schedule/schedule-rules";
 import { settingsRepository } from "../settings/settings-repository";
+import { settingsRules } from "../settings/settings-rules";
 import { settingsService } from "../settings/settings-service";
 import type { AppDay } from "../settings/settings-types";
 
@@ -145,7 +146,7 @@ const listByActivity = async ({ activityId }: ActivityParams) => {
 };
 
 const listDoneEarlyOn = async ({ day }: ListDoneEarlyOnParams) => {
-  const { dayEnd } = await settingsService.get();
+  const { dayEnd } = settingsRules.clockOn({ ...(await settingsService.get()), day });
   const rows = await occurrenceRepository.findDoneEarlyAfter({ day });
 
   return occurrenceRules.occurrencesDoneEarlyOn({ occurrences: rows.map(occurrenceAdapter.toOccurrence), day, dayEnd });
@@ -205,12 +206,19 @@ const backToNotDone = async ({ occurrence, now }: UndoResolvedParams) => {
 };
 
 const correctPastDay = async (params: CorrectPastDayParams) => {
-  const { dayEnd } = await settingsService.get();
+  const settings = await settingsService.get();
   const current = await readCurrent(params);
-  const clock = { occurrence: current, timezone: deviceTimezone(), now: params.now, dayEnd };
+  const { day } = current;
+  const { dayEnd: doneDayEnd } = settingsRules.clockOn({ ...settings, day });
+  const clock = { occurrence: current, timezone: deviceTimezone(), now: params.now, dayEnd: settings.dayEnd };
   const result =
     params.result === "done"
-      ? occurrenceActions.correctPastDay({ ...clock, result: "done", doneAt: scheduleRules.momentOf({ day: current.day, time: params.doneTime, dayEnd }) })
+      ? occurrenceActions.correctPastDay({
+          ...clock,
+          result: "done",
+          doneAt: scheduleRules.momentOf({ day, time: params.doneTime, dayEnd: doneDayEnd }),
+          doneDayEnd,
+        })
       : occurrenceActions.correctPastDay({ ...clock, result: "skipped" });
 
   if (!result.ok) throw new Error(result.reason);

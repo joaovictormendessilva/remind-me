@@ -598,7 +598,7 @@ describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday
     ...changes,
   });
   const categoriesOn = (day: AppDay, activities: Activity[], occurrences: Occurrence[]) =>
-    scheduleRules.categoriesByDay({ ...base, days: week, activities, occurrences })[day];
+    scheduleRules.categoriesByDay({ ...base, pastDayClocks: [], days: week, activities, occurrences })[day];
 
   it("shows health and study on Thursday Dec 3, in the order of the day", () => {
     expect(categoriesOn("2026-12-03", [lesson, walk], [])).toEqual(["health", "study"]);
@@ -631,8 +631,18 @@ describe("scheduleRules.categoriesByDay, the week from Sunday Nov 29 to Saturday
     expect(categoriesOn("2026-11-30", [walk], [])).toEqual([]);
   });
 
+  it("keeps the order each day had: the walk in the afternoon came before an 11:00 lesson only while the afternoon started at 10:00", () => {
+    const afternoonWalk = { ...walk, timing: { kind: "period" as const, period: "afternoon" as const } };
+    const morningLesson = { ...lesson, timing: { kind: "time" as const, time: "11:00", toleranceMinutes: 15 }, repeat: walk.repeat };
+    const pastDayClocks = [{ until: "2026-12-03", dayEnd: "00:00", periodStarts: { ...defaultPeriodStarts, afternoon: "10:00" } }];
+    const byDay = scheduleRules.categoriesByDay({ ...base, frozenUntil: null, days: week, activities: [morningLesson, afternoonWalk], occurrences: [], pastDayClocks });
+
+    expect(byDay["2026-12-03"]).toEqual(["health", "study"]);
+    expect(byDay["2026-12-04"]).toEqual(["study", "health"]);
+  });
+
   it("has an entry for every day of the week", () => {
-    expect(Object.keys(scheduleRules.categoriesByDay({ ...base, days: week, activities: [walk], occurrences: [] }))).toEqual(week);
+    expect(Object.keys(scheduleRules.categoriesByDay({ ...base, pastDayClocks: [], days: week, activities: [walk], occurrences: [] }))).toEqual(week);
   });
 });
 

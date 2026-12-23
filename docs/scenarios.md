@@ -89,7 +89,10 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 → A atividade aparece no fim da linha do tempo do dia anterior. É coerente com "meu dia termina às 03:00". ✅
 
 **18. Muda o fim do dia de 00:00 para 03:00.**
-→ É uma mudança de fato: vale daqui para frente e não reclassifica dias passados. ✅
+→ É uma mudança de fato: vale daqui para frente e não reclassifica dias passados. ✅ Se ela muda às 00:20 de terça, ainda é segunda para o app: a segunda reabre, e o que faltava volta a ficar pendente até as 03:00.
+
+**18b. Treina às 18:30 na terça, 22/12, com a tarde até 18:00. Em 04/01, muda o começo da noite para 19:00.**
+→ O dia 22 continua com a tarde de 12:00 a 18:00 e o treino depois do período. De 04/01 em diante, a tarde vai até 19:00. ✅
 
 ## Aula semanal
 

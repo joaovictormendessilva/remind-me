@@ -22,4 +22,5 @@ export const defaultSettings = {
   dayEnd: defaultDayEnd,
   periodStarts: defaultPeriodStarts,
   periodAlerts: defaultPeriodAlerts,
+  pastDayClocks: [],
 } as const satisfies Settings;

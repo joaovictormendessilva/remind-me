@@ -39,7 +39,7 @@ import { useNow } from "@/shared/utils/use-now";
 export default function TodayScreen() {
   const { t } = useTranslation();
   const { data: settings = defaultSettings } = useSettings();
-  const { dayEnd, periodStarts } = settings;
+  const { dayEnd } = settings;
   const activitiesQuery = useActivities();
   const activities = activitiesQuery.data ?? [];
   const { data: categories = [] } = useCategories();
@@ -54,8 +54,9 @@ export default function TodayScreen() {
   const week = weekOf(day, firstWeekday);
   const { data: weekOccurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
   const { data: doneEarly = [] } = useDoneEarlyOn({ day });
-  const timeParams = { frozenUntil, now, dayEnd, periodStarts };
-  const sections = scheduleRules.daySections({ ...timeParams, activities, occurrences, day });
+  const dayClock = settingsRules.clockOn({ ...settings, day });
+  const timeParams = { frozenUntil, now, ...settings };
+  const sections = scheduleRules.daySections({ ...timeParams, ...dayClock, activities, occurrences, day });
   const busyDays = scheduleRules.daysWithEntries({ ...timeParams, activities, occurrences: weekOccurrences, days: week });
   const entries = sections.flatMap((section) => section.entries);
   const lateCount = entries.filter(({ status }) => status === "late").length;
@@ -117,7 +118,7 @@ export default function TodayScreen() {
           key={section.period}
           section={section}
           categories={categories}
-          periodStarts={periodStarts}
+          periodStarts={dayClock.periodStarts}
           day={day}
           today={today}
           onOpenEntry={(params) => entryActions.current?.open(params)}

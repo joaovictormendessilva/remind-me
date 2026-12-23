@@ -84,6 +84,7 @@ const base = {
   now: clock("2026-12-19", "10:00"),
   dayEnd: "00:00",
   periodStarts: defaultPeriodStarts,
+  pastDayClocks: [],
   days: week,
 };
 const namesOf = (entries: DatedEntry[]) => entries.map(({ activity, day }) => `${activity.id} ${day}`).sort();
@@ -356,5 +357,38 @@ describe("weekSummaryRules.activityCounts, the same week", () => {
     const counts = weekSummaryRules.activityCounts({ summary, dayEnd: "03:00", periodStarts: defaultPeriodStarts });
 
     expect(counts.map(({ activity }) => activity.id)).toEqual(["reading", "english", "stretching"]);
+  });
+});
+
+describe("weekSummaryRules.weekSummary, reading in the evening, done on Tuesday Dec 15 at 18:30 and on Thursday Dec 17 at 18:30", () => {
+  const occurrences = [doneAt(reading, "2026-12-15", "18:30"), doneAt(reading, "2026-12-17", "18:30")];
+  const gym: Activity = { ...reading, id: "gym", timing: { kind: "period", period: "afternoon" } };
+  const params = { ...base, activities: [gym], occurrences: occurrences.map((item) => ({ ...item, activityId: "gym", plannedPeriod: "afternoon" as const, period: "afternoon" as const })) };
+  const nightAt19 = { ...defaultPeriodStarts, evening: "19:00" };
+
+  it("both are after the afternoon while the evening starts at 18:00", () => {
+    expect(weekSummaryRules.weekSummary(params).doneLate).toHaveLength(2);
+  });
+
+  it("when the evening moves to 19:00 on Thursday, Tuesday stays late and Thursday is on time", () => {
+    const pastDayClocks = [{ until: "2026-12-16", dayEnd: "00:00", periodStarts: defaultPeriodStarts }];
+    const summary = weekSummaryRules.weekSummary({ ...params, periodStarts: nightAt19, pastDayClocks });
+
+    expect(namesOf(summary.doneLate)).toEqual(["gym 2026-12-15"]);
+    expect(namesOf(summary.doneOnTime)).toEqual(["gym 2026-12-17"]);
+  });
+
+  it("an activity at 18:30 counts in the period it had on each day", () => {
+    const class1830 = daily("class", "18:30");
+    const pastDayClocks = [{ until: "2026-12-16", dayEnd: "00:00", periodStarts: defaultPeriodStarts }];
+    const { periods } = weekSummaryRules.weekSummary({
+      ...base,
+      activities: [class1830],
+      occurrences: [doneAt(class1830, "2026-12-15", "18:30"), doneAt(class1830, "2026-12-17", "18:30")],
+      periodStarts: nightAt19,
+      pastDayClocks,
+    });
+
+    expect(periods.map(({ period, done }) => [period, done])).toEqual([["morning", 0], ["afternoon", 1], ["evening", 1]]);
   });
 });

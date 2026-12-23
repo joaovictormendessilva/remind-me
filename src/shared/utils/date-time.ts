@@ -78,6 +78,12 @@ export const parseClockTime = (time: ClockTime) => {
   return { hours, minutes };
 };
 
+export const toMinutes = (time: ClockTime) => {
+  const { hours, minutes } = parseClockTime(time);
+
+  return hours * 60 + minutes;
+};
+
 export const formatTime = ({ time, language, uses24HourClock }: FormatTimeParams) => {
   const { hours, minutes } = parseClockTime(time);
   const moment = new Date();
@@ -90,13 +96,15 @@ export const daysPerWeek = 7;
 
 export const minutesPerDay = 24 * 60;
 
+export const minutesToClockTime = (total: number): ClockTime =>
+  toClockTime({ hours: Math.floor(total / 60) % 24, minutes: total % 60 });
+
 export type ClockTimeBeforeParams = { time: ClockTime; minutes: number };
 
 export const clockTimeBefore = ({ time, minutes }: ClockTimeBeforeParams): ClockTime => {
-  const { hours, minutes: timeMinutes } = parseClockTime(time);
-  const total = (((hours * 60 + timeMinutes - minutes) % minutesPerDay) + minutesPerDay) % minutesPerDay;
+  const total = (((toMinutes(time) - minutes) % minutesPerDay) + minutesPerDay) % minutesPerDay;
 
-  return toClockTime({ hours: Math.floor(total / 60), minutes: total % 60 });
+  return minutesToClockTime(total);
 };
 
 const sundayNovember1st2026 = { year: 2026, month: 11, day: 1 } as const satisfies CalendarDateParams;
