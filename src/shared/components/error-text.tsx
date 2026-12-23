@@ -11,9 +11,11 @@ export function ErrorText({ message }: ErrorTextProps) {
   return (
     <View accessibilityLiveRegion="polite" className="flex-row items-center gap-1.5">
       <Icon name="circle-alert" size="sm" color="danger" />
-      <Text variant="small-strong" color="danger">
-        {message}
-      </Text>
+      <View className="shrink">
+        <Text variant="small-strong" color="danger">
+          {message}
+        </Text>
+      </View>
     </View>
   );
 }
