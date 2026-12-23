@@ -18,7 +18,7 @@ export function WeekCategoriesCard({ categoryCounts }: WeekCategoriesCardProps) 
   const { t } = useTranslation();
 
   return (
-    <SectionCard label={t("dashboard.byCategory")} hint={t("dashboard.byCategoryHint")}>
+    <SectionCard label={t("dashboard.byCategory")} hint={t("dashboard.doneHint")}>
       <View>
         {categoryCounts.map(({ category, done, counted }, index) => (
           <Fragment key={category?.id ?? "none"}>

@@ -1,9 +1,10 @@
-import type { CategoryCount, DayMark, WeekSummary } from "./week-summary-types";
+import type { ActivityCount, ActivityMark, CategoryCount, DayMark, WeekSummary } from "./week-summary-types";
 
 import type { ActivityTiming } from "../activities/activity-types";
 import type { Category } from "../categories/category-types";
 import { scheduleRules, type DatedEntry, type DaysWithEntriesParams, type DayClockParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
+import type { AppDay } from "../settings/settings-types";
 
 type DoneOnTimeParams = Omit<DayClockParams, "timing"> & {
   entry: DatedEntry;
@@ -13,6 +14,12 @@ type CategoryCountsParams = {
   summary: WeekSummary;
   categories: Category[];
 };
+
+type ActivityCountsParams = Omit<DayClockParams, "timing"> & {
+  summary: WeekSummary;
+};
+
+const activityMarks: ActivityMark[] = ["notDone", "done", "skipped"];
 
 const plannedTimingOf = ({ occurrence, timing }: DatedEntry): ActivityTiming => {
   if (!occurrence || occurrence.timeEditedAt) return timing;
@@ -91,7 +98,40 @@ const categoryCounts = ({ summary, categories }: CategoryCountsParams): Category
     .filter(({ counted }) => counted > 0);
 };
 
+const isChangedOnce = ({ occurrence }: DatedEntry) => Boolean(occurrence?.timeEditedAt || occurrence?.rescheduledFromId);
+
+const usualTimingOf = (entries: DatedEntry[]) => {
+  const newestFirst = [...entries].sort((first, second) => second.day.localeCompare(first.day));
+
+  return plannedTimingOf(newestFirst.find((entry) => !isChangedOnce(entry)) ?? newestFirst[0]);
+};
+
+const activityMarkOn = (entries: DatedEntry[], day: AppDay) =>
+  activityMarks.find((mark) => entries.some((entry) => entry.day === day && entry.status === mark));
+
+const activityCounts = ({ summary, dayEnd, periodStarts }: ActivityCountsParams): ActivityCount[] => {
+  const { doneOnTime, doneLate, notDone, skipped } = summary;
+  const entries = [...doneOnTime, ...doneLate, ...notDone, ...skipped];
+  const activityIds = [...new Set(entries.map(({ activity }) => activity.id))];
+  const orderOf = ({ timing }: ActivityCount) => scheduleRules.startOrder({ timing, dayEnd, periodStarts });
+
+  return activityIds
+    .map((id) => {
+      const own = entries.filter(({ activity }) => activity.id === id);
+
+      return {
+        activity: own[0].activity,
+        timing: usualTimingOf(own),
+        done: own.filter(({ status }) => status === "done").length,
+        counted: own.filter(({ status }) => status !== "skipped").length,
+        marks: Object.fromEntries(own.map(({ day }) => [day, activityMarkOn(own, day)])),
+      };
+    })
+    .sort((first, second) => orderOf(first) - orderOf(second) || first.activity.name.localeCompare(second.activity.name));
+};
+
 export const weekSummaryRules = {
   weekSummary,
   categoryCounts,
+  activityCounts,
 };

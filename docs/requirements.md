@@ -230,6 +230,10 @@ O dashboard mostra a semana do calendário por padrão e compara o horário prog
    - por período: quantas ficaram no horário, do que foi planejado.
 2. Por categoria, com contagens (ex.: "Saúde: 12 de 14"): as realizadas do que foi planejado, no horário ou depois. A soma das categorias é a conta do anel. A ordem é a da lista de categorias, sem ranking. "Sem categoria" fica por último, e uma categoria sem nada na conta não aparece.
 3. Por atividade: uma lista que abre os detalhes da atividade.
+   - Cada linha tem o nome, o horário planejado naquela semana, a contagem ("4 de 5") e uma marca por dia: ponto cheio (feita), ponto vazio (não realizada) ou traço (pulada). Um dia sem marca não era dia dela, ou ainda está aberto.
+   - A ordem é a do horário, como em Hoje, sem ranking. Uma mudança só daquele dia ("Editar só esta" ou reagendada) não muda o horário da linha.
+   - Aparece toda atividade com algo feito, não realizado ou pulado na semana, inclusive a encerrada. A que só foi pulada mostra "pulada" no lugar da contagem.
+   - Com duas ocorrências no mesmo dia, a marca é a da não realizada, se houver.
 4. "Atividades sem categoria · Organizar", com a troca de categoria em lote.
 
 O indicador de adiamentos fica para quando o dashboard for aprofundado.

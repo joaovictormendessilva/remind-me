@@ -178,6 +178,8 @@ const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
 const startMinute = ({ timing, dayEnd, periodStarts }: DayClockParams) =>
   minutesIntoDay(timing.kind === "time" ? timing.time : periodStarts[timing.period], dayEnd);
 
+const startOrder = (params: DayClockParams) => startMinute(params) * 2 + (params.timing.kind === "period" ? 0 : 1);
+
 const periodEndMinute = (period: Period, { dayEnd, periodStarts }: Omit<DayClockParams, "timing">) => {
   if (period === "morning") return minutesIntoDay(periodStarts.afternoon, dayEnd);
   if (period === "afternoon") return minutesIntoDay(periodStarts.evening, dayEnd);
@@ -271,9 +273,8 @@ const dayEntries = ({ activities, occurrences, frozenUntil, ...params }: DaySect
 
 const daySections = (params: DaySectionsParams): DaySection[] => {
   const { dayEnd, periodStarts } = params;
-  const sortKey = ({ timing }: DayEntry) =>
-    startMinute({ timing, dayEnd, periodStarts }) * 2 + (timing.kind === "period" ? 0 : 1);
-  const entries = dayEntries(params).sort((a, b) => sortKey(a) - sortKey(b));
+  const orderOf = ({ timing }: DayEntry) => startOrder({ timing, dayEnd, periodStarts });
+  const entries = dayEntries(params).sort((a, b) => orderOf(a) - orderOf(b));
 
   return periods
     .map((period) => ({
@@ -353,6 +354,7 @@ export const scheduleRules = {
   lastDayOf,
   periodOf,
   startMinute,
+  startOrder,
   lastOnTimeMinute,
   minuteOfDay,
   statusOn,

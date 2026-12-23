@@ -275,3 +275,86 @@ describe("weekSummaryRules.categoryCounts, the same week, with the medicine and 
     expect(weekSummaryRules.categoryCounts({ summary, categories })).toEqual([]);
   });
 });
+
+describe("weekSummaryRules.activityCounts, the same week", () => {
+  const countsOf = (changes: Partial<typeof base>) =>
+    weekSummaryRules.activityCounts({ summary: weekSummaryRules.weekSummary({ ...base, ...changes }), dayEnd: "00:00", periodStarts: defaultPeriodStarts });
+
+  it("lists the walk at 07:00, the medicine at 08:00 and English at 19:00, in the order of the day, with their counts", () => {
+    const counts = countsOf({ activities: [english, medicine, walk] });
+
+    expect(counts.map(({ activity, done, counted }) => [activity.id, done, counted])).toEqual([
+      ["walk", 6, 7],
+      ["medicine", 5, 5],
+      ["english", 2, 2],
+    ]);
+  });
+
+  it("marks Monday's walk as not done, the skipped days with a skip, and leaves today's open medicine without a mark", () => {
+    const [walkCount, medicineCount, englishCount] = countsOf({});
+
+    expect(walkCount.marks["2026-12-14"]).toBe("notDone");
+    expect(walkCount.marks["2026-12-17"]).toBe("done");
+    expect(medicineCount.marks["2026-12-15"]).toBe("skipped");
+    expect(medicineCount.marks["2026-12-19"]).toBeUndefined();
+    expect(englishCount.marks).toEqual({ "2026-12-14": "done", "2026-12-16": "skipped", "2026-12-18": "done" });
+  });
+
+  it("keeps English that was only skipped in the list, with nothing counted", () => {
+    const counts = countsOf({ activities: [english], occurrences: [row(english, "2026-12-16", { status: "skipped" })] });
+
+    expect(counts).toHaveLength(1);
+    expect(counts[0]).toMatchObject({ done: 0, counted: 0, marks: { "2026-12-16": "skipped" } });
+  });
+
+  it("leaves out the reading that is still open today", () => {
+    expect(countsOf({ activities: [{ ...reading, repeat: { kind: "once", date: "2026-12-19" } }], occurrences: [] })).toEqual([]);
+  });
+
+  it("shows the walk at 07:00, the time of that week, after it changes to the evening", () => {
+    const evening: Activity = { ...walk, timing: { kind: "period", period: "evening" } };
+    const occurrences = anaRows.filter(({ day }) => day <= "2026-12-18");
+
+    expect(countsOf({ activities: [evening], occurrences })[0].timing).toEqual({ kind: "time", time: "07:00", toleranceMinutes: 15 });
+  });
+
+  it("keeps the medicine at 08:00 when only Friday was edited to 09:00, or only Friday came from another day", () => {
+    const thursday = doneAt(medicine, "2026-12-17", "08:00");
+    const edited = doneAt(medicine, "2026-12-18", "09:00", { time: "09:00", timeEditedAt: clock("2026-12-18", "07:00").toISOString() });
+    const moved = doneAt(medicine, "2026-12-18", "20:00", { time: "20:00", plannedTime: "20:00", rescheduledFromId: "other" });
+
+    expect(countsOf({ activities: [medicine], occurrences: [thursday, edited] })[0].timing).toMatchObject({ time: "08:00" });
+    expect(countsOf({ activities: [medicine], occurrences: [thursday, moved] })[0].timing).toMatchObject({ time: "08:00" });
+  });
+
+  it("keeps the medicine at 08:00 when it was postponed to 08:30", () => {
+    const postponed = doneAt(medicine, "2026-12-18", "08:30", { time: "08:30", postponeCount: 1 });
+
+    expect(countsOf({ activities: [medicine], occurrences: [postponed] })[0].timing).toMatchObject({ time: "08:00" });
+  });
+
+  it("shows the medicine at 09:00, the newest time, when it changes from 08:00 to 09:00 on Friday", () => {
+    const occurrences = [
+      doneAt(medicine, "2026-12-17", "08:00"),
+      doneAt(medicine, "2026-12-18", "09:00", { time: "09:00", plannedTime: "09:00" }),
+    ];
+
+    expect(countsOf({ activities: [medicine], occurrences })[0].timing).toMatchObject({ time: "09:00" });
+  });
+
+  it("marks Friday as not done when one medicine of the day was done and the one moved there was not", () => {
+    const occurrences = [doneAt(medicine, "2026-12-18", "08:00"), row(medicine, "2026-12-18", { id: "moved", originDay: "2026-12-17", rescheduledFromId: "other" })];
+
+    expect(countsOf({ activities: [medicine], occurrences })[0]).toMatchObject({ done: 1, counted: 2, marks: { "2026-12-18": "notDone" } });
+  });
+
+  it("puts the evening reading, from 18:00, before English at 19:00, and the 00:30 stretching last when the day ends at 03:00", () => {
+    const stretching = daily("stretching", "00:30");
+    const activities = [stretching, english, reading];
+    const occurrences = activities.map((activity) => doneAt(activity, "2026-12-18", "19:00"));
+    const summary = weekSummaryRules.weekSummary({ ...base, activities, occurrences, dayEnd: "03:00" });
+    const counts = weekSummaryRules.activityCounts({ summary, dayEnd: "03:00", periodStarts: defaultPeriodStarts });
+
+    expect(counts.map(({ activity }) => activity.id)).toEqual(["reading", "english", "stretching"]);
+  });
+});

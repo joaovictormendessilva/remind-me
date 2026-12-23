@@ -313,16 +313,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 
 ## Week summary
 
-**Checks:** the summary tab shows the week with done out of planned, the day marks, the counts with names, each period and each category. Today's open activities stay out of the count.
+**Checks:** the summary tab shows the week with done out of planned, the day marks, the counts with names, each period, each category and each activity. Today's open activities stay out of the count.
 
 1. Tap "Resumo" on the tab bar.
 2. Tap the left arrow to go to the previous week, then the right arrow to come back. On the current week, the right arrow is off.
 3. Tap the left arrow until a week before the first activity.
 4. Turn on dark mode with `adb shell cmd uimode night yes`, open "Resumo" again, and turn it off with `adb shell cmd uimode night no`.
+5. Scroll to "Por atividade" and tap an activity.
 
-**Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. The categories count the done ones, late ones included, and add up to the same total, in the order of the category list, with "Sem categoria" last and no row for a category with nothing counted. A past week with nothing shows "Nenhuma atividade nesta semana". In English the title shows "Dec 13 – Dec 19". In dark mode the ring, the dots and the bars stay readable.
+**Expected:** the title shows the week ("13 a 19 de dez."). The ring shows the done ones out of the counted ones, with "Em andamento · N de 7 dias" on the current week and "Semana completa" on a past one. A day with all done has a full dot, and a day with one not done has a hollow dot. Each row shows its count and up to 3 names with the day, then "e mais N". The periods add up to the ring total. The categories count the done ones, late ones included, and add up to the same total, in the order of the category list, with "Sem categoria" last and no row for a category with nothing counted. The activities are in the order of their time, with one mark under each day: full for done, hollow for not done, a dash for skipped. The tap opens the details of the activity. A past week with nothing shows "Nenhuma atividade nesta semana". In English the title shows "Dec 13 – Dec 19". In dark mode the ring, the dots and the bars stay readable.
 
-**Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78, and dark mode was readable. On 2026-12-20, light mode: the week of Dec 13 to 19 showed "Semana completa" and "4 de 134", an October week showed "Nenhuma atividade nesta semana", and the English title showed "Oct 18 – Oct 24". On 2026-12-22, with an example week of 18 done out of 21: Saúde 12 of 13, a 20-letter name 1 of 2, Trabalho 4 of 5 and "Sem categoria" 1 of 1, with no row for Casa.
+**Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78, and dark mode was readable. On 2026-12-20, light mode: the week of Dec 13 to 19 showed "Semana completa" and "4 de 134", an October week showed "Nenhuma atividade nesta semana", and the English title showed "Oct 18 – Oct 24". On 2026-12-22, with an example week of 18 done out of 21: Saúde 12 of 13, a 20-letter name 1 of 2, Trabalho 4 of 5 and "Sem categoria" 1 of 1, with no row for Casa. On 2026-12-23, the same example week: Caminhar 6 of 7 with Monday hollow, Remédio 6 of 6 with a dash on Tuesday, and Inglês opened its details. With the test data, font 1.3 and dark mode, a 55-letter name wrapped in 3 lines without moving the count.
 
 ## Done time after a timezone change
 

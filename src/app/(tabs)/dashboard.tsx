@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { WeekActivitiesCard } from "@/features/routine/components/dashboard/week-activities-card";
 import { WeekCategoriesCard } from "@/features/routine/components/dashboard/week-categories-card";
 import { WeekCountsCard } from "@/features/routine/components/dashboard/week-counts-card";
 import { WeekHeader } from "@/features/routine/components/dashboard/week-header";
@@ -37,6 +38,7 @@ export default function DashboardScreen() {
   const { data: occurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
   const summary = weekSummaryRules.weekSummary({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days: week });
   const categoryCounts = weekSummaryRules.categoryCounts({ summary, categories });
+  const activityCounts = weekSummaryRules.activityCounts({ summary, dayEnd, periodStarts });
   const hasNext = !week.includes(today);
 
   return (
@@ -54,6 +56,7 @@ export default function DashboardScreen() {
           <WeekCountsCard summary={summary} />
           <WeekPeriodsCard periods={summary.periods} />
           {categoryCounts.length > 0 && <WeekCategoriesCard categoryCounts={categoryCounts} />}
+          <WeekActivitiesCard week={week} activityCounts={activityCounts} categories={categories} />
         </>
       ) : (
         <EmptyState
