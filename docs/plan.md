@@ -92,7 +92,7 @@ The rules found while using the screens, as pure functions with tests.
 ## Phase 8 — Dashboard
 
 - Week view: done out of planned, day marks, on time, late, not done, skipped, and each period. ✅
-- By category, with counts.
+- By category, with counts. ✅
 - By activity: a list that opens the activity details.
 - "Atividades sem categoria · Organizar" and the batch recategorization screen.
 

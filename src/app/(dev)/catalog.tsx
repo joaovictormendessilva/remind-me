@@ -12,6 +12,7 @@ import { DatePicker } from "@/shared/components/date-picker";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Icon } from "@/shared/components/icon";
 import { ListRow } from "@/shared/components/list-row";
+import { ProgressBar } from "@/shared/components/progress-bar";
 import { Screen } from "@/shared/components/screen";
 import { SectionCard } from "@/shared/components/section-card";
 import { SegmentedControl } from "@/shared/components/segmented-control";
@@ -257,6 +258,17 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           <SectionCard label="Por período" hint="no horário, do que foi planejado">
             <ListRow title="Manhã" icon="sun" value="11 de 14" />
           </SectionCard>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            ProgressBar · uma parte, duas partes e vazia
+          </Text>
+          <Card>
+            <ProgressBar value={12} total={13} color="category-sage-tone" />
+            <ProgressBar value={11} fadedValue={13} total={14} />
+            <ProgressBar value={0} total={5} />
+          </Card>
         </View>
 
         <View className="gap-3">

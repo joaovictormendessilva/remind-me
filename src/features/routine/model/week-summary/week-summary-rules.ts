@@ -1,11 +1,17 @@
-import type { DayMark, WeekSummary } from "./week-summary-types";
+import type { CategoryCount, DayMark, WeekSummary } from "./week-summary-types";
 
 import type { ActivityTiming } from "../activities/activity-types";
+import type { Category } from "../categories/category-types";
 import { scheduleRules, type DatedEntry, type DaysWithEntriesParams, type DayClockParams } from "../schedule/schedule-rules";
 import { periods } from "../settings/settings-constants";
 
 type DoneOnTimeParams = Omit<DayClockParams, "timing"> & {
   entry: DatedEntry;
+};
+
+type CategoryCountsParams = {
+  summary: WeekSummary;
+  categories: Category[];
 };
 
 const plannedTimingOf = ({ occurrence, timing }: DatedEntry): ActivityTiming => {
@@ -71,6 +77,21 @@ const weekSummary = ({ days, ...params }: DaysWithEntriesParams): WeekSummary =>
   };
 };
 
+const categoryCounts = ({ summary, categories }: CategoryCountsParams): CategoryCount[] => {
+  const done = [...summary.doneOnTime, ...summary.doneLate];
+  const countIn = (entries: DatedEntry[], category?: Category) =>
+    entries.filter(({ activity }) => activity.categoryId === (category?.id ?? null)).length;
+
+  return [...categories, undefined]
+    .map((category) => ({
+      category,
+      done: countIn(done, category),
+      counted: countIn([...done, ...summary.notDone], category),
+    }))
+    .filter(({ counted }) => counted > 0);
+};
+
 export const weekSummaryRules = {
   weekSummary,
+  categoryCounts,
 };

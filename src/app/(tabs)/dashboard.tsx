@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { WeekCategoriesCard } from "@/features/routine/components/dashboard/week-categories-card";
 import { WeekCountsCard } from "@/features/routine/components/dashboard/week-counts-card";
 import { WeekHeader } from "@/features/routine/components/dashboard/week-header";
 import { WeekPeriodsCard } from "@/features/routine/components/dashboard/week-periods-card";
 import { WeekRingCard } from "@/features/routine/components/dashboard/week-ring-card";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
+import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
@@ -25,6 +27,7 @@ export default function DashboardScreen() {
   const { data: settings = defaultSettings } = useSettings();
   const { dayEnd, periodStarts } = settings;
   const { data: activities = [] } = useActivities();
+  const { data: categories = [] } = useCategories();
   const { data: frozenUntil = null } = useFrozenUntil();
   const { firstWeekday } = useDeviceCalendar();
   const now = useNow();
@@ -33,6 +36,7 @@ export default function DashboardScreen() {
   const week = weekOf(chosenDay ?? today, firstWeekday);
   const { data: occurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
   const summary = weekSummaryRules.weekSummary({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days: week });
+  const categoryCounts = weekSummaryRules.categoryCounts({ summary, categories });
   const hasNext = !week.includes(today);
 
   return (
@@ -49,6 +53,7 @@ export default function DashboardScreen() {
           <WeekRingCard week={week} today={today} done={summary.done} counted={summary.counted} dayMarks={summary.dayMarks} />
           <WeekCountsCard summary={summary} />
           <WeekPeriodsCard periods={summary.periods} />
+          {categoryCounts.length > 0 && <WeekCategoriesCard categoryCounts={categoryCounts} />}
         </>
       ) : (
         <EmptyState

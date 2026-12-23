@@ -1,9 +1,16 @@
+import type { Category } from "../categories/category-types";
 import type { DatedEntry } from "../schedule/schedule-rules";
 import type { AppDay, Period } from "../settings/settings-types";
 
 export type PeriodCount = {
   period: Period;
   doneOnTime: number;
+  done: number;
+  counted: number;
+};
+
+export type CategoryCount = {
+  category?: Category;
   done: number;
   counted: number;
 };

@@ -3,6 +3,7 @@ import { parseClockTime, toLocalDate, weekOf, type CalendarDate, type ClockTime 
 import { weekSummaryRules } from "./week-summary-rules";
 
 import type { Activity } from "../activities/activity-types";
+import type { Category } from "../categories/category-types";
 import { occurrenceActions } from "../occurrences/occurrence-actions";
 import type { Occurrence } from "../occurrences/occurrence-types";
 import type { DatedEntry } from "../schedule/schedule-rules";
@@ -239,5 +240,38 @@ describe("weekSummaryRules.weekSummary, on Wednesday Dec 16 at 10:00", () => {
     expect(summary.dayMarks["2026-12-17"]).toBeNull();
     expect(summary.dayMarks["2026-12-19"]).toBeNull();
     expect(summary.doneOnTime.length + summary.doneLate.length + summary.notDone.length).toBe(6);
+  });
+});
+
+describe("weekSummaryRules.categoryCounts, the same week, with the medicine and the walk in Health and English in Studies", () => {
+  const studies: Category = { id: "studies", name: "Studies", color: "blue", icon: "book-open" };
+  const work: Category = { id: "work", name: "Work", color: "amber", icon: "briefcase" };
+  const health: Category = { id: "health", name: "Health", color: "sage", icon: "pill" };
+  const categories = [studies, work, health];
+  const inHealth = [medicine, walk].map((activity) => ({ ...activity, categoryId: "health" }));
+  const summaryOf = (activities: Activity[]) => weekSummaryRules.weekSummary({ ...base, activities });
+
+  it("counts Studies as 2 of 2 and Health as 11 of 12, late ones included, in the order of the list, without Work", () => {
+    const summary = summaryOf([...inHealth, { ...english, categoryId: "studies" }]);
+
+    expect(weekSummaryRules.categoryCounts({ summary, categories })).toEqual([
+      { category: studies, done: 2, counted: 2 },
+      { category: health, done: 11, counted: 12 },
+    ]);
+  });
+
+  it("puts English without a category last", () => {
+    const summary = summaryOf([english, ...inHealth]);
+
+    expect(weekSummaryRules.categoryCounts({ summary, categories })).toEqual([
+      { category: health, done: 11, counted: 12 },
+      { category: undefined, done: 2, counted: 2 },
+    ]);
+  });
+
+  it("shows no category in a week with only a skipped medicine", () => {
+    const summary = weekSummaryRules.weekSummary({ ...base, activities: inHealth, occurrences: [row(medicine, "2026-12-15", { status: "skipped" })], days: ["2026-12-15"], frozenUntil: "2026-12-15" });
+
+    expect(weekSummaryRules.categoryCounts({ summary, categories })).toEqual([]);
   });
 });

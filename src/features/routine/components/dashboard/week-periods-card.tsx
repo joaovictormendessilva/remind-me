@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { Divider } from "@/shared/components/divider";
 import { Icon } from "@/shared/components/icon";
+import { ProgressBar } from "@/shared/components/progress-bar";
 import { SectionCard } from "@/shared/components/section-card";
 import { Text } from "@/shared/components/text";
 
@@ -30,15 +31,10 @@ export function WeekPeriodsCard({ periods }: WeekPeriodsCardProps) {
                   <Text variant="body">{t(`periods.${period}`)}</Text>
                 </View>
                 <Text variant="small-strong" color="text-muted">
-                  {counted > 0 ? t("dashboard.periodCount", { doneOnTime, counted }) : t("dashboard.nothingPlanned")}
+                  {counted > 0 ? t("dashboard.doneOf", { done: doneOnTime, counted }) : t("dashboard.nothingPlanned")}
                 </Text>
               </View>
-              {counted > 0 && (
-                <View className="h-2.5 flex-row overflow-hidden rounded-full bg-background">
-                  <View className="bg-accent" style={{ width: `${(doneOnTime / counted) * 100}%` }} />
-                  <View className="bg-accent opacity-40" style={{ width: `${((done - doneOnTime) / counted) * 100}%` }} />
-                </View>
-              )}
+              {counted > 0 && <ProgressBar value={doneOnTime} fadedValue={done} total={counted} />}
             </View>
           </Fragment>
         ))}
