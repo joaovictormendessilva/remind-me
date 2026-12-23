@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Linking } from "react-native";
 
 import { ActionPill } from "@/shared/components/action-pill";
 
@@ -13,7 +14,7 @@ export function RemindersLateBanner() {
       icon="clock-alert"
       text={t("permission.mayBeLate")}
       actionLabel={t("permission.turnOn")}
-      onPress={() => askPermission.mutate()}
+      onPress={() => askPermission.mutate(undefined, { onError: () => Linking.openSettings() })}
     />
   );
 }

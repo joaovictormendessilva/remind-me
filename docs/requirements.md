@@ -250,7 +250,7 @@ O app abre direto na tela Hoje e pede a permissão de notificações no primeiro
 - **Momento do pedido:** ao salvar a primeira atividade (ex.: "Para lembrar você às 08:00, o Diem precisa enviar notificações."). O pedido inclui o badge.
 - **Tela própria antes do aviso do sistema**, com "Permitir lembretes" e "Agora não". Só "Permitir" dispara o aviso do sistema. "Agora não" preserva a chance única, e o app oferece de novo no próximo cadastro.
 - **Lembretes desligados:** se a pessoa tocar em "Agora não", recusar no sistema ou desligar as notificações depois nos ajustes do celular, o app continua funcionando, e a tela Hoje mostra um aviso fixo e discreto, "Lembretes desativados · Ativar". "Ativar" abre a tela própria enquanto o sistema ainda deixa pedir, e depois os ajustes do celular. Sem pop-ups repetidos.
-- **Lembretes atrasados (Android):** com as notificações ligadas e "Alarmes e lembretes" desligado, o sistema pode segurar os lembretes. A tela Hoje mostra "Lembretes podem atrasar · Ativar", que abre essa opção nos ajustes do celular. O aviso some quando ela é ligada.
+- **Lembretes atrasados (Android):** com as notificações ligadas e "Alarmes e lembretes" desligado, o sistema pode segurar os lembretes. A tela Hoje mostra "Lembretes podem atrasar · Ativar", que abre essa opção nos ajustes do celular (ou os ajustes do Diem, se o aparelho não tiver essa tela). O aviso some quando ela é ligada.
 - **Plataformas:** no iOS o aviso do sistema só aparece uma vez. No Android 13 ou mais recente, pode aparecer de novo uma vez, e depois só pelos ajustes. A mesma lógica vale para os dois.
 
 ## Idioma e formatos
