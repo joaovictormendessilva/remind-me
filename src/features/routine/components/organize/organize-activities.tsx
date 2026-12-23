@@ -74,7 +74,7 @@ export function OrganizeActivities({ onBack }: OrganizeActivitiesProps) {
             icon: "tag",
             action: {
               label: t("today.undo"),
-              onPress: () => moveToCategory.mutate({ activityIds: selectedIds, categoryId: null }, { onError: showMoveError }),
+              onPress: () => moveToCategory.mutateAsync({ activityIds: selectedIds, categoryId: null }).catch(showMoveError),
             },
           });
           if (isAllSelected) onBack();
