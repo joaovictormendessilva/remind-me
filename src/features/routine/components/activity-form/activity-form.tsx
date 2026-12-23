@@ -14,7 +14,7 @@ import { Text } from "@/shared/components/text";
 
 import type { ActivityFormValues } from "./activity-form-types";
 import { activityFormSchema } from "./activity-form-validation";
-import { emptyValues } from "./activity-form-values";
+import { newValuesOf } from "./activity-form-values";
 import { CategoryField } from "./category-field";
 import { FormHero } from "./form-hero";
 import { MoreOptions } from "./more-options";
@@ -55,7 +55,7 @@ export function ActivityForm({ title, initialValues, isEditing = false, notice, 
   const { dayEnd } = settings;
   const today = scheduleRules.toAppDay({ moment: new Date(), dayEnd });
   const form = useForm<ActivityFormValues, unknown, NewActivityParams>({
-    defaultValues: initialValues ?? { ...emptyValues, startOn: today },
+    defaultValues: initialValues ?? newValuesOf({ today }),
     resolver: zodResolver(activityFormSchema),
   });
   const timingKind = useWatch({ control: form.control, name: "timingKind" });

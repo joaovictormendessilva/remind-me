@@ -122,7 +122,7 @@ Em todas as ações, a notificação original é cancelada e a fila é recalcula
 
 ## Cadastro de atividades
 
-O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já vem ativado sem aparecer como campo.
+O formulário abre sempre limpo, só com as datas já em hoje, e o lembrete já vem ativado sem aparecer como campo.
 
 | Campo | Regra |
 | --- | --- |
@@ -130,8 +130,8 @@ O formulário abre sempre limpo, sem campos pré-preenchidos, e o lembrete já v
 | Categoria | Obrigatória. Pode ser criada ali mesmo. "Sem categoria" não é opção |
 | Quando | Horário (ex.: 08:00) ou período (manhã, tarde, noite) |
 | Repetição | Não repete, todo dia ou dias da semana específicos |
-| Data | Só para "não repete": a data da atividade |
-| Início e fim | Só para as recorrentes. Início obrigatório, fim opcional (ex.: tratamento até 30/12) |
+| Data | Só para "não repete": a data da atividade. Já vem com hoje |
+| Início e fim | Só para as recorrentes. Início obrigatório, já vem com hoje. Fim opcional (ex.: tratamento até 30/12) |
 | Tolerância | Em "Mais opções", recolhida. De 0 a 15 min, padrão 15 min. Só para atividades com horário |
 | Avisar | Em "Mais opções". 0, 5, 15 ou 30 min antes do horário, padrão 0 min. Só para atividades com horário |
 

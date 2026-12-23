@@ -1,4 +1,4 @@
-import { copyValuesOf, editValuesOf } from "./activity-form-values";
+import { copyValuesOf, editValuesOf, newValuesOf } from "./activity-form-values";
 
 import type { Activity } from "../../model/activities/activity-types";
 
@@ -14,6 +14,12 @@ const medicine: Activity = {
   createdAt: "2026-11-01T10:00:00.000Z",
   endedOn: null,
 };
+
+describe("newValuesOf, on Saturday Dec 5", () => {
+  it("starts with today as the date of a one-off and as the start of a repetition", () => {
+    expect(newValuesOf({ today })).toMatchObject({ date: today, startOn: today, endOn: null });
+  });
+});
 
 describe("copyValuesOf, on Saturday Dec 5", () => {
   it("copies name, category, time, tolerance, reminder and weekdays of the medicine, starting today", () => {

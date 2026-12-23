@@ -8,6 +8,8 @@ type CopyValuesParams = {
   today: AppDay;
 };
 
+type NewValuesParams = Pick<CopyValuesParams, "today">;
+
 type EditValuesParams = Pick<CopyValuesParams, "activity">;
 
 export const emptyValues: ActivityFormValues = {
@@ -24,6 +26,8 @@ export const emptyValues: ActivityFormValues = {
   startOn: null,
   endOn: null,
 };
+
+export const newValuesOf = ({ today }: NewValuesParams): ActivityFormValues => ({ ...emptyValues, date: today, startOn: today });
 
 const repeatValuesOf = ({ activity: { repeat }, today }: CopyValuesParams) => {
   if (repeat.kind === "once") return { repeatKind: repeat.kind, date: repeat.date < today ? today : repeat.date, startOn: today };
