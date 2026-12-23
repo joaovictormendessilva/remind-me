@@ -1,9 +1,11 @@
+import { Appearance } from "react-native";
+
 import { i18n, readDeviceLanguage } from "@/shared/i18n/i18n";
 
 import { settingsAdapter } from "./settings-adapter";
 import { settingsRepository } from "./settings-repository";
 import { settingsRules } from "./settings-rules";
-import type { FirstWeekdayParams, LanguageParams, TimeZoneParams } from "./settings-types";
+import type { FirstWeekdayParams, LanguageParams, ThemeParams, TimeZoneParams } from "./settings-types";
 
 const get = async () => {
   const rows = await settingsRepository.findAll();
@@ -42,6 +44,17 @@ const saveLanguage = async ({ language }: LanguageParams) => {
   await applyLanguage();
 };
 
+const applyTheme = async () => {
+  const { theme } = await get();
+
+  Appearance.setColorScheme(theme);
+};
+
+const saveTheme = async ({ theme }: ThemeParams) => {
+  await settingsRepository.save({ key: "theme", value: theme });
+  await applyTheme();
+};
+
 const keepFirstTimeZone = async ({ timeZone }: TimeZoneParams) => {
   if ((await getTimeZone()) !== null) return;
 
@@ -56,5 +69,7 @@ export const settingsService = {
   saveFirstWeekday,
   applyLanguage,
   saveLanguage,
+  applyTheme,
+  saveTheme,
   keepFirstTimeZone,
 };

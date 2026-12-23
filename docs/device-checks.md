@@ -458,3 +458,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** after step 1 the screens and the titles of the period reminders are in Portuguese. No English text shows in step 2. In step 3 the times change format and the titles stay in Portuguese. In step 4 the screens and the alarms follow the system. In step 5 the app changes to English. The three options are not cut.
 
 **Last result:** 2026-12-23, emulator Android 17: as expected, with 64 alarms. The message "Cópia restaurada." of step 5 was still in the language used before the copy.
+
+## Theme in the app
+
+**Checks:** the choice changes every screen at once, stays after a restart, and the splash does not start in the other theme.
+
+1. With the phone in the light theme, choose "Escuro" in "Tema". Look at the tabs and the bars of the system.
+2. With the phone in the dark theme (`adb shell cmd uimode night yes`), choose "Claro" and open the app again.
+3. Choose "Automático" and change the theme of the phone with the app open.
+4. Save a copy, change the `theme` setting in the file and restore it.
+5. Install a signed APK, choose "Escuro" with the phone in the light theme, close the app and record the opening (see "Release build, icon and splash").
+
+**Expected:** the screens and the bars change together, and the choice stays. With "Automático" the app follows the phone. The restored copy brings its theme. In step 5 the yellow center shows on the light background of the phone theme, the background changes once to dark, and the petals open one time.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected, also with the font at 1.3×.

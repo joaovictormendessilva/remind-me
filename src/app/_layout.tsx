@@ -50,6 +50,7 @@ export default function RootLayout() {
   const fontsDone = fontsLoaded || !!fontsError;
   const startupDone = startup.ready || !!startupError;
   const appReady = fontsDone && startupDone;
+  const splashReady = startup.themeReady || !!startupError;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -81,7 +82,7 @@ export default function RootLayout() {
               />
             </Stack>
           )}
-          <AnimatedSplash appReady={appReady} />
+          {splashReady && <AnimatedSplash appReady={appReady} />}
           <StatusBar style="auto" />
           <NavigationBar style="auto" />
         </ThemeProvider>

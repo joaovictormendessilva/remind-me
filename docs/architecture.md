@@ -332,7 +332,7 @@ A temporary test screen scheduled `date` triggers 2 minutes ahead and compared t
 ### App icon and splash
 
 - **Symbol:** a flower with seven petals, one for each day of the week, each with its own color. The vector source is `assets/icon.svg`.
-- **Splash:** the system splash shows only the yellow center, because it cannot animate. `AnimatedSplash` (`src/shared/components/animated-splash.tsx`) draws the same center in the same place, opens the petals one by one while the app loads, and fades out. The center in `assets/splash-center-*.png` and the sizes in the component must match. With reduced motion on, the app opens right after the center, without the petals.
+- **Splash:** the system splash shows only the yellow center, because it cannot animate. `AnimatedSplash` (`src/shared/components/animated-splash.tsx`) draws the same center in the same place, opens the petals one by one while the app loads, and fades out. The center in `assets/splash-center-*.png` and the sizes in the component must match. The system splash follows the theme of the phone, not the one chosen in the app, so the petals only start after the chosen theme is read. With reduced motion on, the app opens right after the center, without the petals.
 
 ### Same experience on both platforms
 
@@ -353,11 +353,11 @@ What a person sees on iOS and on Android must be the same:
 
 ### Theme and tokens
 
-Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`), never raw values. The same class works in light and dark mode, because the value behind each color variable changes with the system theme.
+Components use semantic classes (`bg-surface`, `text-text-muted`, `rounded-lg`), never raw values. The same class works in light and dark mode, because the value behind each color variable changes with the theme.
 
 - **Source of the colors:** `src/shared/theme/colors.ts`, with the light and dark values. Props that do not accept `className` (icon colors) read this file.
 - **`src/global.css`:** `@theme` declares every token so Tailwind generates the classes, and `:root` repeats the light color values as runtime defaults (the NativeWind v5 themes guide asks for both). The light values must match `colors.ts`.
-- **Switching:** `ThemeProvider` (`src/shared/theme/theme-provider.tsx`) wraps the app in NativeWind's `VariableContextProvider` with the values for the current `useColorScheme()`. A fixed theme (the Light or Dark setting) is applied with `Appearance.setColorScheme`, which `useColorScheme()` follows, so everything themed switches together; "unspecified" returns to the system theme. The dev catalog uses the same call to preview both themes.
+- **Switching:** `ThemeProvider` (`src/shared/theme/theme-provider.tsx`) wraps the app in NativeWind's `VariableContextProvider` with the values for the current `useColorScheme()`. A fixed theme (the Light or Dark setting) is applied with `Appearance.setColorScheme` (`settingsService.applyTheme`: on startup, after a change and after a restored copy), which `useColorScheme()` follows, so everything themed switches together; "auto" returns to the system theme. The dev catalog uses the same call to preview both themes.
 - **Metro:** `inlineVariables: false` in `withNativewind`, so the compiler does not freeze the color variables at build time.
 
 **Colors** (light / dark):

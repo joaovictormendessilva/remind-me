@@ -55,7 +55,10 @@ const restore = async ({ backup, now }: RestoreBackupParams) => {
   });
 
   await occurrenceService.writePastDays({ now }).catch((error: Error) => console.warn("write past days", error));
-  await settingsService.applyLanguage().catch((error: Error) => console.warn("apply language", error));
+  await settingsService
+    .applyTheme()
+    .then(settingsService.applyLanguage)
+    .catch((error: Error) => console.warn("apply settings", error));
 };
 
 export const backupService = {

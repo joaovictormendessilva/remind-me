@@ -15,6 +15,7 @@ describe("settingsAdapter", () => {
       pastDayClocks: [{ until: "2027-01-03", dayEnd: "00:00", periodStarts: defaultSettings.periodStarts }],
       firstWeekday: 1,
       language: "en",
+      theme: "dark",
     };
 
     expect(settingsAdapter.toSettings(settingsAdapter.toSettingRows(settings))).toEqual(settings);

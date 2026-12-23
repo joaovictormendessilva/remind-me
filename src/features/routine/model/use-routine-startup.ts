@@ -9,21 +9,23 @@ import { settingsService } from "./settings/settings-service";
 
 type RoutineStartupParams = { databaseReady: boolean };
 
-type StartupState = { ready: boolean; error?: Error };
+type StartupState = { themeReady: boolean; ready: boolean; error?: Error };
 
 export const useRoutineStartup = ({ databaseReady }: RoutineStartupParams) => {
-  const [state, setState] = useState<StartupState>({ ready: false });
+  const [state, setState] = useState<StartupState>({ themeReady: false, ready: false });
 
   useEffect(() => {
     if (!databaseReady) return;
 
     settingsService
-      .applyLanguage()
+      .applyTheme()
+      .then(() => setState({ themeReady: true, ready: false }))
+      .then(settingsService.applyLanguage)
       .then(() => categoryService.createDefaults({ t: i18n.t }))
       .then(() => occurrenceService.writePastDays({ now: new Date() }))
       .then(() => settingsService.keepFirstTimeZone({ timeZone: readDeviceCalendar().timeZone }))
-      .then(() => setState({ ready: true }))
-      .catch((error: Error) => setState({ ready: false, error }));
+      .then(() => setState({ themeReady: true, ready: true }))
+      .catch((error: Error) => setState({ themeReady: true, ready: false, error }));
   }, [databaseReady]);
 
   return state;
