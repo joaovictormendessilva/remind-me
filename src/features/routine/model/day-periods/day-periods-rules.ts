@@ -15,9 +15,13 @@ import { periods } from "../settings/settings-constants";
 import { settingsRules } from "../settings/settings-rules";
 import type { AppDay, PastDayClock, Period, Settings } from "../settings/settings-types";
 
-type PeriodEndParams = {
+type PeriodParams = {
   settings: Settings;
   period: Period;
+};
+
+type FieldParams = {
+  field: DayTimeField;
 };
 
 type AlertMinuteParams = {
@@ -36,7 +40,7 @@ const timeOf = ({ settings, field }: DayTimeParams): ClockTime => {
   return field.kind === "start" ? settings.periodStarts[field.period] : settings.periodAlerts[field.period];
 };
 
-const periodEndOf = ({ settings: { dayEnd, periodStarts }, period }: PeriodEndParams) => {
+const periodEndOf = ({ settings: { dayEnd, periodStarts }, period }: PeriodParams) => {
   const next = periods[periods.indexOf(period) + 1];
 
   return next ? toMinutes(periodStarts[next]) : minutesPerDay + toMinutes(dayEnd);
@@ -84,10 +88,10 @@ const withTime = ({ settings, field, time }: NewDayTimeParams): Settings => {
   return { ...settings, periodAlerts: { ...settings.periodAlerts, [field.period]: time } };
 };
 
-const isAlertOutside = (settings: Settings, period: Period) =>
+const isAlertOutside = ({ settings, period }: PeriodParams) =>
   !isInRange({ settings, field: { kind: "alert", period }, time: settings.periodAlerts[period] });
 
-const movedAlertOf = (settings: Settings, period: Period) => {
+const movedAlertOf = ({ settings, period }: PeriodParams) => {
   const { first, last } = minutesRangeOf({ settings, field: { kind: "alert", period } });
 
   return minutesToClockTime(first + movedAlertMinutes <= last ? first + movedAlertMinutes : first);
@@ -98,14 +102,14 @@ const keepClock = ({ settings, until }: KeepClockParams): PastDayClock[] => [
   { ...settingsRules.clockOn({ ...settings, day: until }), until },
 ];
 
-const changesClock = (field: DayTimeField) => field.kind !== "alert";
+const changesClock = ({ field }: FieldParams) => field.kind !== "alert";
 
 const change = ({ settings, field, time, now }: ChangeDayTimeParams): ChangeDayTimeResult => {
   if (!isInRange({ settings, field, time })) return { ok: false, reason: "outOfRange" };
 
   const changed = withTime({ settings, field, time });
-  const movedAlerts = periods.filter((period) => isAlertOutside(changed, period));
-  const movedTimes = Object.fromEntries(movedAlerts.map((period) => [period, movedAlertOf(changed, period)]));
+  const movedAlerts = periods.filter((period) => isAlertOutside({ settings: changed, period }));
+  const movedTimes = Object.fromEntries(movedAlerts.map((period) => [period, movedAlertOf({ settings: changed, period })]));
   const todayBefore = scheduleRules.toAppDay({ moment: now, dayEnd: settings.dayEnd });
   const today = scheduleRules.toAppDay({ moment: now, dayEnd: changed.dayEnd });
   const yesterday = addDays(today, -1);
@@ -115,7 +119,7 @@ const change = ({ settings, field, time, now }: ChangeDayTimeParams): ChangeDayT
     settings: {
       ...changed,
       periodAlerts: { ...changed.periodAlerts, ...movedTimes },
-      pastDayClocks: changesClock(field) ? keepClock({ settings, until: yesterday }) : settings.pastDayClocks,
+      pastDayClocks: changesClock({ field }) ? keepClock({ settings, until: yesterday }) : settings.pastDayClocks,
     },
     movedAlerts,
     yesterday,

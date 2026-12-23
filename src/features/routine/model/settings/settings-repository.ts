@@ -19,15 +19,13 @@ type RemoveAllParams = {
 
 const findAll = () => db.select().from(settings);
 
-const saveFrozenUntil = ({ day, tx }: SaveFrozenUntilParams) => {
-  tx.insert(settings).values({ key: "frozenUntil", value: day }).onConflictDoUpdate({ target: settings.key, set: { value: day } }).run();
-};
-
 const saveInTransaction = ({ rows, tx }: RowsInTransactionParams) => {
   rows.forEach(({ key, value }) =>
     tx.insert(settings).values({ key, value }).onConflictDoUpdate({ target: settings.key, set: { value } }).run(),
   );
 };
+
+const saveFrozenUntil = ({ day, tx }: SaveFrozenUntilParams) => saveInTransaction({ rows: [{ key: "frozenUntil", value: day }], tx });
 
 const saveTimeZone = ({ timeZone }: TimeZoneParams) =>
   db.insert(settings).values({ key: "timeZone", value: timeZone }).onConflictDoUpdate({ target: settings.key, set: { value: timeZone } });

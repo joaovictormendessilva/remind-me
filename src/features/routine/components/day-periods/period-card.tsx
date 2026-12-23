@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { Card } from "@/shared/components/card";
 import { Divider } from "@/shared/components/divider";
-import { Icon } from "@/shared/components/icon";
+import { IconTile } from "@/shared/components/icon-tile";
 import { ListRow } from "@/shared/components/list-row";
 import { useFormatTime } from "@/shared/utils/use-format-time";
 
@@ -29,11 +29,7 @@ export function PeriodCard({ period, settings, onChoose }: PeriodCardProps) {
     <Card>
       <View>
         <ListRow
-          leading={
-            <View className={`size-10 items-center justify-center rounded-icon ${look.head}`}>
-              <Icon name={look.icon} size="md" color={look.tone} />
-            </View>
-          }
+          leading={<IconTile icon={look.icon} color={look.tone} background={look.head} />}
           title={t(`periods.${period}`)}
           value={periodRange(period)}
         />
