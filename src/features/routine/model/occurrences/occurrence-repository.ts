@@ -1,4 +1,4 @@
-import { and, between, eq, gt, inArray, or } from "drizzle-orm";
+import { and, between, eq, gt, inArray, or, sql } from "drizzle-orm";
 
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
@@ -59,10 +59,16 @@ type RemoveAllParams = {
   tx: DbTransaction;
 };
 
+type WaitForLinksParams = {
+  tx: DbTransaction;
+};
+
 type MarkNotDoneParams = {
   ids: string[];
   tx: DbTransaction;
 };
+
+const rowsPerInsert = 500;
 
 const findAll = () => db.select().from(occurrences);
 
@@ -96,9 +102,9 @@ const findAfter = ({ day }: FindAfterParams) =>
   db.select().from(occurrences).where(or(gt(occurrences.day, day), gt(occurrences.originDay, day)));
 
 const insertMany = ({ rows, tx }: InsertManyParams) => {
-  if (rows.length === 0) return;
-
-  tx.insert(occurrences).values(rows).run();
+  for (let start = 0; start < rows.length; start += rowsPerInsert) {
+    tx.insert(occurrences).values(rows.slice(start, start + rowsPerInsert)).run();
+  }
 };
 
 const insertInTransaction = ({ row, tx }: RowInTransactionParams) => tx.insert(occurrences).values(row).run();
@@ -112,6 +118,8 @@ const removeByActivity = ({ activityId, tx }: RemoveByActivityParams) =>
   tx.delete(occurrences).where(eq(occurrences.activityId, activityId)).run();
 
 const removeAll = ({ tx }: RemoveAllParams) => tx.delete(occurrences).run();
+
+const waitForLinks = ({ tx }: WaitForLinksParams) => tx.run(sql`PRAGMA defer_foreign_keys = ON`);
 
 const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
   if (ids.length === 0) return;
@@ -136,5 +144,6 @@ export const occurrenceRepository = {
   removeInTransaction,
   removeByActivity,
   removeAll,
+  waitForLinks,
   markNotDone,
 };

@@ -19,6 +19,13 @@ export type Backup = {
   data: BackupData;
 };
 
+export type PickBackupResult = { kind: "canceled" } | { kind: "notCopy" } | { kind: "newerVersion" } | { kind: "ready"; backup: Backup };
+
+export type RestoreBackupParams = {
+  backup: Backup;
+  now: Date;
+};
+
 export type SaveBackupParams = {
   now: Date;
 };

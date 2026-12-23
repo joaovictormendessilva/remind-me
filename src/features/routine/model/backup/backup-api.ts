@@ -23,7 +23,14 @@ const writeFile = ({ name, text }: WriteFileParams) => {
 
 const shareFile = ({ uri }: ShareFileParams) => shareAsync(uri, { mimeType: "application/json" });
 
+const pickFile = async () => {
+  const { result } = await File.pickFileAsync({ mimeTypes: ["application/json", "text/plain", "application/octet-stream"] });
+
+  return result;
+};
+
 export const backupApi = {
   writeFile,
   shareFile,
+  pickFile,
 };

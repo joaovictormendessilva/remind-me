@@ -8,6 +8,15 @@ type FindByIdParams = {
   id: string;
 };
 
+type InsertManyInTransactionParams = {
+  rows: CategoryRow[];
+  tx: DbTransaction;
+};
+
+type RemoveAllParams = {
+  tx: DbTransaction;
+};
+
 type RemoveParams = {
   id: string;
   tx: DbTransaction;
@@ -33,6 +42,14 @@ const update = (row: CategoryRow) => db.update(categories).set(row).where(eq(cat
 
 const insertMany = (rows: CategoryRow[]) => db.insert(categories).values(rows).onConflictDoNothing();
 
+const insertManyInTransaction = ({ rows, tx }: InsertManyInTransactionParams) => {
+  if (rows.length === 0) return;
+
+  tx.insert(categories).values(rows).run();
+};
+
+const removeAll = ({ tx }: RemoveAllParams) => tx.delete(categories).run();
+
 const remove = ({ id, tx }: RemoveParams) => tx.delete(categories).where(eq(categories.id, id)).run();
 
 export const categoryRepository = {
@@ -43,5 +60,7 @@ export const categoryRepository = {
   insert,
   update,
   insertMany,
+  insertManyInTransaction,
   remove,
+  removeAll,
 };

@@ -62,3 +62,38 @@ describe("backupAdapter, the file of a copy", () => {
     expect(JSON.parse(text).data).toEqual(data);
   });
 });
+
+describe("backupAdapter, a file picked by the user", () => {
+  const backup = backupAdapter.toBackup({ data, now });
+  const picked = (content: unknown) => backupAdapter.toPickBackupResult(JSON.stringify(content));
+
+  it("is ready when it is a copy", () => {
+    expect(backupAdapter.toPickBackupResult(backupAdapter.toBackupText(backup))).toEqual({ kind: "ready", backup });
+  });
+
+  it("is not a copy when it is empty, cut in half or not JSON", () => {
+    const text = backupAdapter.toBackupText(backup);
+
+    expect(["", text.slice(0, text.length / 2), "%PDF-1.7", "null", "[]"].map(backupAdapter.toPickBackupResult)).toEqual(Array(5).fill({ kind: "notCopy" }));
+  });
+
+  it("is not a copy when it comes from another app", () => {
+    expect(picked({ ...backup, app: "other" })).toEqual({ kind: "notCopy" });
+  });
+
+  it("is not a copy when the version is missing", () => {
+    expect(picked({ ...backup, version: undefined })).toEqual({ kind: "notCopy" });
+  });
+
+  it("is not a copy when the date cannot be read", () => {
+    expect(picked({ ...backup, createdAt: "yesterday" })).toEqual({ kind: "notCopy" });
+  });
+
+  it.each(["categories", "activities", "occurrences", "activityChanges", "settings"])("is not a copy without the %s", (table) => {
+    expect(picked({ ...backup, data: { ...data, [table]: undefined } })).toEqual({ kind: "notCopy" });
+  });
+
+  it("asks for a newer app when the format is newer, even if the data changed shape", () => {
+    expect(picked({ ...backup, version: 2, data: {} })).toEqual({ kind: "newerVersion" });
+  });
+});
