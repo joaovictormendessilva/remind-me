@@ -7,6 +7,7 @@ import { isDeviceOffsetOutdated, readDeviceCalendar } from "@/shared/utils/devic
 
 import { notificationService } from "./notifications/notification-service";
 import { occurrenceService } from "./occurrences/occurrence-service";
+import { settingsService } from "./settings/settings-service";
 
 const taskName = "routine-refresh";
 const everyMinutes = 15;
@@ -17,6 +18,7 @@ const refresh = async () => {
   if (isDeviceOffsetOutdated({ moment: now })) return;
 
   await migrateDatabase();
+  await settingsService.applyLanguage();
   await occurrenceService.writePastDays({ now });
   await notificationService.sync({ now, t: i18n.t, language: i18n.language, uses24HourClock: readDeviceCalendar().uses24HourClock });
 };

@@ -443,3 +443,18 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** with "Segunda", every week goes from Monday to Sunday, and the summary covers the same seven days. The choice stays after the restart and after the reminder change. With "Automático", the week starts on Monday in British English and on Sunday in Brazilian Portuguese. The three options are not cut.
 
 **Last result:** 2026-12-23, emulator Android 17: as expected, also with "Domingo" and in the dark theme.
+
+## Language in the app
+
+**Checks:** the choice changes the screens and the scheduled reminders at once, stays after a restart and with the app closed, and "Automático" follows the phone.
+
+1. With the phone in English, choose "Português" in "Language". Look at the tabs, and read the stored alarms (see "Background refresh").
+2. Close the app and open it again, recording the screen.
+3. Leave the app with Home, close its process, change `time_12_24` and run the background job (see "Background refresh"). Read the alarms again.
+4. Choose "Automático" and change the app language of the system: `adb shell cmd locale set-app-locales com.joaovictor.planner --locales pt-BR`, then `en-GB`.
+5. Choose "Português", save a copy, change the `language` setting in the file to `en` and restore it.
+6. Repeat step 1 with the font at 1.3×.
+
+**Expected:** after step 1 the screens and the titles of the period reminders are in Portuguese. No English text shows in step 2. In step 3 the times change format and the titles stay in Portuguese. In step 4 the screens and the alarms follow the system. In step 5 the app changes to English. The three options are not cut.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected, with 64 alarms. The message "Cópia restaurada." of step 5 was still in the language used before the copy.

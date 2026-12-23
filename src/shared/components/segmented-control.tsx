@@ -2,7 +2,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "./text";
 
-type SegmentedOption<Value extends string | number> = {
+export type SegmentedOption<Value extends string | number> = {
   value: Value;
   label: string;
 };

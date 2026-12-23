@@ -14,6 +14,7 @@ describe("settingsAdapter", () => {
       periodAlerts: { morning: "07:00", afternoon: "15:00", evening: "20:00" },
       pastDayClocks: [{ until: "2027-01-03", dayEnd: "00:00", periodStarts: defaultSettings.periodStarts }],
       firstWeekday: 1,
+      language: "en",
     };
 
     expect(settingsAdapter.toSettings(settingsAdapter.toSettingRows(settings))).toEqual(settings);

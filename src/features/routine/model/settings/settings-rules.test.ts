@@ -38,6 +38,21 @@ describe("settingsRules.firstWeekdayOf, Ana's phone starts the week on Sunday", 
   });
 });
 
+describe("settingsRules.languageOf, Ana's phone is in Portuguese", () => {
+  it("follows the phone while she has not chosen a language", () => {
+    expect(settingsRules.languageOf({ language: "auto", deviceLanguage: "pt-BR" })).toBe("pt-BR");
+    expect(settingsRules.languageOf({ language: "auto", deviceLanguage: "en" })).toBe("en");
+  });
+
+  it("uses English after she chooses English", () => {
+    expect(settingsRules.languageOf({ language: "en", deviceLanguage: "pt-BR" })).toBe("en");
+  });
+
+  it("keeps Portuguese when she chose Portuguese and the phone changes to English", () => {
+    expect(settingsRules.languageOf({ language: "pt-BR", deviceLanguage: "en" })).toBe("pt-BR");
+  });
+});
+
 describe("settingsRules.clockOn, the evening moved to 19:00 on Monday Jan 4 and to 20:00 on Monday Jan 11", () => {
   const starts = (evening: string) => ({ ...defaultSettings.periodStarts, evening });
   const settings = {

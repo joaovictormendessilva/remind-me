@@ -263,7 +263,7 @@ O app segue o idioma do celular por padrão, e o usuário pode escolher outro.
 
 - **Idiomas:** português (Brasil) e inglês. Qualquer outro idioma do celular usa inglês.
 - **Escolha do idioma:** em Configurações, com as opções "Automático (idioma do celular)", "Português" e "English". O padrão é "Automático". Ao trocar, a fila de notificações é recalculada para os textos saírem no idioma novo.
-- **Idioma do app nos ajustes do celular:** o app também declara os seus idiomas para o sistema, então quem usa Android 13 ou mais novo, ou iOS, pode escolher o idioma nos ajustes do app no celular.
+- **Idioma do app nos ajustes do celular:** o app também declara os seus idiomas para o sistema, então quem usa Android 13 ou mais novo, ou iOS, pode escolher o idioma nos ajustes do app no celular. Ele vale quando a opção no app é "Automático". "Português" e "English" valem mais do que os ajustes do celular.
 - **Hora:** segue o formato do celular. Quem usa 12 h vê "8:00 AM", quem usa 24 h vê "08:00". Os exemplos destes requisitos estão em 24 h.
 - **Datas e dias da semana:** no idioma e no formato regional do celular.
 - **Plurais:** cada idioma com a sua regra ("adiada 1 vez", "adiada 3x"; "1 pulada", "2 puladas").

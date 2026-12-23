@@ -1,4 +1,3 @@
-import { getLocales } from "expo-localization";
 import { Redirect, router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +24,7 @@ import { TextField } from "@/shared/components/text-field";
 import { TimePicker } from "@/shared/components/time-picker/time-picker";
 import { ToggleCircle } from "@/shared/components/toggle-circle";
 import { routes } from "@/shared/constants/routes";
-import { toAppLanguage } from "@/shared/i18n/i18n";
+import { readDeviceLanguage } from "@/shared/i18n/i18n";
 import { ColorToken } from "@/shared/theme/colors";
 import { useAppColorScheme } from "@/shared/theme/use-app-color-scheme";
 import { CalendarDate, ClockTime, todayCalendarDate, toLocalDate } from "@/shared/utils/date-time";
@@ -96,7 +95,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
     snackbar.show({ message: `Adiada ${label}`, icon: "clock" });
   };
 
-  const followDeviceLanguage = () => i18n.changeLanguage(toAppLanguage(getLocales()[0]?.languageCode ?? null));
+  const followDeviceLanguage = () => i18n.changeLanguage(readDeviceLanguage());
 
   return (
     <Screen>

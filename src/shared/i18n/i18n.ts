@@ -16,15 +16,17 @@ export const resources = {
 
 export type AppLanguage = keyof typeof resources;
 
-export const toAppLanguage = (languageCode: string | null): AppLanguage =>
+const toAppLanguage = (languageCode: string | null): AppLanguage =>
   languageCode === "pt" ? "pt-BR" : "en";
+
+export const readDeviceLanguage = () => toAppLanguage(getLocales()[0]?.languageCode ?? null);
 
 export const i18n = createInstance();
 
 i18n.use(initReactI18next).init({
   resources,
   defaultNS,
-  lng: toAppLanguage(getLocales()[0]?.languageCode ?? null),
+  lng: readDeviceLanguage(),
   fallbackLng: "en",
   supportedLngs: ["pt-BR", "en"],
   interpolation: {

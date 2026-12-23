@@ -12,6 +12,7 @@ import { categoryRepository } from "../categories/category-repository";
 import { occurrenceRepository } from "../occurrences/occurrence-repository";
 import { occurrenceService } from "../occurrences/occurrence-service";
 import { settingsRepository } from "../settings/settings-repository";
+import { settingsService } from "../settings/settings-service";
 
 const save = async ({ now }: SaveBackupParams) => {
   const [categories, activities, occurrences, activityChanges, settings] = await Promise.all([
@@ -54,6 +55,7 @@ const restore = async ({ backup, now }: RestoreBackupParams) => {
   });
 
   await occurrenceService.writePastDays({ now }).catch((error: Error) => console.warn("write past days", error));
+  await settingsService.applyLanguage().catch((error: Error) => console.warn("apply language", error));
 };
 
 export const backupService = {

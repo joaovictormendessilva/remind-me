@@ -1,3 +1,4 @@
+import type { AppLanguage } from "@/shared/i18n/i18n";
 import type { CalendarDate, ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
 
 // starts at the day end setting, not at midnight
@@ -28,6 +29,16 @@ export type FirstWeekdayOfParams = FirstWeekdayParams & {
   deviceFirstWeekday: WeekdayIndex;
 };
 
+export type LanguageChoice = "auto" | AppLanguage;
+
+export type LanguageParams = {
+  language: LanguageChoice;
+};
+
+export type LanguageOfParams = LanguageParams & {
+  deviceLanguage: AppLanguage;
+};
+
 export type DayClock = {
   dayEnd: ClockTime;
   periodStarts: PeriodStarts;
@@ -41,6 +52,7 @@ export type Settings = DayClock & {
   periodAlerts: PeriodAlerts;
   pastDayClocks: PastDayClock[];
   firstWeekday: FirstWeekday;
+  language: LanguageChoice;
 };
 
 export type ClockOnParams = DayClock & Pick<Settings, "pastDayClocks"> & {

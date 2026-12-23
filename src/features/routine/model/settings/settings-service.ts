@@ -1,6 +1,9 @@
+import { i18n, readDeviceLanguage } from "@/shared/i18n/i18n";
+
 import { settingsAdapter } from "./settings-adapter";
 import { settingsRepository } from "./settings-repository";
-import type { FirstWeekdayParams, TimeZoneParams } from "./settings-types";
+import { settingsRules } from "./settings-rules";
+import type { FirstWeekdayParams, LanguageParams, TimeZoneParams } from "./settings-types";
 
 const get = async () => {
   const rows = await settingsRepository.findAll();
@@ -25,6 +28,20 @@ const saveFirstWeekday = async ({ firstWeekday }: FirstWeekdayParams) => {
   await settingsRepository.save({ key: "firstWeekday", value: firstWeekday });
 };
 
+const applyLanguage = async () => {
+  const { language } = await get();
+  const appLanguage = settingsRules.languageOf({ language, deviceLanguage: readDeviceLanguage() });
+
+  if (i18n.language === appLanguage) return;
+
+  await i18n.changeLanguage(appLanguage);
+};
+
+const saveLanguage = async ({ language }: LanguageParams) => {
+  await settingsRepository.save({ key: "language", value: language });
+  await applyLanguage();
+};
+
 const keepFirstTimeZone = async ({ timeZone }: TimeZoneParams) => {
   if ((await getTimeZone()) !== null) return;
 
@@ -37,5 +54,7 @@ export const settingsService = {
   getTimeZone,
   saveTimeZone,
   saveFirstWeekday,
+  applyLanguage,
+  saveLanguage,
   keepFirstTimeZone,
 };

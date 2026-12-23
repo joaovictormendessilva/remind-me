@@ -12,12 +12,12 @@ import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { useNotificationSync } from "@/features/routine/model/notifications/use-notification-sync";
+import { useLanguageSync } from "@/features/routine/model/settings/use-language-sync";
 import { useRoutineStartup } from "@/features/routine/model/use-routine-startup";
 import { AnimatedSplash } from "@/shared/components/animated-splash";
 import { EmptyState } from "@/shared/components/empty-state";
 import { fonts } from "@/shared/constants/fonts";
 import { useDatabaseReady } from "@/shared/db/use-database-ready";
-import { useDeviceLanguageSync } from "@/shared/i18n/use-device-language-sync";
 import { queryClient } from "@/shared/react-query/query-client";
 import { colors } from "@/shared/theme/colors";
 import { ThemeProvider } from "@/shared/theme/theme-provider";
@@ -31,13 +31,13 @@ if (Platform.OS === "android") {
 }
 
 export default function RootLayout() {
-  useDeviceLanguageSync();
   useReloadOnTimeZoneChange();
   const scheme = useAppColorScheme();
   const { t } = useTranslation();
   const database = useDatabaseReady();
   const startup = useRoutineStartup({ databaseReady: database.ready });
   const startupError = database.error ?? startup.error;
+  useLanguageSync({ ready: startup.ready });
   useNotificationSync({ ready: startup.ready });
 
   const [fontsLoaded, fontsError] = useFonts({
