@@ -45,6 +45,7 @@ export default function DashboardScreen() {
   const activityCounts = weekSummaryRules.activityCounts({ summary, dayEnd, periodStarts });
   const noCategoryCount = activityRules.countInCategory({ activities, categoryId: null });
   const hasNext = !week.includes(today);
+  const nextWeek = weekOf(addDays(week[0], daysPerWeek), firstWeekday);
 
   return (
     <Screen hasTabBar className="gap-3.5">
@@ -53,7 +54,7 @@ export default function DashboardScreen() {
         week={week}
         hasNext={hasNext}
         onPrevious={() => setChosenDay(addDays(week[0], -daysPerWeek))}
-        onNext={() => setChosenDay(addDays(week[0], daysPerWeek))}
+        onNext={() => setChosenDay(nextWeek.includes(today) ? null : nextWeek[0])}
       />
       {noCategoryCount > 0 && (
         <ActionPill
