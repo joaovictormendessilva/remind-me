@@ -8,6 +8,7 @@ import { Sheet, SheetHandle } from "@/shared/components/sheet";
 import { toLocalDate } from "@/shared/utils/date-time";
 
 import type { AppDay } from "../../model/settings/settings-types";
+import { useFirstWeekday } from "../../model/settings/use-first-weekday";
 
 type DateShortcut = {
   label: string;
@@ -26,6 +27,7 @@ type DateFieldProps = {
 
 export function DateField({ label, value, onChange, shortcut, minDate, optional = false, lockedHint }: DateFieldProps) {
   const { t, i18n } = useTranslation();
+  const firstWeekday = useFirstWeekday();
   const sheet = useRef<SheetHandle>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "short" });
   const isShortcut = value === shortcut.value;
@@ -54,7 +56,7 @@ export function DateField({ label, value, onChange, shortcut, minDate, optional 
       />
       <Sheet ref={sheet} title={label}>
         <Chip label={shortcut.label} selected={isShortcut} onPress={() => choose(shortcut.value)} />
-        <DatePicker value={value} onChange={choose} minDate={minDate} />
+        <DatePicker value={value} onChange={choose} minDate={minDate} weekStartsOn={firstWeekday} />
       </Sheet>
     </>
   );

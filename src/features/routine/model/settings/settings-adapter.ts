@@ -2,7 +2,7 @@ import type { ClockTime } from "@/shared/utils/date-time";
 
 import { defaultSettings } from "./settings-constants";
 import type { SettingRow } from "./settings-schema";
-import type { AppDay, PastDayClock, PeriodAlerts, PeriodStarts, Settings } from "./settings-types";
+import type { AppDay, FirstWeekday, PastDayClock, PeriodAlerts, PeriodStarts, Settings } from "./settings-types";
 
 const valueIn = (rows: SettingRow[], key: string) => rows.find((row) => row.key === key)?.value;
 
@@ -11,6 +11,7 @@ const toSettings = (rows: SettingRow[]): Settings => ({
   periodStarts: (valueIn(rows, "periodStarts") as PeriodStarts | undefined) ?? defaultSettings.periodStarts,
   periodAlerts: (valueIn(rows, "periodAlerts") as PeriodAlerts | undefined) ?? defaultSettings.periodAlerts,
   pastDayClocks: (valueIn(rows, "pastDayClocks") as PastDayClock[] | undefined) ?? defaultSettings.pastDayClocks,
+  firstWeekday: (valueIn(rows, "firstWeekday") as FirstWeekday | undefined) ?? defaultSettings.firstWeekday,
 });
 
 const toSettingRows = (settings: Settings): SettingRow[] => Object.entries(settings).map(([key, value]) => ({ key, value }));

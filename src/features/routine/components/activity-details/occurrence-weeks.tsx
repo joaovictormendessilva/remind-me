@@ -2,13 +2,13 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 
 import { addDays, weekOf } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 
 import { OccurrenceList } from "./occurrence-list";
 
 import type { ActivityWeek } from "../../model/schedule/schedule-rules";
 import type { AppDay } from "../../model/settings/settings-types";
+import { useFirstWeekday } from "../../model/settings/use-first-weekday";
 
 type OccurrenceWeeksProps = {
   weeks: ActivityWeek[];
@@ -17,7 +17,7 @@ type OccurrenceWeeksProps = {
 
 export function OccurrenceWeeks({ weeks, today }: OccurrenceWeeksProps) {
   const { t } = useTranslation();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const formatShortDate = useFormatShortDate();
   const lastWeekEnd = addDays(weekOf(today, firstWeekday)[0], -1);
 

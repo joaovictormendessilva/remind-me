@@ -7,6 +7,7 @@ import { MissingActivity } from "@/features/routine/components/activity-details/
 import { OccurrenceWeeks } from "@/features/routine/components/activity-details/occurrence-weeks";
 import { useActivityHistory } from "@/features/routine/components/activity-details/use-activity-history";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
+import { useFirstWeekday } from "@/features/routine/model/settings/use-first-weekday";
 import { BackButton } from "@/shared/components/back-button";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Button } from "@/shared/components/button";
@@ -15,7 +16,6 @@ import { PageHeader } from "@/shared/components/page-header";
 import { Screen } from "@/shared/components/screen";
 import { SummaryPill } from "@/shared/components/summary-pill";
 import { Text } from "@/shared/components/text";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 
 const weeksPerPage = 2;
 
@@ -23,7 +23,7 @@ export default function ActivityOccurrencesScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { activity, category, history, isMissing } = useActivityHistory({ activityId: id });
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const [weekCount, setWeekCount] = useState(weeksPerPage);
 
   if (!activity || !history) return <MissingActivity isMissing={isMissing} />;

@@ -23,6 +23,7 @@ import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules"
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
 import { settingsRules } from "@/features/routine/model/settings/settings-rules";
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
+import { useFirstWeekday } from "@/features/routine/model/settings/use-first-weekday";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
 import { useSaveTimeZone } from "@/features/routine/model/settings/use-save-time-zone";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
@@ -33,7 +34,6 @@ import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
 import { weekOf } from "@/shared/utils/date-time";
 import { readDeviceCalendar } from "@/shared/utils/device-calendar";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
 
 export default function TodayScreen() {
@@ -50,7 +50,7 @@ export default function TodayScreen() {
   const showDay = (shown: AppDay) => router.setParams({ day: shown === today ? undefined : shown });
   const { data: occurrences = [] } = useDayOccurrences({ day });
   const { data: frozenUntil = null } = useFrozenUntil();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const week = weekOf(day, firstWeekday);
   const { data: weekOccurrences = [] } = useOccurrencesBetween({ first: week[0], last: week[week.length - 1] });
   const { data: doneEarly = [] } = useDoneEarlyOn({ day });

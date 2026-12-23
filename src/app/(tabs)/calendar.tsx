@@ -8,13 +8,13 @@ import { useCategories } from "@/features/routine/model/categories/use-categorie
 import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
+import { useFirstWeekday } from "@/features/routine/model/settings/use-first-weekday";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
 import { monthWeeks, type YearMonth, yearMonthOf } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
 
 export default function CalendarScreen() {
@@ -23,7 +23,7 @@ export default function CalendarScreen() {
   const { data: activities = [] } = useActivities();
   const { data: categories = [] } = useCategories();
   const { data: frozenUntil = null } = useFrozenUntil();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const now = useNow();
   const today = scheduleRules.toAppDay({ moment: now, dayEnd });
   const [chosenMonth, setChosenMonth] = useState<YearMonth | null>(null);

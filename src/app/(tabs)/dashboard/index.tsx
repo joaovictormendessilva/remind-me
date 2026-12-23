@@ -15,6 +15,7 @@ import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-
 import { scheduleRules } from "@/features/routine/model/schedule/schedule-rules";
 import { defaultSettings } from "@/features/routine/model/settings/settings-constants";
 import type { AppDay } from "@/features/routine/model/settings/settings-types";
+import { useFirstWeekday } from "@/features/routine/model/settings/use-first-weekday";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
 import { weekSummaryRules } from "@/features/routine/model/week-summary/week-summary-rules";
@@ -24,7 +25,6 @@ import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
 import { routes } from "@/shared/constants/routes";
 import { addDays, daysPerWeek, weekOf } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
 
 export default function DashboardScreen() {
@@ -34,7 +34,7 @@ export default function DashboardScreen() {
   const { data: activities = [] } = useActivities();
   const { data: categories = [] } = useCategories();
   const { data: frozenUntil = null } = useFrozenUntil();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const now = useNow();
   const today = scheduleRules.toAppDay({ moment: now, dayEnd });
   const [chosenDay, setChosenDay] = useState<AppDay | null>(null);

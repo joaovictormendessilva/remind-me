@@ -29,9 +29,9 @@ export function SegmentedControl<Value extends string | number>({
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            className={`min-h-10 flex-1 items-center justify-center rounded-sm px-2 ${selected ? "bg-accent-soft active:opacity-70" : "bg-background active:bg-accent-soft"}`}
+            className={`min-h-10 flex-1 items-center justify-center rounded-sm px-1 ${selected ? "bg-accent-soft active:opacity-70" : "bg-background active:bg-accent-soft"}`}
           >
-            <Text variant="small-strong" color={selected ? "accent-ink" : "text-muted"} numberOfLines={1}>
+            <Text variant="small-strong" color={selected ? "accent-ink" : "text-muted"} numberOfLines={1} adjustsFontSizeToFit>
               {option.label}
             </Text>
           </Pressable>

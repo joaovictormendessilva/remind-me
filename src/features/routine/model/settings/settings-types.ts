@@ -1,4 +1,4 @@
-import type { CalendarDate, ClockTime } from "@/shared/utils/date-time";
+import type { CalendarDate, ClockTime, WeekdayIndex } from "@/shared/utils/date-time";
 
 // starts at the day end setting, not at midnight
 export type AppDay = CalendarDate;
@@ -18,6 +18,16 @@ export type TimeZoneNoticeParams = {
   current: string;
 };
 
+export type FirstWeekday = "auto" | Extract<WeekdayIndex, 0 | 1>;
+
+export type FirstWeekdayParams = {
+  firstWeekday: FirstWeekday;
+};
+
+export type FirstWeekdayOfParams = FirstWeekdayParams & {
+  deviceFirstWeekday: WeekdayIndex;
+};
+
 export type DayClock = {
   dayEnd: ClockTime;
   periodStarts: PeriodStarts;
@@ -30,8 +40,9 @@ export type PastDayClock = DayClock & {
 export type Settings = DayClock & {
   periodAlerts: PeriodAlerts;
   pastDayClocks: PastDayClock[];
+  firstWeekday: FirstWeekday;
 };
 
-export type ClockOnParams = Omit<Settings, "periodAlerts"> & {
+export type ClockOnParams = DayClock & Pick<Settings, "pastDayClocks"> & {
   day: AppDay;
 };

@@ -1,8 +1,10 @@
 import type { ClockTime } from "@/shared/utils/date-time";
 
-import type { Period, PeriodAlerts, PeriodStarts, Settings } from "./settings-types";
+import type { FirstWeekday, Period, PeriodAlerts, PeriodStarts, Settings } from "./settings-types";
 
 export const periods = ["morning", "afternoon", "evening"] as const satisfies readonly Period[];
+
+export const firstWeekdays = ["auto", 0, 1] as const satisfies readonly FirstWeekday[];
 
 export const defaultPeriodStarts = {
   morning: "06:00",
@@ -23,4 +25,5 @@ export const defaultSettings = {
   periodStarts: defaultPeriodStarts,
   periodAlerts: defaultPeriodAlerts,
   pastDayClocks: [],
+  firstWeekday: "auto",
 } as const satisfies Settings;

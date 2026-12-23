@@ -6,6 +6,7 @@ import { StepHeader } from "@/shared/components/step-header";
 import { addDays } from "@/shared/utils/date-time";
 
 import type { AppDay } from "../../model/settings/settings-types";
+import { useFirstWeekday } from "../../model/settings/use-first-weekday";
 
 type RescheduleDayStepProps = {
   day: AppDay;
@@ -17,6 +18,7 @@ type RescheduleDayStepProps = {
 
 export function RescheduleDayStep({ day, today, lastDay, onBack, onChoose }: RescheduleDayStepProps) {
   const { t } = useTranslation();
+  const firstWeekday = useFirstWeekday();
 
   return (
     <View className="gap-4">
@@ -27,6 +29,7 @@ export function RescheduleDayStep({ day, today, lastDay, onBack, onChoose }: Res
         minDate={day === today ? addDays(today, 1) : today}
         maxDate={lastDay ?? undefined}
         excludedDate={day}
+        weekStartsOn={firstWeekday}
       />
     </View>
   );

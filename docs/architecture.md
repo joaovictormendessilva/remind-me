@@ -17,7 +17,7 @@ The architecture follows the acervo laws (`C:\Projects\acervo`, "Leis de arquite
 | Dates | `date-fns` | Local-day arithmetic, formatting with the device locale (pt-BR or en) |
 | Notifications | `expo-notifications` | Date triggers, badge, Android `sticky`, iOS `interruptionLevel` |
 | Background | `expo-background-task` + `expo-task-manager` | Best-effort queue refresh only: every 15 minutes at the earliest, the system picks the time |
-| Locale | `expo-localization` | Device language, 12 or 24 hour clock, first day of week, timezone |
+| Locale | `expo-localization` | Device language, 12 or 24 hour clock, default first day of week, timezone |
 | Translations | `i18next` + `react-i18next` + `intl-pluralrules` | pt-BR and English, plural rules per language (the polyfill adds `Intl.PluralRules`, missing in Hermes), typed keys. Language preference: Automatic (device), Português or English |
 | Export | `expo-file-system` + `expo-sharing` | JSON and CSV through the system share sheet |
 | Controls (pickers, sheets, menus) | Own components built on React Native primitives | Not `@expo/ui`: it renders SwiftUI and Jetpack Compose, which look different on each platform (see [Same experience on both platforms](#same-experience-on-both-platforms)) |
@@ -136,6 +136,7 @@ src/features/routine/
     │   ├── settings-adapter.ts        → rows → Settings, defaults when a key is missing
     │   ├── settings-service.ts
     │   ├── settings-rules.ts          → clockOn: the periods and the day end of a day
+    │   ├── use-first-weekday.ts       → the chosen first day of the week, or the one of the device
     │   └── use-settings.ts
     ├── day-periods/                   → changing the periods and the day end: limits, moved reminders, past days
     ├── notifications/                 → planner (rules) and reconciler (expo-notifications)

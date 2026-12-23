@@ -23,6 +23,21 @@ describe("settingsRules.showsTimeZoneNotice, Ana lives in São Paulo and travels
   });
 });
 
+describe("settingsRules.firstWeekdayOf, Ana's phone starts the week on Sunday", () => {
+  it("follows the phone while she has not chosen a day", () => {
+    expect(settingsRules.firstWeekdayOf({ firstWeekday: "auto", deviceFirstWeekday: 0 })).toBe(0);
+    expect(settingsRules.firstWeekdayOf({ firstWeekday: "auto", deviceFirstWeekday: 6 })).toBe(6);
+  });
+
+  it("starts on Monday after she chooses Monday", () => {
+    expect(settingsRules.firstWeekdayOf({ firstWeekday: 1, deviceFirstWeekday: 0 })).toBe(1);
+  });
+
+  it("keeps Sunday when she chose Sunday and the phone changes to Monday", () => {
+    expect(settingsRules.firstWeekdayOf({ firstWeekday: 0, deviceFirstWeekday: 1 })).toBe(0);
+  });
+});
+
 describe("settingsRules.clockOn, the evening moved to 19:00 on Monday Jan 4 and to 20:00 on Monday Jan 11", () => {
   const starts = (evening: string) => ({ ...defaultSettings.periodStarts, evening });
   const settings = {

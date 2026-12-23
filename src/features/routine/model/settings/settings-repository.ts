@@ -1,7 +1,7 @@
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
 import { settings, type SettingRow } from "./settings-schema";
-import type { AppDay, TimeZoneParams } from "./settings-types";
+import type { AppDay } from "./settings-types";
 
 type SaveFrozenUntilParams = {
   day: AppDay;
@@ -27,8 +27,7 @@ const saveInTransaction = ({ rows, tx }: RowsInTransactionParams) => {
 
 const saveFrozenUntil = ({ day, tx }: SaveFrozenUntilParams) => saveInTransaction({ rows: [{ key: "frozenUntil", value: day }], tx });
 
-const saveTimeZone = ({ timeZone }: TimeZoneParams) =>
-  db.insert(settings).values({ key: "timeZone", value: timeZone }).onConflictDoUpdate({ target: settings.key, set: { value: timeZone } });
+const save = (row: SettingRow) => db.transaction((tx) => saveInTransaction({ rows: [row], tx }));
 
 const insertMany = ({ rows, tx }: RowsInTransactionParams) => {
   if (rows.length === 0) return;
@@ -42,7 +41,7 @@ export const settingsRepository = {
   findAll,
   saveFrozenUntil,
   saveInTransaction,
-  saveTimeZone,
+  save,
   insertMany,
   removeAll,
 };

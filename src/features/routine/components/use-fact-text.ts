@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 
 import { anyDateOnWeekday, weekdaysStartingOn } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useFormatShortDate } from "@/shared/utils/use-format-short-date";
 import { useFormatShortWeekday } from "@/shared/utils/use-format-short-weekday";
 import { useFormatTime } from "@/shared/utils/use-format-time";
@@ -9,13 +8,14 @@ import { useFormatTime } from "@/shared/utils/use-format-time";
 import type { ActivityTiming } from "../model/activities/activity-types";
 import type { ActivityDays } from "../model/activity-changes/activity-change-types";
 import type { AppDay } from "../model/settings/settings-types";
+import { useFirstWeekday } from "../model/settings/use-first-weekday";
 
 export const useFactText = () => {
   const { t } = useTranslation();
   const formatTime = useFormatTime();
   const formatShortDate = useFormatShortDate();
   const formatShortWeekday = useFormatShortWeekday();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
 
   const timingText = (timing: ActivityTiming) => {
     if (timing.kind === "period") return t(`periods.${timing.period}`);

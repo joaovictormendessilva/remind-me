@@ -13,8 +13,13 @@ describe("settingsAdapter", () => {
       periodStarts: { morning: "05:00", afternoon: "13:00", evening: "19:00" },
       periodAlerts: { morning: "07:00", afternoon: "15:00", evening: "20:00" },
       pastDayClocks: [{ until: "2027-01-03", dayEnd: "00:00", periodStarts: defaultSettings.periodStarts }],
+      firstWeekday: 1,
     };
 
     expect(settingsAdapter.toSettings(settingsAdapter.toSettingRows(settings))).toEqual(settings);
+  });
+
+  it("keeps Sunday, saved as 0, as a chosen day", () => {
+    expect(settingsAdapter.toSettings([{ key: "firstWeekday", value: 0 }]).firstWeekday).toBe(0);
   });
 });

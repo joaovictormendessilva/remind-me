@@ -174,9 +174,9 @@ O passado nunca é reescrito por uma mudança de fato. Isso impede que o usuári
 
 Abre pela linha "Ver detalhes" no grupo Atividade da folha, em qualquer dia. São três telas, para a primeira ter sempre o mesmo tamanho, com poucos ou muitos registros.
 
-- **Resumo:** categoria, nome e a regra atual na pílula: horário e tolerância (ou o período), os dias ("Todo dia" ou os dias da semana na ordem do aparelho) e as datas ("Desde 01/12", "01/12 a 20/12" ou "Em 14/12" para a avulsa). Depois, os últimos 7 dias e duas linhas: "Todas as ocorrências" (com o total de registros) e "Alterações".
+- **Resumo:** categoria, nome e a regra atual na pílula: horário e tolerância (ou o período), os dias ("Todo dia" ou os dias da semana, a partir do primeiro dia escolhido em Configurações) e as datas ("Desde 01/12", "01/12 a 20/12" ou "Em 14/12" para a avulsa). Depois, os últimos 7 dias e duas linhas: "Todas as ocorrências" (com o total de registros) e "Alterações".
   - Os 7 dias terminam hoje. Numa atividade que já terminou, terminam no último dia dela.
-- **Todas as ocorrências:** agrupadas por semana, da mais recente para trás, começando no primeiro dia da semana do aparelho. Mostra 2 semanas e "Ver mais" acrescenta mais 2, até o início da atividade. Semanas sem nada gravado (antes de o app ser instalado) não aparecem e não contam para o "Ver mais".
+- **Todas as ocorrências:** agrupadas por semana, da mais recente para trás, começando no primeiro dia da semana escolhido em Configurações. Mostra 2 semanas e "Ver mais" acrescenta mais 2, até o início da atividade. Semanas sem nada gravado (antes de o app ser instalado) não aparecem e não contam para o "Ver mais".
 - **Cada dia** mostra o estado com os mesmos detalhes da tela Hoje (feita às, adiada, horário só desta, movida), o horário planejado daquele dia à direita e, quando for o caso, quando foi registrado: "Registrado em 14/12" se foi marcado num dia depois, ou "Registrado às 07:30" se o toque foi depois do horário informado. Dois registros no mesmo dia (um deles movido de outro dia) se separam pelo horário.
 - **Alterações:** as mudanças de fato, da mais recente para trás, cada uma com o dia em que passa a valer e "antes → depois". Por último, "Criada" com a data da criação e a regra que a atividade tinha ao ser criada. Só a tolerância mudar aparece como "Tolerância · 15 min → 5 min".
 
@@ -280,7 +280,7 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | --- | --- |
 | Rotina | Períodos do dia (começo e aviso de manhã, tarde e noite) |
 | Rotina | Meu dia termina às (padrão 00:00), na tela Períodos do dia |
-| Rotina | Primeiro dia da semana (segue o celular por padrão) |
+| Rotina | Primeiro dia da semana: Automático (igual ao celular), Domingo ou Segunda |
 | Geral | Idioma: Automático (idioma do celular), Português ou English |
 | Geral | Tema: Automático (tema do celular), Claro ou Escuro |
 | Organização | Categorias: criar, renomear, trocar cor e ícone, excluir |
@@ -288,6 +288,7 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Seus dados | Salvar uma cópia pela tela de compartilhamento do sistema (WhatsApp, Drive, e-mail) |
 | Seus dados | Restaurar uma cópia, que substitui o que está no app |
 
+- **Primeiro dia da semana:** muda a ordem dos dias em Hoje, no calendário, no resumo da semana, nas ocorrências e nos campos de data e de dias. As atividades e os lembretes não mudam.
 - **Cópia dos dados:** um arquivo JSON com tudo: categorias, atividades, histórico, alterações e configurações. O nome traz o dia, "Diem 2026-12-22.json", para achar o arquivo no seletor do celular. Ele não tem senha: quem recebe consegue ler.
 - **Restaurar uma cópia:** o usuário escolhe o arquivo no seletor do celular, e a cópia substitui tudo o que está no app.
   - Com atividades no app, uma confirmação mostra a data e a hora da cópia e avisa que o que foi registrado depois será perdido. Sem atividades (celular novo), restaura direto.
@@ -304,7 +305,7 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 - **Visão do mês:** grade com pontos nas cores das categorias que têm atividades em cada dia. Os dias não são pintados por cumprimento, sem verde ou vermelho.
   - Até 3 pontos por dia, na ordem do dia, um por categoria. Atividade sem categoria vira um ponto cinza.
   - Os pontos contam tudo o que aparece no dia, feito e pulado também. A ocorrência reagendada conta só no dia novo.
-  - Hoje fica em azul. A semana começa no dia do aparelho, e o mês tem de 4 a 6 linhas.
+  - Hoje fica em azul. A semana começa no dia escolhido em Configurações, e o mês tem de 4 a 6 linhas.
   - Sem legenda: as cores já aparecem nas categorias.
 - **Ao tocar num dia**, abre a tela Hoje nesse dia.
 

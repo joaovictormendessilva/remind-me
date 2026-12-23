@@ -4,14 +4,15 @@ import { View } from "react-native";
 
 import { ToggleCircle } from "@/shared/components/toggle-circle";
 import { anyDateOnWeekday, WeekdayIndex, weekdaysStartingOn } from "@/shared/utils/date-time";
-import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useFormatWeekdayLetter } from "@/shared/utils/use-format-weekday-letter";
 
 import type { ActivityFormValues } from "./activity-form-types";
 
+import { useFirstWeekday } from "../../model/settings/use-first-weekday";
+
 export function WeekdayField() {
   const { i18n } = useTranslation();
-  const { firstWeekday } = useDeviceCalendar();
+  const firstWeekday = useFirstWeekday();
   const { control, setValue } = useFormContext<ActivityFormValues>();
   const weekdays = useWatch({ control, name: "weekdays" });
   const formatWeekdayLetter = useFormatWeekdayLetter();

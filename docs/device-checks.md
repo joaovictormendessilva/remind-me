@@ -429,3 +429,17 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** 11:00 cannot be saved and shows "Escolha entre 12:05 e 23:55." After 20:00, a message says that the reminder moved to 21:00, and the alarm is at 21:00. Today uses 20:00 and yesterday still uses 18:00. With the day end at 03:00, the Today screen goes back to the day before, with its activities pending. Back at 00:00, they are not done again.
 
 **Last result:** 2026-12-23, emulator Android 17: as expected. The screens were also checked in the dark theme, in English, with the 12-hour clock and the font at 1.3×.
+
+## First day of the week
+
+**Checks:** the choice changes every place that shows a week, stays after a restart, and "Automático" follows the phone.
+
+1. In "Ajustes", choose "Segunda" in "Primeiro dia da semana". Look at Hoje, Calendário and Resumo.
+2. Open a new activity with "Alguns dias" and its start date. Open "Mudar de dia" and the occurrences of an activity.
+3. Close the app and open it again. Change a reminder in "Períodos do dia" and look at the choice again.
+4. Choose "Automático" and set the app to British English, whose week starts on Monday: `adb shell cmd locale set-app-locales com.joaovictor.planner --locales en-GB`. Open the app again.
+5. Repeat step 1 with the font at 1.3×.
+
+**Expected:** with "Segunda", every week goes from Monday to Sunday, and the summary covers the same seven days. The choice stays after the restart and after the reminder change. With "Automático", the week starts on Monday in British English and on Sunday in Brazilian Portuguese. The three options are not cut.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected, also with "Domingo" and in the dark theme.
