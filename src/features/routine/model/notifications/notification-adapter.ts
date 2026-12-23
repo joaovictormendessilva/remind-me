@@ -12,6 +12,8 @@ import { formatTime } from "@/shared/utils/date-time";
 import { reminderChannelId } from "./notification-constants";
 import type { NotificationPermission, NotificationTextParams, PlannedNotification, ScheduledNotification, ShownNotification } from "./notification-types";
 
+const exactDelivery = "alarmClock";
+
 type ToScheduledNotificationParams = NotificationTextParams & {
   exact: boolean;
   notification: PlannedNotification;
@@ -40,7 +42,7 @@ const requestToScheduledNotification = ({ identifier, content }: NotificationReq
   badge: content.badge ?? 0,
   title: content.title ?? "",
   body: content.body ?? "",
-  exact: content.data?.exact === true,
+  exact: content.data?.delivery === exactDelivery,
 });
 
 const toShownNotification = ({ request: { identifier, content } }: Notification): ShownNotification => ({
@@ -49,19 +51,26 @@ const toShownNotification = ({ request: { identifier, content } }: Notification)
   body: content.body ?? "",
 });
 
-const contentOf = ({ at, badge, title, body, exact }: ScheduledNotification): NotificationContentInput => ({
-  title,
-  body: body || null,
-  badge,
+const deliveryOf = ({ exact }: ScheduledNotification) => (exact ? exactDelivery : "bestEffort");
+
+const contentOf = (notification: ScheduledNotification): NotificationContentInput => ({
+  title: notification.title,
+  body: notification.body || null,
+  badge: notification.badge,
   sticky: true,
   autoDismiss: false,
-  data: { at: at.getTime(), exact },
+  data: { at: notification.at.getTime(), delivery: deliveryOf(notification) },
 });
 
 const toNotificationRequest = (notification: ScheduledNotification): NotificationRequestInput => ({
   identifier: notification.id,
   content: contentOf(notification),
-  trigger: { type: SchedulableTriggerInputTypes.DATE, date: notification.at, channelId: reminderChannelId },
+  trigger: {
+    type: SchedulableTriggerInputTypes.DATE,
+    date: notification.at,
+    channelId: reminderChannelId,
+    delivery: deliveryOf(notification),
+  },
 });
 
 const toShowNowRequest = (notification: ScheduledNotification): NotificationRequestInput => ({

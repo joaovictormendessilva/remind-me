@@ -51,9 +51,23 @@ describe("notificationAdapter, what goes to the system and comes back", () => {
   it("schedules it for its time, and it stays until the person removes it", () => {
     expect(notificationAdapter.toNotificationRequest(reminder)).toEqual({
       identifier: "meeting",
-      content: { title: "Meeting", body: "10:00", badge: 2, sticky: true, autoDismiss: false, data: { at: at.getTime(), exact: true } },
-      trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: reminderChannelId },
+      content: { title: "Meeting", body: "10:00", badge: 2, sticky: true, autoDismiss: false, data: { at: at.getTime(), delivery: "alarmClock" } },
+      trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: reminderChannelId, delivery: "alarmClock" },
     });
+  });
+
+  it("schedules it as best effort when exact alarms are off, and reads it back as not exact", () => {
+    const late = { ...reminder, exact: false };
+    const { content, trigger } = notificationAdapter.toNotificationRequest(late);
+
+    expect(trigger).toMatchObject({ delivery: "bestEffort" });
+    expect(notificationAdapter.requestToScheduledNotification(requestOf(content))).toEqual(late);
+  });
+
+  it("reads one scheduled before the alarm clock delivery as not exact, so it is scheduled again", () => {
+    const content = { title: "Meeting", body: "10:00", badge: 2, data: { at: at.getTime(), exact: true } };
+
+    expect(notificationAdapter.requestToScheduledNotification(requestOf(content)).exact).toBe(false);
   });
 
   it("shows it now with no sound and no date", () => {

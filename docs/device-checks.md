@@ -61,27 +61,40 @@ Checks that only work on a device or emulator, with no unit test to cover them. 
 **Checks:** with the exact alarm permission, a reminder shows at the planned second even in Doze. Without it, Android can delay it.
 
 1. Allow notifications. Check the exact alarm permission in the "Alarms & reminders" screen: `adb shell am start -a android.settings.REQUEST_SCHEDULE_EXACT_ALARM -d package:com.joaovictor.planner`.
-2. Schedule a reminder 2 minutes ahead and write down the planned time.
+2. Have a reminder more than 1 hour ahead and write down the planned time. Closer than that, Android refuses Doze because of the alarm clock ("Unable to go deep idle").
 3. Put the device in Doze:
    ```
    adb shell dumpsys battery unplug
    adb shell input keyevent KEYCODE_SLEEP
    adb shell dumpsys deviceidle force-idle
    ```
-4. Wait, checking every 10 seconds whether the reminder was shown: `adb shell dumpsys notification --noredact | grep "<reminder title>"`.
+4. Move the clock to 20 seconds before the reminder: `adb shell settings put global auto_time 0`, then `adb shell cmd alarm set-time <milliseconds>`. Wait and compare the `when` of the notification with the planned time: `adb shell dumpsys notification --noredact`.
 5. Leave Doze:
    ```
    adb shell dumpsys deviceidle unforce
    adb shell dumpsys battery reset
    adb shell input keyevent KEYCODE_WAKEUP
+   adb shell settings put global auto_time 1
    ```
 6. Repeat with the permission turned off.
 
-To see how Android scheduled the alarm: `adb shell dumpsys alarm | grep -A8 com.joaovictor.planner` (`exactAllowReason=permission` means an exact alarm).
+To see how Android scheduled the alarm: `adb shell dumpsys alarm | grep -A8 com.joaovictor.planner` (`exactAllowReason=permission` means an exact alarm, and `Alarm clock:` means the alarm clock delivery).
 
-**Expected:** with the permission, the reminder shows at the planned second. Without it, it can be late.
+**Expected:** with the permission, the device leaves Doze by itself before the reminder, and the reminder shows at the planned second. Without it, it can be late.
 
-**Last result:** 2026-12-12, emulator Android 17: with the permission 0 s; without it 90 s late.
+**Last result:** 2026-12-23, emulator Android 17: with the alarm clock delivery, planned 18:30:00, shown 18:30:00.04. On 2026-12-12, without the permission, 90 s late.
+
+## Reminders may be late
+
+**Checks:** the Today screen says when exact alarms are off, and turning them on schedules every reminder again as an alarm clock.
+
+1. Allow notifications and turn exact alarms off: `adb shell appops set --uid com.joaovictor.planner SCHEDULE_EXACT_ALARM deny`.
+2. Open the app with at least one activity. Count the alarm clocks: `adb shell dumpsys alarm | grep -A9 "RTC_WAKEUP.*com.joaovictor.planner" | grep -c "Alarm clock:"`.
+3. Tap "Ativar", turn on the switch and go back. Count again.
+
+**Expected:** step 2 shows "Lembretes podem atrasar · Ativar" and 0 alarm clocks. After step 3 the notice is gone and all the reminders are alarm clocks.
+
+**Last result:** 2026-12-23, emulator Android 17: 0 alarm clocks before, 64 of 64 after.
 
 ## Reminder after a timezone change
 
