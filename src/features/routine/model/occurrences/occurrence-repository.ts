@@ -55,11 +55,7 @@ type InsertManyParams = {
   tx: DbTransaction;
 };
 
-type RemoveAllParams = {
-  tx: DbTransaction;
-};
-
-type WaitForLinksParams = {
+type TransactionParams = {
   tx: DbTransaction;
 };
 
@@ -117,9 +113,9 @@ const removeInTransaction = ({ id, tx }: RemoveInTransactionParams) => tx.delete
 const removeByActivity = ({ activityId, tx }: RemoveByActivityParams) =>
   tx.delete(occurrences).where(eq(occurrences.activityId, activityId)).run();
 
-const removeAll = ({ tx }: RemoveAllParams) => tx.delete(occurrences).run();
+const removeAll = ({ tx }: TransactionParams) => tx.delete(occurrences).run();
 
-const waitForLinks = ({ tx }: WaitForLinksParams) => tx.run(sql`PRAGMA defer_foreign_keys = ON`);
+const waitForLinks = ({ tx }: TransactionParams) => tx.run(sql`PRAGMA defer_foreign_keys = ON`);
 
 const markNotDone = ({ ids, tx }: MarkNotDoneParams) => {
   if (ids.length === 0) return;

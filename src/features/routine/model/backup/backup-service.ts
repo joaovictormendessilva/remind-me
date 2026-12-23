@@ -53,7 +53,7 @@ const restore = async ({ backup, now }: RestoreBackupParams) => {
     settingsRepository.insertMany({ rows: settings, tx });
   });
 
-  await occurrenceService.writePastDays({ now });
+  await occurrenceService.writePastDays({ now }).catch((error: Error) => console.warn("write past days", error));
 };
 
 export const backupService = {
