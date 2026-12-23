@@ -252,6 +252,13 @@ activity_changes                            → the change log, one row per chan
 
 **A copy of the data** (`model/backup/`) is one JSON file: `app`, `version`, `createdAt` and `data`, with every row of every table, in the shape the schemas give. A new table must be added to `BackupData`. A change that an older app cannot read must raise `backupVersion`. The file is written to the cache folder and handed to the system share sheet, so the app needs no storage permission. The folder is emptied before each new copy, not after sharing, because the app that receives the file may still be reading it.
 
+Restoring replaces every row in one transaction, so a failure leaves the data as it was. Two details of that transaction:
+
+- **Links are checked at the end** (`PRAGMA defer_foreign_keys`), because `rescheduled_from_id` can point to a row that is inserted later.
+- **Occurrences are inserted 500 at a time.** SQLite accepts 32,766 values per statement, about 1,900 occurrences, and ten daily activities pass that in six months.
+
+After it, `writePastDays` fills the days between the copy and today.
+
 **Past days are written, today and later are calculated.** A day that has ended is written to `occurrences` with its final state, using the rule that was in force. Today and the future are calculated from the current rule, and a row is written only when the user acts (confirm, skip, postpone, edit, reschedule, done early).
 
 - **When past days are written:** on app open and before any rule change (activity, periods, day end), every day from `frozen_until` + 1 to yesterday. An occurrence with no row yet is written as `not_done`, and `frozen_until` moves to yesterday. No nightly job is needed, which mobile systems do not run reliably.

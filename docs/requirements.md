@@ -278,6 +278,10 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
 | Seus dados | Restaurar uma cópia, que substitui o que está no app |
 
 - **Cópia dos dados:** um arquivo JSON com tudo: categorias, atividades, histórico, alterações e configurações. O nome traz o dia, "Diem 2026-12-22.json", para achar o arquivo no seletor do celular. Ele não tem senha: quem recebe consegue ler.
+- **Restaurar uma cópia:** o usuário escolhe o arquivo no seletor do celular, e a cópia substitui tudo o que está no app.
+  - Com atividades no app, uma confirmação mostra a data e a hora da cópia e avisa que o que foi registrado depois será perdido. Sem atividades (celular novo), restaura direto.
+  - Os dias entre a cópia e hoje entram como não realizados, e os lembretes são recalculados.
+  - Um arquivo que não é uma cópia, ou de uma versão mais nova do app, mostra um aviso e não muda nada. Se a restauração falhar no meio, os dados continuam como estavam.
 - **Planilha:** CSV das ocorrências, para abrir em planilha. Não serve como cópia.
 - **Tema:** segue o celular por padrão ("Automático"), e o usuário pode fixar "Claro" ou "Escuro" em Configurações. A escolha fica salva com as outras configurações.
 - Ficam fora da primeira versão: sons personalizados e widgets.

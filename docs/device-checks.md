@@ -374,3 +374,16 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** the share sheet shows "Diem <date>.json", both times. Every table has the same rows in the file and in the database. The picker shows the file in the recent files.
 
 **Last result:** 2026-12-22, emulator Android 17: as expected, with 5 categories, 30 activities, 194 occurrences, 1 change and 2 settings.
+
+## Restore a copy of the data
+
+**Checks:** a copy brings everything back, a wrong file changes nothing, and a failure in the middle leaves the data as it was.
+
+1. Save a copy and read the file, as in the check above. From it, make: a file that is not a copy (`{"hello":1}`), one with `version` 2, one with the same occurrence twice, one whose `rescheduledFromId` does not exist, one from two days ago with fewer activities, one with more than 3,000 occurrences, and one with no activities.
+2. Push them to `/sdcard/Download`. A file pushed with adb only shows in the recent files after `adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/<name>.json`.
+3. In "Ajustes", tap "Restaurar uma cópia" and pick each one. Copy the database before and after each time, and compare the tables.
+4. After the file with no activities, pick the first copy.
+
+**Expected:** the first two show their message, with no confirmation. The next two show the confirmation with the date of the copy, then "Não deu para restaurar", and every table is the same as before. The older copy shows only its activities, the days after it are written as not done, and the reminders are only from its activities. The large copy has every row. With no activities in the app, the copy is restored without a confirmation, and every table is the same as in the original data.
+
+**Last result:** 2026-12-22, emulator Android 17: as expected, with 3,800 occurrences in the large copy.
