@@ -1,4 +1,4 @@
-import { clockTimeBefore, isOffsetOutdated, monthWeeks, wallClockOf } from "./date-time";
+import { addMonths, anyDateOnWeekday, clockTimeBefore, isOffsetOutdated, isSameYearMonth, monthWeeks, wallClockOf, weekdaysStartingOn } from "./date-time";
 
 const momentWithOffset = (iso: string, offsetMinutes: number) => Object.assign(new Date(iso), { getTimezoneOffset: () => offsetMinutes });
 
@@ -97,5 +97,41 @@ describe("monthWeeks, the weeks of a month in the calendar", () => {
 
     expect(weeks).toHaveLength(6);
     expect(weeks[5]).toEqual([null, null, null, null, null, null, null]);
+  });
+});
+
+describe("addMonths, from December 2026", () => {
+  const december = { year: 2026, month: 12 };
+
+  it("goes to January 2027 with the next month", () => {
+    expect(addMonths({ month: december, amount: 1 })).toEqual({ year: 2027, month: 1 });
+  });
+
+  it("goes back to November 2026 with the previous month", () => {
+    expect(addMonths({ month: december, amount: -1 })).toEqual({ year: 2026, month: 11 });
+  });
+
+  it("goes back from January 2027 to December 2026", () => {
+    expect(addMonths({ month: { year: 2027, month: 1 }, amount: -1 })).toEqual(december);
+  });
+});
+
+describe("isSameYearMonth, with December 2026", () => {
+  const december = { year: 2026, month: 12 };
+
+  it("is the same month only when the month and the year match", () => {
+    expect(isSameYearMonth(december, { year: 2026, month: 12 })).toBe(true);
+    expect(isSameYearMonth(december, { year: 2025, month: 12 })).toBe(false);
+    expect(isSameYearMonth(december, { year: 2026, month: 11 })).toBe(false);
+  });
+});
+
+describe("the weekdays, with 0 for Sunday", () => {
+  it("gives a date on each weekday, to write its name", () => {
+    expect(([0, 1, 2, 3, 4, 5, 6] as const).map((weekday) => anyDateOnWeekday(weekday).getDay())).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("starts on Monday and ends on Sunday when the week starts on Monday", () => {
+    expect(weekdaysStartingOn(1)).toEqual([1, 2, 3, 4, 5, 6, 0]);
   });
 });
