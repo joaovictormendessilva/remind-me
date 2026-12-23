@@ -4,8 +4,10 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Appearance, View } from "react-native";
 
+import { ActionPill } from "@/shared/components/action-pill";
 import { Button } from "@/shared/components/button";
 import { Card } from "@/shared/components/card";
+import { CheckCircle } from "@/shared/components/check-circle";
 import { Chip } from "@/shared/components/chip";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { DatePicker } from "@/shared/components/date-picker";
@@ -250,7 +252,7 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
 
         <View className="gap-3">
           <Text variant="small" color="text-muted">
-            SectionCard · com e sem explicação
+            SectionCard · simples, com explicação e com ação
           </Text>
           <SectionCard label="Organização">
             <ListRow title="Categorias" icon="tag" onPress={noop} />
@@ -258,6 +260,17 @@ function Catalog({ snackbarPosition, onSnackbarPositionChange }: CatalogProps) {
           <SectionCard label="Por período" hint="no horário, do que foi planejado">
             <ListRow title="Manhã" icon="sun" value="11 de 14" />
           </SectionCard>
+          <SectionCard label="2 atividades" action={{ label: "Selecionar todas", onPress: noop }}>
+            <ListRow title="Lavar roupa" leading={<CheckCircle checked />} hasChevron={false} checked onPress={noop} />
+            <ListRow title="Faxina" leading={<CheckCircle checked={false} />} hasChevron={false} checked={false} onPress={noop} />
+          </SectionCard>
+        </View>
+
+        <View className="gap-3">
+          <Text variant="small" color="text-muted">
+            ActionPill · aviso com uma ação
+          </Text>
+          <ActionPill icon="tag" text="4 atividades sem categoria" actionLabel="Organizar" onPress={noop} />
         </View>
 
         <View className="gap-3">

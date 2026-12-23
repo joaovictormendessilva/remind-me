@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +8,7 @@ import { WeekCountsCard } from "@/features/routine/components/dashboard/week-cou
 import { WeekHeader } from "@/features/routine/components/dashboard/week-header";
 import { WeekPeriodsCard } from "@/features/routine/components/dashboard/week-periods-card";
 import { WeekRingCard } from "@/features/routine/components/dashboard/week-ring-card";
+import { activityRules } from "@/features/routine/model/activities/activity-rules";
 import { useActivities } from "@/features/routine/model/activities/use-activities";
 import { useCategories } from "@/features/routine/model/categories/use-categories";
 import { useOccurrencesBetween } from "@/features/routine/model/occurrences/use-occurrences-between";
@@ -16,9 +18,11 @@ import type { AppDay } from "@/features/routine/model/settings/settings-types";
 import { useFrozenUntil } from "@/features/routine/model/settings/use-frozen-until";
 import { useSettings } from "@/features/routine/model/settings/use-settings";
 import { weekSummaryRules } from "@/features/routine/model/week-summary/week-summary-rules";
+import { ActionPill } from "@/shared/components/action-pill";
 import { BackgroundBubbles } from "@/shared/components/background-bubbles";
 import { EmptyState } from "@/shared/components/empty-state";
 import { Screen } from "@/shared/components/screen";
+import { routes } from "@/shared/constants/routes";
 import { addDays, daysPerWeek, weekOf } from "@/shared/utils/date-time";
 import { useDeviceCalendar } from "@/shared/utils/use-device-calendar";
 import { useNow } from "@/shared/utils/use-now";
@@ -39,6 +43,7 @@ export default function DashboardScreen() {
   const summary = weekSummaryRules.weekSummary({ frozenUntil, now, dayEnd, periodStarts, activities, occurrences, days: week });
   const categoryCounts = weekSummaryRules.categoryCounts({ summary, categories });
   const activityCounts = weekSummaryRules.activityCounts({ summary, dayEnd, periodStarts });
+  const noCategoryCount = activityRules.countInCategory({ activities, categoryId: null });
   const hasNext = !week.includes(today);
 
   return (
@@ -50,6 +55,14 @@ export default function DashboardScreen() {
         onPrevious={() => setChosenDay(addDays(week[0], -daysPerWeek))}
         onNext={() => setChosenDay(addDays(week[0], daysPerWeek))}
       />
+      {noCategoryCount > 0 && (
+        <ActionPill
+          icon="tag"
+          text={t("organize.notice", { count: noCategoryCount })}
+          actionLabel={t("organize.open")}
+          onPress={() => router.push(routes.organize)}
+        />
+      )}
       {summary.counted + summary.skipped.length > 0 ? (
         <>
           <WeekRingCard week={week} today={today} done={summary.done} counted={summary.counted} dayMarks={summary.dayMarks} />

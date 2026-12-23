@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { db, type DbTransaction } from "@/shared/db/db-client";
 
@@ -12,6 +12,11 @@ type MoveCategoryParams = {
   fromId: string;
   toId: string | null;
   tx: DbTransaction;
+};
+
+type SetCategoryParams = {
+  ids: string[];
+  categoryId: string | null;
 };
 
 type UpdateInTransactionParams = {
@@ -47,6 +52,9 @@ const updateInTransaction = ({ row, tx }: UpdateInTransactionParams) =>
 const moveCategory = ({ fromId, toId, tx }: MoveCategoryParams) =>
   tx.update(activities).set({ categoryId: toId }).where(eq(activities.categoryId, fromId)).run();
 
+const setCategory = ({ ids, categoryId }: SetCategoryParams) =>
+  db.update(activities).set({ categoryId }).where(inArray(activities.id, ids));
+
 const insertMany = ({ rows, tx }: InsertManyParams) => {
   if (rows.length === 0) return;
 
@@ -64,6 +72,7 @@ export const activityRepository = {
   update,
   updateInTransaction,
   moveCategory,
+  setCategory,
   remove,
   insertMany,
   removeAll,

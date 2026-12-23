@@ -4,6 +4,7 @@ export const routes = {
   today: "/",
   calendar: "/calendar",
   dashboard: "/dashboard",
+  organize: "/dashboard/organize",
   settings: "/settings",
   newActivity: "/activity/new",
   activityDetails: "/activity/[id]",

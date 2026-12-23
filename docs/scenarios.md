@@ -189,6 +189,9 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 **43. Exclui "Saúde", que tem 8 atividades.**
 → O app pergunta uma vez para qual categoria mover todas. ✅
 
+**46. Em 20/12 exclui "Casa" e deixa as 4 atividades dela sem categoria. Uma delas, "Natação", já tinha sido encerrada em 12/12.**
+→ O Resumo mostra "4 atividades sem categoria · Organizar". Ela marca "Lavar roupa" e "Faxina" e move as duas para "Pessoal". O "Por categoria" de 13 a 19/12 passa a contar "Lavar roupa" em "Pessoal". "Natação" também está na lista e pode ganhar uma categoria. ✅
+
 ## Avisar antes
 
 **44. Tem "Reunião" às 10:00 de terça, 22/12, e quer ser avisada 5 min antes.**

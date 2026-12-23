@@ -45,7 +45,7 @@ export function Screen({ scroll = true, hasTabBar = false, className = "", scrol
           content
         )}
         {footer && (
-          <FloatingFooter className="px-5" onHeightChange={setFooterHeight}>
+          <FloatingFooter className="px-5" bottomSpace={hasTabBar ? floatingTabBarHeight : 0} onHeightChange={setFooterHeight}>
             {footer}
           </FloatingFooter>
         )}

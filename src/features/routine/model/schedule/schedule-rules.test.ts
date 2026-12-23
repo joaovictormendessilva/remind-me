@@ -148,6 +148,37 @@ describe("scheduleRules.lastDayOf", () => {
   });
 });
 
+describe("scheduleRules.endedDayOf, on Saturday Dec 5", () => {
+  const today = "2026-12-05";
+  const swimming = (endOn: AppDay | null, endedOn: AppDay | null): Activity => ({
+    id: "swimming",
+    name: "Swimming",
+    categoryId: null,
+    timing: { kind: "period", period: "morning" },
+    repeat: { kind: "daily", startOn: "2026-12-01", endOn },
+    reminder: { minutesBefore: 0 },
+    createdAt: "2026-12-01T10:00:00.000Z",
+    endedOn,
+  });
+
+  it("no end: still going", () => {
+    expect(scheduleRules.endedDayOf({ activity: swimming(null, null), today })).toBeNull();
+  });
+
+  it("ended by the person today: ended on Dec 5", () => {
+    expect(scheduleRules.endedDayOf({ activity: swimming(null, "2026-12-05"), today })).toBe("2026-12-05");
+  });
+
+  it("planned until yesterday: ended on Dec 4", () => {
+    expect(scheduleRules.endedDayOf({ activity: swimming("2026-12-04", null), today })).toBe("2026-12-04");
+  });
+
+  it("planned until today or later: still going", () => {
+    expect(scheduleRules.endedDayOf({ activity: swimming("2026-12-05", null), today })).toBeNull();
+    expect(scheduleRules.endedDayOf({ activity: swimming("2026-12-20", null), today })).toBeNull();
+  });
+});
+
 describe("scheduleRules.periodOf, with the default periods", () => {
   const periodStarts = defaultPeriodStarts;
   const atTime = (time: string) => ({ kind: "time", time, toleranceMinutes: 15 }) as const;

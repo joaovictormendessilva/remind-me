@@ -27,6 +27,11 @@ type EditParams = ActivityAtParams & {
   changes: NewActivityParams;
 };
 
+type MoveToCategoryParams = {
+  activityIds: string[];
+  categoryId: string | null;
+};
+
 type UndoEndParams = ActivityParams & {
   moves: MovePastEnd[];
 };
@@ -122,6 +127,10 @@ const undoEnd = async ({ activity, moves }: UndoEndParams) => {
   return reopened;
 };
 
+const moveToCategory = async ({ activityIds, categoryId }: MoveToCategoryParams) => {
+  await activityRepository.setCategory({ ids: activityIds, categoryId });
+};
+
 const recordCount = async ({ activity }: ActivityParams) =>
   activityRules.recordCount(activity, await occurrencesOf({ activity }));
 
@@ -148,6 +157,7 @@ export const activityService = {
   edit,
   end,
   undoEnd,
+  moveToCategory,
   recordCount,
   remove,
 };

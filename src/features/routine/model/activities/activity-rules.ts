@@ -61,7 +61,13 @@ export type ActivityAction = "edit" | "duplicate" | "end" | "delete";
 
 export type CountInCategoryParams = {
   activities: Activity[];
-  categoryId: string;
+  categoryId: string | null;
+};
+
+export type WithoutCategoryParams = Omit<Clock, "now"> & {
+  activities: Activity[];
+  today: AppDay;
+  periodStarts: PeriodStarts;
 };
 
 const recordStatuses: Occurrence["status"][] = ["done", "skipped", "notDone"];
@@ -204,6 +210,18 @@ const actionsFor = (params: ActivityTodayParams): ActivityAction[] => {
 const countInCategory = ({ activities, categoryId }: CountInCategoryParams) =>
   activities.filter((activity) => activity.categoryId === categoryId).length;
 
+const withoutCategory = ({ activities, today, dayEnd, periodStarts }: WithoutCategoryParams) => {
+  const endedOrder = (activity: Activity) => (scheduleRules.endedDayOf({ activity, today }) ? 1 : 0);
+  const orderOf = ({ timing }: Activity) => scheduleRules.startOrder({ timing, dayEnd, periodStarts });
+
+  return activities
+    .filter(({ categoryId }) => categoryId === null)
+    .sort(
+      (first, second) =>
+        endedOrder(first) - endedOrder(second) || orderOf(first) - orderOf(second) || first.name.localeCompare(second.name),
+    );
+};
+
 export const activityRules = {
   actionsFor,
   canEdit,
@@ -215,4 +233,5 @@ export const activityRules = {
   recordCount,
   canDeleteOnce,
   countInCategory,
+  withoutCategory,
 };

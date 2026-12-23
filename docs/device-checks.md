@@ -325,6 +325,21 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 
 **Last result:** 2026-12-19, emulator Android 17, with the test data: as expected. The current week showed "4 de 114", with the periods at 0 of 9, 1 of 27 and 2 of 78, and dark mode was readable. On 2026-12-20, light mode: the week of Dec 13 to 19 showed "Semana completa" and "4 de 134", an October week showed "Nenhuma atividade nesta semana", and the English title showed "Oct 18 – Oct 24". On 2026-12-22, with an example week of 18 done out of 21: Saúde 12 of 13, a 20-letter name 1 of 2, Trabalho 4 of 5 and "Sem categoria" 1 of 1, with no row for Casa. On 2026-12-23, the same example week: Caminhar 6 of 7 with Monday hollow, Remédio 6 of 6 with a dash on Tuesday, and Inglês opened its details. With the test data, font 1.3 and dark mode, a 55-letter name wrapped in 3 lines without moving the count.
 
+## Organize activities with no category
+
+**Checks:** the notice on the summary tab, the batch change of category, the undo, and the return to the summary when none is left.
+
+1. In "Ajustes", open "Categorias", delete a category with 4 activities, one of them ended, and choose "Sem categoria".
+2. Open "Resumo" and tap "4 atividades sem categoria · Organizar".
+3. Mark two activities, tap "Mover 2 atividades" and choose a category. Tap "Desfazer".
+4. Tap "Selecionar todas", then "Mover 4 atividades", then "Nova categoria". Close the sheet, open it again and save a new category.
+5. Tap "Desfazer" on the summary.
+6. Repeat with 30 activities, a 55-letter name, font 1.3 (`adb shell settings put system font_scale 1.3`) and dark mode.
+
+**Expected:** the button is off with nothing marked, and says how many will move. The moved ones leave the list, and the others stay. Closing the sheet keeps the marks. Moving the last one goes back to the summary, with no notice, and the message still has "Desfazer". Undo brings them back to the list, and the notice comes back. The ended activity is the last one, with "Encerrada em 12/12". No row is written in `activity_changes`. If the change cannot be saved, "Não deu para mover. Tente de novo." shows and the marks stay.
+
+**Last result:** 2026-12-23, emulator Android 17: as expected, with the failure forced in the code. In the development build, the notice stays on the summary for about half a second after the return.
+
 ## Done time after a timezone change
 
 **Checks:** a done activity keeps the time of the place where it was marked, and the week counts stay the same.

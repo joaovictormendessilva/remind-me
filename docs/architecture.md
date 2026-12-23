@@ -62,7 +62,10 @@ src/
 │   │   ├── _layout.tsx
 │   │   ├── index.tsx              → Today
 │   │   ├── calendar.tsx
-│   │   ├── dashboard.tsx
+│   │   ├── dashboard/             → stack inside the tab, the tab bar stays
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   └── organize.tsx       → activities with no category
 │   │   └── settings/              → stack inside the tab, the tab bar stays
 │   │       ├── _layout.tsx
 │   │       ├── index.tsx
@@ -337,7 +340,7 @@ What a person sees on iOS and on Android must be the same:
 ### Building blocks
 
 - **Tokens:** see [Theme and tokens](#theme-and-tokens).
-- **Card titles:** a titled card uses `SectionCard`, with the title inside, small and muted, and an optional hint on the right. A card goes without a title only when the screen title or the button right above already names it (Categorias, Alterações, "Mais opções"). The period cards on the Today screen and the week ring have their own look.
+- **Card titles:** a titled card uses `SectionCard`, with the title inside, small and muted, and an optional hint or action on the right. A card goes without a title only when the screen title or the button right above already names it (Categorias, Alterações, "Mais opções"). The period cards on the Today screen and the week ring have their own look.
 - **Base components** in `shared/components/` are the only way to build screens: no loose colors, sizes or spacings in feature code.
 - **Catalog:** `src/app/(dev)/catalog.tsx` shows every component in every state, on the real device and theme. It is reachable only in development builds.
 - The visual direction is based on reference apps kept locally in `references/` (not versioned).

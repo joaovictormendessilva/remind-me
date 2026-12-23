@@ -404,7 +404,49 @@ describe("activityRules.countInCategory", () => {
     expect(activityRules.countInCategory({ activities: [noCategory], categoryId: "health" })).toBe(0);
   });
 
+  it("with no category asked: counts only the ones without one", () => {
+    expect(activityRules.countInCategory({ activities: [medicine, noCategory, study], categoryId: null })).toBe(1);
+  });
+
   it("a category nobody uses has 0", () => {
     expect(activityRules.countInCategory({ activities: [medicine, study], categoryId: "home" })).toBe(0);
+  });
+});
+
+describe("activityRules.withoutCategory", () => {
+  const free = (changes: Partial<Activity>): Activity => ({
+    ...medicine,
+    categoryId: null,
+    repeat: { kind: "daily", startOn: "2026-12-01", endOn: null },
+    ...changes,
+  });
+  const at = (time: ClockTime): Activity["timing"] => ({ kind: "time", time, toleranceMinutes: 0 });
+  const namesOf = (activities: Activity[]) =>
+    activityRules
+      .withoutCategory({ activities, today: saturday, dayEnd: base.dayEnd, periodStarts: defaultPeriodStarts })
+      .map(({ name }) => name);
+
+  it("Medicine in Health and Laundry with no category: only Laundry is listed", () => {
+    expect(namesOf([medicine, free({ name: "Laundry" })])).toEqual(["Laundry"]);
+  });
+
+  it("Cleaning at 14:00, Laundry at 10:00: in the order of the time", () => {
+    expect(namesOf([free({ name: "Cleaning", timing: at("14:00") }), free({ name: "Laundry", timing: at("10:00") })])).toEqual([
+      "Laundry",
+      "Cleaning",
+    ]);
+  });
+
+  it("two at 10:00: in the order of the name", () => {
+    expect(namesOf([free({ name: "Laundry", timing: at("10:00") }), free({ name: "Cleaning", timing: at("10:00") })])).toEqual([
+      "Cleaning",
+      "Laundry",
+    ]);
+  });
+
+  it("Swimming at 07:00, ended on Friday Dec 4: listed after the ones still going", () => {
+    const swimming = free({ name: "Swimming", timing: at("07:00"), endedOn: "2026-12-04" });
+
+    expect(namesOf([swimming, free({ name: "Laundry", timing: at("10:00") })])).toEqual(["Laundry", "Swimming"]);
   });
 });

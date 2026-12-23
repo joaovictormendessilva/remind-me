@@ -12,6 +12,7 @@ type ListRowProps = {
   value?: string;
   hasChevron?: boolean;
   disabled?: boolean;
+  checked?: boolean;
   onPress?: () => void;
 };
 
@@ -23,6 +24,7 @@ export function ListRow({
   value,
   hasChevron = true,
   disabled = false,
+  checked,
   onPress,
 }: ListRowProps) {
   const className = "-mx-2 min-h-12 flex-row items-center gap-3 rounded-md px-2 py-2";
@@ -54,8 +56,8 @@ export function ListRow({
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityRole={checked === undefined ? "button" : "checkbox"}
+      accessibilityState={{ disabled, checked }}
       disabled={disabled}
       onPress={onPress}
       className={`${className} active:bg-pressed ${disabled ? "opacity-50" : ""}`}

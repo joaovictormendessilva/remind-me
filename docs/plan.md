@@ -94,7 +94,7 @@ The rules found while using the screens, as pure functions with tests.
 - Week view: done out of planned, day marks, on time, late, not done, skipped, and each period. ✅
 - By category, with counts. ✅
 - By activity, with a mark for each day: a list that opens the activity details. ✅
-- "Atividades sem categoria · Organizar" and the batch recategorization screen.
+- "Atividades sem categoria · Organizar" and the batch recategorization screen. ✅
 
 ## Visual identity
 

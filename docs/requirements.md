@@ -184,7 +184,9 @@ O app vem com cinco categorias pré-cadastradas, e o usuário pode criar mais: S
 - **Cores:** vêm de uma paleta curada de 8 a 10 cores suaves, cada uma com versão clara e escura. Não há seletor livre de cor, para o visual continuar consistente.
 - **Excluir uma categoria com atividades:** o app pergunta uma única vez para qual categoria mover todas (ex.: "Saúde tem 8 atividades. Mover todas para:"). "Sem categoria" aparece como última opção.
 - **Sem categoria** é só um estado de transição: não aparece no cadastro.
-- Quando houver atividades sem categoria, o dashboard mostra "3 atividades sem categoria · Organizar", que leva a uma tela de recategorização em lote.
+- Quando houver atividades sem categoria, o dashboard mostra "3 atividades sem categoria · Organizar" no topo, em qualquer semana. O aviso some quando não sobra nenhuma.
+- **Organizar** abre a lista delas, na ordem do horário, com as encerradas no fim. A pessoa marca uma, várias ou todas, e escolhe a categoria, ou cria uma nova ali mesmo. Dá para desfazer na mensagem que aparece depois. Ao mover a última, o app volta para o dashboard.
+- A troca vale também para as semanas que passaram, e não entra em "Alterações": a categoria não é um fato do dia, como o horário. As encerradas entram na lista porque não podem mais ser editadas.
 - Excluir uma categoria nunca exclui as atividades dela.
 
 **Ícones:** cada categoria tem cor e ícone. Os ícones do app todo vêm de uma única família, **Lucide**, sem misturar bibliotecas.

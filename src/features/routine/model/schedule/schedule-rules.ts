@@ -40,6 +40,11 @@ export type HappensOnParams = {
   day: AppDay;
 };
 
+export type EndedDayOfParams = {
+  activity: Activity;
+  today: AppDay;
+};
+
 export type IsAfterEndParams = {
   activity: Activity;
   occurrence: Occurrence;
@@ -162,6 +167,13 @@ const lastDayOf = (activity: Activity): AppDay | null => {
   if (plannedEnd === null) return activity.endedOn;
 
   return plannedEnd < activity.endedOn ? plannedEnd : activity.endedOn;
+};
+
+const endedDayOf = ({ activity, today }: EndedDayOfParams): AppDay | null => {
+  const lastDay = lastDayOf(activity);
+  const isEnded = activity.endedOn !== null || (lastDay !== null && lastDay < today);
+
+  return isEnded ? lastDay : null;
 };
 
 const periodOf = ({ timing, dayEnd, periodStarts }: DayClockParams): Period => {
@@ -352,6 +364,7 @@ export const scheduleRules = {
   happensOn,
   isAfterEnd,
   lastDayOf,
+  endedDayOf,
   periodOf,
   startMinute,
   startOrder,
