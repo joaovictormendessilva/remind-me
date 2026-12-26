@@ -209,16 +209,16 @@ describe("notificationRules.plannedNotifications, a meeting at 10:00 that remind
   it("reminds at 09:55, and still says the meeting is at 10:00 in 5 min", () => {
     const [first] = plan({ activities: [meeting] });
 
-    expect(summary([first!])).toEqual(["15/12 09:55 meeting (0)"]);
+    expect(summary([first!])).toEqual(["15/12 09:55 meeting (1)"]);
     expect(first?.content).toEqual({ kind: "activity", activityName: "meeting", time: "10:00", minutesBefore: 5 });
   });
 
-  it("does not count the meeting on the app icon at 09:55, because its time did not come yet", () => {
-    expect(summary(plan({ activities: [medicine, meeting] })).slice(0, 2)).toEqual(["15/12 08:00 medicine (1)", "15/12 09:55 meeting (1)"]);
+  it("counts the meeting on the app icon from 09:55, together with the open medicine", () => {
+    expect(summary(plan({ activities: [medicine, meeting] })).slice(0, 2)).toEqual(["15/12 08:00 medicine (1)", "15/12 09:55 meeting (2)"]);
   });
 
   it("plans nothing today at 09:56, because the early reminder already came", () => {
-    expect(summary(plan({ activities: [meeting], now: clock("2026-12-15", "09:56") }))[0]).toBe("16/12 09:55 meeting (0)");
+    expect(summary(plan({ activities: [meeting], now: clock("2026-12-15", "09:56") }))[0]).toBe("16/12 09:55 meeting (1)");
   });
 
   it("keeps the period reminder at 08:00, even if the activity asks to remind early", () => {
@@ -482,10 +482,11 @@ describe("notificationRules.badge, the number on the app icon on Tuesday Dec 15"
     expect(badge({ activities: [desk, papers] })).toBe(2);
   });
 
-  it("does not count a 10:00 meeting at 09:56, even after its early reminder came", () => {
+  it("counts a 10:00 meeting from its early reminder at 09:55, and not at 09:54", () => {
     const meeting = { ...activity("meeting", atTime("10:00")), reminder: { minutesBefore: 5 } };
 
-    expect(badge({ activities: [meeting], now: clock("2026-12-15", "09:56") })).toBe(0);
+    expect(badge({ activities: [meeting], now: clock("2026-12-15", "09:54") })).toBe(0);
+    expect(badge({ activities: [meeting], now: clock("2026-12-15", "09:55") })).toBe(1);
   });
 
   it("does not count yesterday's open activities on Wednesday morning", () => {

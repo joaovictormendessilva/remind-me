@@ -52,7 +52,6 @@ type NotificationsOfParams = {
 
 type Reminder = {
   entry: DayEntry;
-  at: Date;
   notifyAt: Date;
 };
 
@@ -71,7 +70,7 @@ const dayReminders = ({ day, now, activities, occurrences, settings, frozenUntil
       const at = scheduleRules.momentOf({ day, time, dayEnd });
       const minutesBefore = timing.kind === "time" ? activity.reminder.minutesBefore : 0;
 
-      return { entry, at, notifyAt: new Date(at.getTime() - minutesBefore * 60 * 1000) };
+      return { entry, notifyAt: new Date(at.getTime() - minutesBefore * 60 * 1000) };
     });
 };
 
@@ -84,8 +83,8 @@ const notificationsOf = ({ day, reminders, badgeAt }: NotificationsOfParams): Pl
 
     return [{
       id: `period:${day}:${period}`,
-      at: first.at,
-      badge: badgeAt(first.at),
+      at: first.notifyAt,
+      badge: badgeAt(first.notifyAt),
       content: { kind: "period", period, activityNames: inPeriod.map(({ entry }) => entry.activity.name) },
     }];
   });
@@ -106,7 +105,7 @@ const notificationsOf = ({ day, reminders, badgeAt }: NotificationsOfParams): Pl
   return [...periodNotifications, ...activityNotifications];
 };
 
-const countUpTo = (reminders: Reminder[]) => (at: Date) => reminders.filter((reminder) => reminder.at <= at).length;
+const countUpTo = (reminders: Reminder[]) => (at: Date) => reminders.filter(({ notifyAt }) => notifyAt <= at).length;
 
 const dayPlan = (params: DayPlanParams): PlannedNotification[] => {
   const { day, now } = params;

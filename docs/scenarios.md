@@ -198,7 +198,7 @@ As regras dos [requisitos](requirements.md), mais as decisões registradas no fi
 ## Avisar antes
 
 **44. Tem "Reunião" às 10:00 de terça, 22/12, e quer ser avisada 5 min antes.**
-→ Em "Mais opções", escolhe Avisar 5 min. O lembrete chega às 09:55: "Reunião · 10:00 (em 5 min)". Ela confirma às 10:03 e conta como no horário, porque a reunião continua às 10:00 com 15 min de tolerância. O badge só conta a reunião a partir das 10:00. ✅
+→ Em "Mais opções", escolhe Avisar 5 min. O lembrete chega às 09:55: "Reunião · 10:00 (em 5 min)". Ela confirma às 10:03 e conta como no horário, porque a reunião continua às 10:00 com 15 min de tolerância. O badge conta a reunião desde as 09:55. ✅
 
 **45. Deixa o celular no vibrar na mesa e vai para a cozinha.**
 → O lembrete das 09:55 só vibra, e ela não ouve. Tocar como alarme fica fora da primeira versão (ver requisitos). ⏸

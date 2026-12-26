@@ -214,7 +214,7 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 
 ## App icon badge
 
-**Checks:** each reminder carries the number of open activities whose time already came today, and the app sends the same number to the icon when it syncs.
+**Checks:** each reminder carries the number of open activities whose reminder already came today, and the app sends the same number to the icon when it syncs.
 
 1. With some activities of today already late, create an activity with a time a few minutes ahead and leave the app.
 2. When the reminder shows, read its number:
@@ -387,10 +387,11 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 2. Check the triggers: `adb shell dumpsys alarm | grep -A2 "RTC_WAKEUP.*com.joaovictor.planner" | grep -o "origWhen=[0-9-]* [0-9:]*" | sort | head -3`.
 3. Go to the home screen and wait until 10:25. Open the notifications.
 4. Open the details of the 10:30 activity.
+5. With only one open activity in the day, reminding 15 min early, wait for the reminder, read its number (see "App icon badge"), open the app and read the notifications again.
 
-**Expected:** both triggers at 10:25. At 10:25 one notification says "10:25" and the other "10:30 (em 5 min)". The details show "Aviso 5 min antes". An app that had the activities table before keeps its activities, with 0 min.
+**Expected:** both triggers at 10:25. At 10:25 one notification says "10:25" and the other "10:30 (em 5 min)". The details show "Aviso 5 min antes". In step 5 the reminder has `number=1` and stays in the bar after the app opens. An app that had the activities table before keeps its activities, with 0 min.
 
-**Last result:** 2026-12-22, emulator Android 17: as expected. Both notifications arrived at 10:25:00, and the migration kept the existing activities with 0 min.
+**Last result:** 2026-12-22, emulator Android 17: as expected. Both notifications arrived at 10:25:00, and the migration kept the existing activities with 0 min. Step 5 on 2026-12-26: as expected.
 
 ## Save a copy of the data
 
