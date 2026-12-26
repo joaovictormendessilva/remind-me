@@ -39,6 +39,7 @@ const syncOnce = async ({ now, ...texts }: SyncParams) => {
   if (!(await notificationApi.readPermission()).granted) return;
 
   await notificationApi.createChannel({ name: texts.t("notifications.channel") });
+  await notificationApi.deleteOldChannel();
 
   const settings = await settingsService.get();
   const frozenUntil = await settingsService.getFrozenUntil();

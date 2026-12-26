@@ -64,6 +64,7 @@ O iOS permite até 64 notificações locais agendadas por app, então o app mant
 - **Sem botões de ação.** Tocar na notificação abre a tela Hoje. Todas as ações são feitas dentro do app, para o usuário ver o que está registrando, inclusive o horário.
 - **Avisar antes:** o aviso de uma atividade com horário pode chegar até 30 min antes. Ele substitui o aviso da hora, e o texto diz o horário: "Reunião · 10:00 (em 5 min)". O horário da atividade não muda, então o Resumo e a tolerância continuam medindo pelas 10:00. O badge conta a atividade desde que o lembrete aparece.
 - **Aviso não é regra:** mudar o aviso vale para os próximos lembretes e não entra em "Alterações", porque não muda o histórico.
+- **Som próprio:** os lembretes tocam a assinatura do Diem, uma melodia de kalimba de 2,4 segundos, uma vez só. Ela segue o volume das notificações e não toca com o celular no vibrar ou no silencioso. No Android, o som pode ser trocado nos ajustes do celular, na categoria "Lembretes".
 - **Um aviso por ocorrência.** Não há repetição. Para a atividade atrasada não passar despercebida:
   - **Badge no ícone do app**, com o número de atividades de hoje cujo lembrete já chegou e que ainda não foram resolvidas. No iPhone ele não some ao limpar as notificações, só quando as atividades são resolvidas no app. No Android depende do celular: a maioria mostra um ponto enquanto há lembrete na barra, e alguns (como Samsung) mostram o número. Cada notificação agendada já leva o número que o badge deve mostrar quando ela chegar.
   - **Android:** a notificação fica fixa (não pode ser dispensada com um toque) e o app a remove quando a ocorrência é resolvida. A partir do Android 14, o sistema deixa o usuário dispensar mesmo assim.
@@ -295,7 +296,7 @@ Os dados ficam só no celular, sem conta nem sincronização, e as configuraçõ
   - Os dias entre a cópia e hoje entram como não realizados, e os lembretes são recalculados.
   - Um arquivo que não é uma cópia, ou de uma versão mais nova do app, mostra um aviso e não muda nada. Se a restauração falhar no meio, os dados continuam como estavam.
 - **Tema:** segue o celular por padrão ("Automático"), e o usuário pode fixar "Claro" ou "Escuro" em Configurações. A escolha fica salva com as outras configurações.
-- Ficam fora da primeira versão: sons personalizados e widgets.
+- Ficam fora da primeira versão: escolher o som dentro do app e widgets.
 
 ## Calendário
 
@@ -321,7 +322,7 @@ Dia que passou só muda num caso (não realizada → confirmada ou pulada). O ca
 
 - **Pausar** uma atividade (ou todas) de uma data até outra, com as ocorrências do intervalo já como "puladas". Na primeira versão, a pessoa pula pelo calendário.
 - Repetições como "a cada 3 dias" ou "todo dia 10 do mês".
-- Sons personalizados e widgets.
+- Escolher o som dentro do app e widgets.
 - **Tocar como alarme** com o celular no vibrar. No Android 15 ou mais recente, o sistema só usa o som de alarme quando a notificação tem a categoria "alarm", e a biblioteca de notificações não permite definir essa categoria. No iPhone exige uma autorização especial da Apple. Um relógio também pode resolver: ele vibra no pulso, mas as notificações fixas do app não são enviadas para relógios Wear OS.
 
 ## Pontos em aberto

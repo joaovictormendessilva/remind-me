@@ -281,6 +281,7 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
     title: "medicine",
     body: "08:00",
     exact: true,
+    channelId: "diem-reminders",
   };
   const medicineTomorrow = { ...medicineToday, id: "activity:medicine:2026-12-16:2026-12-16", at: clock("2026-12-16", "08:00") };
 
@@ -333,6 +334,12 @@ describe("notificationRules.changes, comparing the wanted list with what is sche
     const inexact = { ...medicineToday, exact: false };
 
     expect(notificationRules.changes({ wanted: [medicineToday], scheduled: [inexact] }).toSchedule).toEqual([medicineToday]);
+  });
+
+  it("schedules again when it still points to the old channel, without the Diem sound", () => {
+    const oldChannel = { ...medicineToday, channelId: "reminders" };
+
+    expect(notificationRules.changes({ wanted: [medicineToday], scheduled: [oldChannel] }).toSchedule).toEqual([medicineToday]);
   });
 
   it("schedules again a notification saved without a valid time", () => {
@@ -415,6 +422,7 @@ describe("notificationRules.shownChanges, comparing what is on screen with what 
     title: "medicine",
     body: "08:00",
     exact: true,
+    channelId: "diem-reminders",
   };
   const morning: ScheduledNotification = { ...medicineToday, id: "period:2026-12-15:morning", title: "Morning", body: "desk, papers", badge: 2 };
   const shownOf = ({ id, title, body }: ScheduledNotification) => ({ id, title, body });

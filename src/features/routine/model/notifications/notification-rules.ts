@@ -149,7 +149,7 @@ const plannedNotifications = ({ limit, ...params }: PlannedNotificationsParams):
 };
 
 const isSame = (a: ScheduledNotification, b: ScheduledNotification) =>
-  a.at.getTime() === b.at.getTime() && a.badge === b.badge && a.title === b.title && a.body === b.body && a.exact === b.exact;
+  a.at.getTime() === b.at.getTime() && a.badge === b.badge && a.title === b.title && a.body === b.body && a.exact === b.exact && a.channelId === b.channelId;
 
 const changes = ({ wanted, scheduled }: ChangesParams): ChangesResult => {
   const wantedIds = new Set(wanted.map(({ id }) => id));

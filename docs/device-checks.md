@@ -480,7 +480,7 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 
 1. With notifications and exact alarms allowed, look at "Lembretes" in "Ajustes" and tap it.
 2. Turn the exact alarms off and open the app again: `adb shell appops set --uid com.joaovictor.planner SCHEDULE_EXACT_ALARM deny`. Tap the row, turn the option on and go back.
-3. Turn off only the "Lembretes" category and go back to the app: `adb shell am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE com.joaovictor.planner --es android.provider.extra.CHANNEL_ID reminders`. Look at "Ajustes" and at Hoje, and tap "Ativar". With the category still off, change the app language, open the app and read the stored alarms (see "Background refresh"). Turn the category on again.
+3. Turn off only the "Lembretes" category and go back to the app: `adb shell am start -a android.settings.CHANNEL_NOTIFICATION_SETTINGS --es android.provider.extra.APP_PACKAGE com.joaovictor.planner --es android.provider.extra.CHANNEL_ID diem-reminders`. Look at "Ajustes" and at Hoje, and tap "Ativar". With the category still off, change the app language, open the app and read the stored alarms (see "Background refresh"). Turn the category on again.
 4. Remove the notification permission (see "Permission request on the first save"). Tap the row and allow the notifications.
 5. Look at the row in the dark theme, in English and with the font at 1.3×.
 
@@ -499,3 +499,16 @@ The app only knows the Android dialog cannot show again after a refusal in that 
 **Expected:** in step 1 the late activity leaves the list and the counts of the day go down. In step 2 the reminder is gone after the activity is deleted. In step 3 there is no "Excluir".
 
 **Last result:** 2026-12-23, emulator Android 17: as expected.
+
+## Reminder sound
+
+**Checks:** the reminders play the Diem sound, and an update moves the reminders already scheduled to the channel that has it.
+
+1. Install an APK from before the sound, with activities in the next days, and open it. Install the new signed APK over it and open it.
+2. Read the channels: `adb shell dumpsys notification | grep -oE "mId='(diem-)?reminders'.*mSound=[^,]*"`.
+3. Go to the home screen and wait for a reminder that was scheduled before the update. To wait less, move the clock: `adb shell settings put global auto_time 0` and `adb shell cmd alarm set-time <milliseconds>`.
+4. Read what played: `adb logcat -d | grep RingtonePlayer`.
+
+**Expected:** after the update only the `diem-reminders` channel is active, with `mSound=android.resource://com.joaovictor.planner/raw/diem_reminder`. The reminder plays `raw/diem_reminder` until `onCompletion`.
+
+**Last result:** 2026-12-26, emulator Android 17: as expected, 2.5 s between the start and the end.

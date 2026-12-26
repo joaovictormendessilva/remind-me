@@ -23,6 +23,7 @@ export type ScheduledNotification = {
   title: string;
   body: string;
   exact: boolean;
+  channelId: string;
 };
 
 export type NotificationTextParams = {

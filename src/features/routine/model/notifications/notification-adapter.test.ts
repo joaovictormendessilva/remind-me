@@ -2,7 +2,7 @@ import { AndroidImportance, SchedulableTriggerInputTypes, type Notification, typ
 import type { TFunction } from "i18next";
 
 import { notificationAdapter } from "./notification-adapter";
-import { reminderChannelId } from "./notification-constants";
+import { reminderChannelId, reminderSound } from "./notification-constants";
 import type { PlannedNotification, ScheduledNotification } from "./notification-types";
 
 const t = ((key: string, options?: Record<string, unknown>) => `${key} ${JSON.stringify(options ?? {})}`) as unknown as TFunction;
@@ -45,13 +45,13 @@ describe("notificationAdapter, the text of the other notifications", () => {
 
 describe("notificationAdapter, what goes to the system and comes back", () => {
   const at = new Date(2026, 11, 15, 10, 0);
-  const reminder: ScheduledNotification = { id: "meeting", at, badge: 2, title: "Meeting", body: "10:00", exact: true };
+  const reminder: ScheduledNotification = { id: "meeting", at, badge: 2, title: "Meeting", body: "10:00", exact: true, channelId: reminderChannelId };
   const requestOf = (content: object) => ({ identifier: "meeting", content }) as unknown as NotificationRequest;
 
   it("schedules it for its time, and it stays until the person removes it", () => {
     expect(notificationAdapter.toNotificationRequest(reminder)).toEqual({
       identifier: "meeting",
-      content: { title: "Meeting", body: "10:00", badge: 2, sticky: true, autoDismiss: false, data: { at: at.getTime(), delivery: "alarmClock" } },
+      content: { title: "Meeting", body: "10:00", badge: 2, sound: reminderSound, sticky: true, autoDismiss: false, data: { at: at.getTime(), delivery: "alarmClock", channelId: reminderChannelId } },
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: at, channelId: reminderChannelId, delivery: "alarmClock" },
     });
   });
@@ -90,7 +90,7 @@ describe("notificationAdapter, what goes to the system and comes back", () => {
   it("reads an old one with nothing filled in as empty and not exact", () => {
     const content = { title: null, body: null, badge: null, data: { at: at.getTime() } };
 
-    expect(notificationAdapter.requestToScheduledNotification(requestOf(content))).toEqual({ ...reminder, badge: 0, title: "", body: "", exact: false });
+    expect(notificationAdapter.requestToScheduledNotification(requestOf(content))).toEqual({ ...reminder, badge: 0, title: "", body: "", exact: false, channelId: "" });
   });
 
   it("reads the text of the one on the screen, or empty text", () => {

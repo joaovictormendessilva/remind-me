@@ -1,6 +1,7 @@
 import {
   AndroidImportance,
   cancelScheduledNotificationAsync,
+  deleteNotificationChannelAsync,
   dismissNotificationAsync,
   getAllScheduledNotificationsAsync,
   getExactAlarmPermissionsAsync,
@@ -16,7 +17,7 @@ import {
   type NotificationRequestInput,
 } from "expo-notifications";
 
-import { reminderChannelId } from "./notification-constants";
+import { oldReminderChannelId, reminderChannelId, reminderSound } from "./notification-constants";
 
 type CreateChannelParams = {
   name: string;
@@ -40,7 +41,9 @@ const showWhileOpen = () =>
   });
 
 const createChannel = ({ name }: CreateChannelParams) =>
-  setNotificationChannelAsync(reminderChannelId, { name, importance: AndroidImportance.HIGH });
+  setNotificationChannelAsync(reminderChannelId, { name, importance: AndroidImportance.HIGH, sound: reminderSound });
+
+const deleteOldChannel = () => deleteNotificationChannelAsync(oldReminderChannelId);
 
 const readChannel = () => getNotificationChannelAsync(reminderChannelId);
 
@@ -67,6 +70,7 @@ const setBadge = ({ count }: SetBadgeParams) => setBadgeCountAsync(count);
 export const notificationApi = {
   showWhileOpen,
   createChannel,
+  deleteOldChannel,
   readChannel,
   readPermission,
   askPermission,

@@ -11,7 +11,7 @@ import {
 
 import { formatTime } from "@/shared/utils/date-time";
 
-import { reminderChannelId } from "./notification-constants";
+import { reminderChannelId, reminderSound } from "./notification-constants";
 import type { NotificationPermission, NotificationTextParams, PlannedNotification, ScheduledNotification, ShownNotification } from "./notification-types";
 
 const exactDelivery = "alarmClock";
@@ -40,7 +40,7 @@ const textsOf = ({ notification: { content }, t, language, uses24HourClock }: To
 const toScheduledNotification = (params: ToScheduledNotificationParams): ScheduledNotification => {
   const { notification: { id, at, badge }, exact } = params;
 
-  return { id, at, badge, exact, ...textsOf(params) };
+  return { id, at, badge, exact, channelId: reminderChannelId, ...textsOf(params) };
 };
 
 const requestToScheduledNotification = ({ identifier, content }: NotificationRequest): ScheduledNotification => ({
@@ -50,6 +50,7 @@ const requestToScheduledNotification = ({ identifier, content }: NotificationReq
   title: content.title ?? "",
   body: content.body ?? "",
   exact: content.data?.delivery === exactDelivery,
+  channelId: String(content.data?.channelId ?? ""),
 });
 
 const toShownNotification = ({ request: { identifier, content } }: Notification): ShownNotification => ({
@@ -64,9 +65,10 @@ const contentOf = (notification: ScheduledNotification): NotificationContentInpu
   title: notification.title,
   body: notification.body || null,
   badge: notification.badge,
+  sound: reminderSound,
   sticky: true,
   autoDismiss: false,
-  data: { at: notification.at.getTime(), delivery: deliveryOf(notification) },
+  data: { at: notification.at.getTime(), delivery: deliveryOf(notification), channelId: notification.channelId },
 });
 
 const toNotificationRequest = (notification: ScheduledNotification): NotificationRequestInput => ({
@@ -75,7 +77,7 @@ const toNotificationRequest = (notification: ScheduledNotification): Notificatio
   trigger: {
     type: SchedulableTriggerInputTypes.DATE,
     date: notification.at,
-    channelId: reminderChannelId,
+    channelId: notification.channelId,
     delivery: deliveryOf(notification),
   },
 });
@@ -83,7 +85,7 @@ const toNotificationRequest = (notification: ScheduledNotification): Notificatio
 const toShowNowRequest = (notification: ScheduledNotification): NotificationRequestInput => ({
   identifier: notification.id,
   content: { ...contentOf(notification), sound: false },
-  trigger: { channelId: reminderChannelId },
+  trigger: { channelId: notification.channelId },
 });
 
 const toNotificationPermission = ({ permissions: { granted, canAskAgain }, channel }: ToNotificationPermissionParams): NotificationPermission => {

@@ -53,7 +53,7 @@
       ],
       "expo-sqlite",
       ["expo-navigation-bar", { "enforceContrast": false }],
-      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#5468D4" }],
+      ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#5468D4", "sounds": ["./assets/sounds/diem_reminder.wav"] }],
       "expo-background-task",
       [
         "expo-build-properties",
